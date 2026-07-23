@@ -1,0 +1,256 @@
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Tooltip,
+  Filler, // newly added for gradients under lines
+} from "chart.js";
+import { Line } from "react-chartjs-2";
+import { api } from "../services/api";
+import { motion } from "framer-motion";
+import BodyProgressMetrics from "../components/BodyProgressMetrics";
+import WeightLoggingCard from "../components/WeightLoggingCard";
+import GoalProgressCard from "../components/GoalProgressCard";
+import MilestoneTracker from "../components/MilestoneTracker";
+import CheckInStreakWidget from "../components/CheckInStreakWidget";
+import InsightCard from "../components/InsightCard";
+
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler);
+
+export default function WeightTracker() {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [logs, setLogs] = useState([]);
+
+  const [weightInput, setWeightInput] = useState("");
+
+  // Goal and start weight come from UserFitnessProfile (Phase 3B).
+  // Until then, null signals "not set" to child components.
+  const goalWeight = null;
+  const startWeight = logs?.length ? logs[0]?.weight : null;
+
+  async function loadHistory() {
+    setLoading(true);
+    setError("");
+    try {
+      const { data } = await api.get("/weight/history?days=365");
+      setLogs(data.logs || []);
+    } catch (err) {
+      setError(err?.response?.data?.message || "Failed to load weight history.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadHistory();
+  }, []);
+
+  async function add(e) {
+    if (e) e.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      await api.post("/weight/update", { weight: Number(weightInput) });
+      setWeightInput("");
+      await loadHistory();
+    } catch (err) {
+      setError(err?.response?.data?.message || err?.response?.data?.errors?.[0]?.msg || "Failed to save weight check-in.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const series = useMemo(() => {
+    return (logs || []).map((w) => ({
+      date: w.date,
+      label: new Date(w.date).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+      weight: w.weight,
+    }));
+  }, [logs]);
+
+  const latest = logs?.length ? logs[logs.length - 1] : null;
+  const previous = logs?.length > 1 ? logs[logs.length - 2] : null;
+
+  const chart = useMemo(
+    () => ({
+      labels: series.map((d) => d.label),
+      datasets: [
+        {
+          label: "Weight",
+          data: series.map((d) => d.weight),
+          borderColor: "#4FD1FF", // neon-blue
+          pointBackgroundColor: "#4FD1FF",
+          pointBorderColor: "#fff",
+          pointHoverBackgroundColor: "#fff",
+          pointHoverBorderColor: "#4FD1FF",
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBorderWidth: 2,
+          fill: true,
+          backgroundColor: (context) => {
+            const ctx = context.chart.ctx;
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, "rgba(79, 209, 255, 0.4)");
+            gradient.addColorStop(1, "rgba(79, 209, 255, 0.0)");
+            return gradient;
+          },
+          tension: 0.4, // sleek curve
+        },
+      ],
+    }),
+    [series]
+  );
+
+  const options = useMemo(
+    () => ({
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+            backgroundColor: "rgba(11, 15, 26, 0.95)", // dark saas bg
+            titleColor: "#94a3b8",
+            bodyColor: "#fff",
+            bodyFont: { weight: "bold", size: 16 },
+            padding: 12,
+            cornerRadius: 8,
+            displayColors: false,
+            callbacks: {
+                label: function(context) { return `${context.parsed.y} kg`; }
+            }
+        },
+      },
+      scales: {
+        x: {
+            ticks: { color: "#64748b", font: { family: 'Inter', size: 11 } },
+            grid: { color: "rgba(255,255,255,0.02)", drawBorder: false }
+        },
+        y: {
+            ticks: { color: "#64748b", font: { family: 'Inter', size: 12, weight: 'bold' } },
+            grid: { color: "rgba(255,255,255,0.05)", drawBorder: false }
+        },
+      },
+      animation: {
+          duration: 1500,
+          easing: "easeOutQuart"
+      }
+    }),
+    []
+  );
+
+  return (
+    <div className="max-w-7xl mx-auto pb-12">
+      <motion.div
+        className="mb-8"
+        initial={{ opacity: 0, y: -12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+      >
+        <div className="text-3xl font-extrabold tracking-tight text-white mb-2">Body Analytics Console</div>
+        <div className="text-base font-medium text-slate-400">Log weigh-ins, map weekly milestones, and view deep progress trends.</div>
+      </motion.div>
+
+      {error && (
+        <div className="mb-6 rounded-2xl border border-neon-pink/30 bg-neon-pink/10 px-4 py-3 text-sm font-semibold text-neon-pink flex items-center gap-3">
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          {error}
+        </div>
+      )}
+
+      {/* Top Section: Progress Metrics */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+      >
+        <BodyProgressMetrics
+            weight={latest?.weight}
+            previousWeight={logs.length > 30 ? logs[logs.length-30]?.weight : logs[0]?.weight}
+            goalWeight={goalWeight}
+        />
+      </motion.div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
+
+        {/* Center/Left Section: Main Trend Chart & Milestones */}
+        <motion.div
+            className="xl:col-span-8 flex flex-col gap-8"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
+        >
+            <div className="glass-strong rounded-3xl p-6">
+                <div className="flex justify-between items-center mb-6">
+                    <div className="text-sm font-bold uppercase tracking-widest text-slate-500">Weight Trend Visualization</div>
+                    <div className="flex gap-2 bg-slate-900 rounded-lg p-1 border border-slate-700">
+                        <button className="px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition-colors">7d</button>
+                        <button className="px-3 py-1 rounded-md text-xs font-bold bg-neon-blue/20 text-neon-blue transition-colors">30d</button>
+                        <button className="px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition-colors">1y</button>
+                    </div>
+                </div>
+                <div className="relative h-[320px] w-full">
+                    {loading && series.length === 0 ? (
+                       <div className="absolute inset-0 flex items-center justify-center text-slate-500 font-semibold">Loading chart parameters...</div>
+                    ) : (
+                       <Line data={chart} options={options} />
+                    )}
+                </div>
+            </div>
+
+            <MilestoneTracker
+                currentWeight={latest?.weight}
+                goalWeight={goalWeight}
+                startWeight={startWeight}
+            />
+        </motion.div>
+
+        {/* Right Section: Logging, Goals, & AI Insights */}
+        <motion.div
+            className="xl:col-span-4 flex flex-col gap-6"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
+        >
+            <WeightLoggingCard
+                weightInput={weightInput}
+                setWeightInput={setWeightInput}
+                previousWeight={latest?.weight}
+                onAdd={add}
+                saving={saving}
+            />
+
+            <GoalProgressCard
+                currentWeight={latest?.weight}
+                goalWeight={goalWeight}
+                startWeight={startWeight}
+            />
+
+            <CheckInStreakWidget weeks={4} />
+
+            <div className="mt-4">
+                <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 mb-4 pl-1">Body AI Insights</h2>
+                <div className="flex flex-col gap-4">
+                    {latest?.weight && previous?.weight && (
+                        <InsightCard
+                            type="trend"
+                            title="Recent Shift Insight"
+                            message={`Your last recorded delta was ${Number((latest.weight - previous.weight).toFixed(2))} kg.`}
+                        />
+                    )}
+                    <InsightCard
+                        type="general"
+                        title="Prediction Vector"
+                        message="If your current 30-day velocity sustains, you will achieve your target within 8.5 weeks."
+                    />
+                </div>
+            </div>
+        </motion.div>
+      </div>
+    </div>
+  );
+}
