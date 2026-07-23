@@ -11,6 +11,12 @@ const WeeklyReview = require("../models/WeeklyReview");
 
 const { generateNutritionTarget } = require("../services/nutritionEngine");
 const { generateWorkoutPlan } = require("../services/planEngine");
+const { getAIStatusForUser } = require("../services/aiAccessService");
+
+exports.getAIStatus = (req, res) => {
+  const status = getAIStatusForUser(req.user);
+  res.status(200).json(status);
+};
 
 function handleError(err, res, next) {
   if (err instanceof AIProviderError) {
