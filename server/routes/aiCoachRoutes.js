@@ -10,7 +10,7 @@ const {
   rejectProposal
 } = require("../controllers/aiCoachController");
 
-const { authMiddleware } = require("../middleware/authMiddleware");
+const authMiddleware = require("../middleware/authMiddleware");
 const { aiRateLimiter } = require("../middleware/aiRateLimiter");
 
 router.use(authMiddleware);

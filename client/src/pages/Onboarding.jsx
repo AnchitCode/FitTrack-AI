@@ -104,6 +104,13 @@ export default function Onboarding() {
         if (data[key] !== undefined) payload[key] = data[key];
       }
       payload.currentStep = STEP_KEYS[nextStep] || STEP_KEYS[step];
+      
+      // Send browser timezone
+      try {
+        payload.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      } catch (e) {
+        payload.timezone = "UTC";
+      }
 
       await api.patch("/fitness-profile", payload);
     } catch (err) {

@@ -21,7 +21,7 @@ const ActivityLog = require("../models/ActivityLog");
 const FoodLog = require("../models/FoodLog");
 const WeightLog = require("../models/WeightLog");
 const VisionSession = require("../models/VisionSession");
-const { startOfDay, endOfDay, startOfWeekMonday, dateKey } = require("../services/dateUtils");
+const { startOfDay, endOfDay, startOfWeekMonday, dateKey, toLocalDateString, startOfWeekMondayStr } = require("../services/dateUtils");
 const { generateWeekSchedule } = require("../services/planEngine");
 
 // ────────────────────────────────────────────────
@@ -58,12 +58,12 @@ async function getSetupStatus(userId) {
 // 2. Today's Workout  (source: WorkoutPlan + WorkoutPlanWeek)
 // ────────────────────────────────────────────────
 
-async function getTodayWorkoutData(userId) {
+async function getTodayWorkoutData(userId, timezone = "UTC") {
   const plan = await WorkoutPlan.findOne({ userId, status: "active" });
   if (!plan) return { workout: null, isRestDay: true, planExists: false };
 
-  const today = dateKey(new Date());
-  const weekStart = dateKey(startOfWeekMonday(new Date()));
+  const today = toLocalDateString(new Date(), timezone);
+  const weekStart = startOfWeekMondayStr(new Date(), timezone);
 
   let week = await WorkoutPlanWeek.findOne({ userId, planId: plan._id, weekStartDate: weekStart });
 
@@ -297,10 +297,12 @@ function generateInsight(setup, nutrition, stats, weekAdherence) {
 
 async function getCoachToday(req, res) {
   const userId = req.user.id;
+  const profile = await UserFitnessProfile.findOne({ userId });
+  const timezone = profile?.timezone || "UTC";
 
   const [setup, todayWorkout, nutrition, weekAdherence, stats] = await Promise.all([
     getSetupStatus(userId),
-    getTodayWorkoutData(userId),
+    getTodayWorkoutData(userId, timezone),
     getNutritionData(userId),
     getWeekAdherence(userId),
     getStats(userId),

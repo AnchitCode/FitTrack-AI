@@ -201,7 +201,7 @@ function TodayWorkoutMini({ todayWorkout, onGeneratePlan }) {
             setGenerating(true);
             setGenError("");
             try {
-              await api.post("/plan/generate");
+              await api.post("/plan/generate", { forceRegenerate: true });
               onGeneratePlan();
             } catch (err) {
               setGenError(err?.response?.data?.message || "Failed to generate plan.");

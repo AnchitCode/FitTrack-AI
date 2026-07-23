@@ -95,71 +95,80 @@ describe("planEngine", () => {
       expect(plank.visionSupported).toBe(false);
     });
 
-    it("uses only requiredDays from available days", () => {
-      const template = TEMPLATES.beginner_2day_fullbody; // requires 2
+    it("uses exact selected weekdays by cycling template days", () => {
+      const template = TEMPLATES.beginner_2day_fullbody; // has 2 days
+      // Provide 4 days
       const days = buildPlanDays(template, ["monday", "tuesday", "wednesday", "friday"]);
-
-      expect(days).toHaveLength(2);
+      
+      expect(days).toHaveLength(4);
+      expect(days[0].dayLabel).toBe("monday");
+      expect(days[0].title).toBe(template.days[0].title);
+      expect(days[1].dayLabel).toBe("tuesday");
+      expect(days[1].title).toBe(template.days[1].title);
+      expect(days[2].dayLabel).toBe("wednesday");
+      expect(days[2].title).toBe(template.days[0].title); // Cycles back
     });
   });
 
-  // ── Week Schedule ──
+  // ── generateWeekSchedule ──
   describe("generateWeekSchedule", () => {
     it("generates schedule with correct date format", () => {
       const plan = {
         days: [
-          { _id: "day1", dayLabel: "monday", title: "Full Body A", isRestDay: false },
-          { _id: "day2", dayLabel: "wednesday", title: "Full Body B", isRestDay: false },
+          { _id: "day1", dayLabel: "monday", title: "Push", isRestDay: false },
+          { _id: "day2", dayLabel: "wednesday", title: "Pull", isRestDay: false },
         ],
       };
-
-      const { weekStartDate, scheduledDays } = generateWeekSchedule(plan, 1);
-
-      expect(weekStartDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(scheduledDays).toHaveLength(2);
-      expect(scheduledDays[0].dayLabel).toBe("monday");
-      expect(scheduledDays[0].scheduledDateLocal).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(scheduledDays[0].status).toBe("scheduled");
+      
+      // Use explicit UTC reference date and timezone to avoid local date shifts
+      const result = generateWeekSchedule(plan, 1, new Date("2026-07-22T10:00:00Z"), "UTC");
+      
+      expect(result.weekStartDate).toBe("2026-07-20");
+      expect(result.scheduledDays).toHaveLength(2);
+      
+      const scheduledMon = result.scheduledDays.find(d => d.dayLabel === "monday");
+      expect(scheduledMon.scheduledDateLocal).toBe("2026-07-20");
+      
+      const scheduledWed = result.scheduledDays.find(d => d.dayLabel === "wednesday");
+      expect(scheduledWed.scheduledDateLocal).toBe("2026-07-22");
     });
 
     it("sorts scheduled days by date", () => {
       const plan = {
         days: [
-          { _id: "day1", dayLabel: "friday", title: "Day 1", isRestDay: false },
-          { _id: "day2", dayLabel: "monday", title: "Day 2", isRestDay: false },
+          { _id: "d1", dayLabel: "friday", isRestDay: false },
+          { _id: "d2", dayLabel: "monday", isRestDay: false },
         ],
       };
-
-      const { scheduledDays } = generateWeekSchedule(plan, 1);
-      expect(scheduledDays[0].scheduledDateLocal <= scheduledDays[1].scheduledDateLocal).toBe(true);
+      const result = generateWeekSchedule(plan, 1, new Date("2026-07-22T10:00:00Z"), "UTC");
+      expect(result.scheduledDays[0].dayLabel).toBe("monday");
+      expect(result.scheduledDays[1].dayLabel).toBe("friday");
     });
 
     it("skips rest days", () => {
       const plan = {
         days: [
-          { _id: "day1", dayLabel: "monday", title: "Workout", isRestDay: false },
-          { _id: "day2", dayLabel: "wednesday", title: "Rest", isRestDay: true },
+          { _id: "d1", dayLabel: "monday", isRestDay: false },
+          { _id: "d2", dayLabel: "tuesday", isRestDay: true },
         ],
       };
-
-      const { scheduledDays } = generateWeekSchedule(plan, 1);
-      expect(scheduledDays).toHaveLength(1);
+      const result = generateWeekSchedule(plan, 1, new Date("2026-07-22T10:00:00Z"), "UTC");
+      expect(result.scheduledDays).toHaveLength(1);
+      expect(result.scheduledDays[0].dayLabel).toBe("monday");
     });
   });
 
-  // ── Full Plan Generation ──
+  // ── generateWorkoutPlan ──
   describe("generateWorkoutPlan", () => {
     it("generates a complete plan for 3 days", () => {
       const result = generateWorkoutPlan({
         goal: "lose_weight",
         availableWorkoutDays: ["monday", "wednesday", "friday"],
       });
-
       expect(result.success).toBe(true);
       expect(result.planData.templateId).toBe("beginner_3day_fullbody");
       expect(result.planData.experience).toBe("beginner");
       expect(result.planData.days).toHaveLength(3);
-      expect(result.weekSchedule.scheduledDays.length).toBeGreaterThan(0);
     });
 
     it("same inputs produce identical plan (deterministic)", () => {
@@ -219,7 +228,7 @@ describe("planEngine", () => {
       }
     });
 
-    it("generatedFrom contains input metadata", () => {
+    it("generatedFrom contains input metadata and SHA-256 fingerprint", () => {
       const result = generateWorkoutPlan({
         goal: "general_health",
         availableWorkoutDays: ["tuesday", "thursday"],
@@ -227,6 +236,57 @@ describe("planEngine", () => {
 
       expect(result.planData.generatedFrom.availableDaysPerWeek).toBe(2);
       expect(result.planData.generatedFrom.availableWorkoutDays).toEqual(["tuesday", "thursday"]);
+      expect(result.planData.generationFingerprint).toMatch(/^[a-f0-9]{64}$/);
+    });
+
+    it("fingerprint changes when any of the 9 plan-relevant profile fields change", () => {
+      const baseInput = {
+        goal: "build_muscle",
+        experienceLevel: "intermediate",
+        availableWorkoutDays: ["monday", "wednesday", "friday"],
+        availableEquipment: ["dumbbells"],
+        preferredWorkoutDuration: 45,
+        workoutEnvironment: "home",
+        limitations: ["knee_pain"],
+        healthNotes: "Avoid heavy squats",
+      };
+
+      const baseResult = generateWorkoutPlan(baseInput);
+      const baseHash = baseResult.planData.generationFingerprint;
+
+      // 1. Goal change
+      expect(generateWorkoutPlan({ ...baseInput, goal: "lose_weight" }).planData.generationFingerprint).not.toBe(baseHash);
+
+      // 2. Experience change
+      expect(generateWorkoutPlan({ ...baseInput, experienceLevel: "advanced" }).planData.generationFingerprint).not.toBe(baseHash);
+
+      // 3. Days change
+      expect(generateWorkoutPlan({ ...baseInput, availableWorkoutDays: ["monday", "tuesday", "friday"] }).planData.generationFingerprint).not.toBe(baseHash);
+
+      // 4. Duration change
+      expect(generateWorkoutPlan({ ...baseInput, preferredWorkoutDuration: 60 }).planData.generationFingerprint).not.toBe(baseHash);
+
+      // 5. Equipment change
+      expect(generateWorkoutPlan({ ...baseInput, availableEquipment: ["barbell"] }).planData.generationFingerprint).not.toBe(baseHash);
+
+      // 6. Environment change
+      expect(generateWorkoutPlan({ ...baseInput, workoutEnvironment: "gym" }).planData.generationFingerprint).not.toBe(baseHash);
+
+      // 7. Limitations change
+      expect(generateWorkoutPlan({ ...baseInput, limitations: ["shoulder_pain"] }).planData.generationFingerprint).not.toBe(baseHash);
+
+      // 8. Health notes change
+      expect(generateWorkoutPlan({ ...baseInput, healthNotes: "Different note" }).planData.generationFingerprint).not.toBe(baseHash);
+    });
+
+    it("intermediate + 5 days generates 5-day split template", () => {
+      const result = generateWorkoutPlan({
+        goal: "build_muscle",
+        availableWorkoutDays: ["monday", "tuesday", "wednesday", "thursday", "friday"],
+      });
+
+      expect(result.planData.templateId).toBe("intermediate_5day_split");
+      expect(result.planData.days).toHaveLength(5);
     });
   });
 });

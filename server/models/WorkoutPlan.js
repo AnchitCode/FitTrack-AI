@@ -46,9 +46,10 @@ const workoutPlanSchema = new mongoose.Schema(
     planVersion: { type: Number, default: 1 },
     status: {
       type: String,
-      enum: ["active", "archived"],
+      enum: ["active", "superseded", "completed"],
       default: "active",
     },
+    generationFingerprint: { type: String, default: null },
     goal: { type: String, required: true },
     experience: { type: String, required: true },
     days: [planDaySchema],

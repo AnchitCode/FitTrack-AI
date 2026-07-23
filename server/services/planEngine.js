@@ -139,6 +139,67 @@ const TEMPLATES = {
     ],
   },
 
+  intermediate_5day_split: {
+    id: "intermediate_5day_split",
+    experience: "intermediate",
+    requiredDays: 5,
+    description: "5-day split: Push/Pull/Legs/Upper/Lower",
+    days: [
+      {
+        title: "Push (Chest, Shoulders, Triceps)",
+        focus: "upper",
+        exercises: [
+          { id: "pushup", sets: 4, reps: 12 },
+          { id: "overhead_press_dumbbell", sets: 3, reps: 10 },
+          { id: "chest_fly_dumbbell", sets: 3, reps: 12 },
+          { id: "tricep_dip", sets: 3, reps: 12 },
+          { id: "lateral_raise", sets: 3, reps: 15 },
+        ],
+      },
+      {
+        title: "Pull (Back, Biceps)",
+        focus: "upper",
+        exercises: [
+          { id: "dumbbell_row", sets: 4, reps: 10 },
+          { id: "bicep_curl_dumbbell", sets: 3, reps: 12 },
+          { id: "superman", sets: 3, reps: 15 },
+          { id: "plank", sets: 3, reps: 60, notes: "Hold for 60 seconds" },
+        ],
+      },
+      {
+        title: "Legs (Quads, Hamstrings, Calves)",
+        focus: "lower",
+        exercises: [
+          { id: "goblet_squat", sets: 4, reps: 12 },
+          { id: "lunge_bodyweight", sets: 3, reps: 10 },
+          { id: "deadlift_dumbbell", sets: 3, reps: 12 },
+          { id: "calf_raise", sets: 4, reps: 15 },
+        ],
+      },
+      {
+        title: "Upper Body Power",
+        focus: "upper",
+        exercises: [
+          { id: "incline_pushup", sets: 3, reps: 10 },
+          { id: "dumbbell_row", sets: 3, reps: 10 },
+          { id: "overhead_press_dumbbell", sets: 3, reps: 10 },
+          { id: "bicep_curl_dumbbell", sets: 3, reps: 10 },
+          { id: "tricep_dip", sets: 3, reps: 10 },
+        ],
+      },
+      {
+        title: "Lower Body Conditioning",
+        focus: "lower",
+        exercises: [
+          { id: "squat_bodyweight", sets: 4, reps: 15 },
+          { id: "step_up", sets: 3, reps: 12 },
+          { id: "glute_bridge", sets: 3, reps: 15 },
+          { id: "bicycle_crunch", sets: 3, reps: 20 },
+        ],
+      },
+    ],
+  },
+
   intermediate_4day_upperlower: {
     id: "intermediate_4day_upperlower",
     experience: "intermediate",
@@ -212,11 +273,10 @@ for (const ex of exerciseLibrary.exercises) {
  * @returns {{ templateId: string, template: Object }}
  */
 function selectTemplate(availableDays, goal) {
-  // Experience heuristic based on goal
-  // (In V1, we use a simple mapping. Phase 3F may add user experience input.)
   const isIntermediate = goal === "build_muscle" || goal === "improve_endurance";
 
   if (isIntermediate) {
+    if (availableDays >= 5) return { templateId: "intermediate_5day_split", template: TEMPLATES.intermediate_5day_split };
     if (availableDays >= 4) return { templateId: "intermediate_4day_upperlower", template: TEMPLATES.intermediate_4day_upperlower };
     if (availableDays >= 3) return { templateId: "intermediate_3day_fullbody", template: TEMPLATES.intermediate_3day_fullbody };
   }
@@ -227,22 +287,15 @@ function selectTemplate(availableDays, goal) {
 
 /**
  * Build plan days from a template, enriching with exercise library data.
- *
- * @param {Object} template
- * @param {string[]} availableWorkoutDays - weekday names sorted
- * @returns {Object[]} planDays
+ * Assigns exactly one workout day to each selected weekday cyclically.
  */
 function buildPlanDays(template, availableWorkoutDays) {
-  // Sort workout days by weekday index
   const sortedDays = [...availableWorkoutDays].sort(
     (a, b) => (WEEKDAY_INDEX[a] ?? 7) - (WEEKDAY_INDEX[b] ?? 7)
   );
 
-  // Take only as many days as the template requires
-  const assignedDays = sortedDays.slice(0, template.requiredDays);
-
-  return template.days.map((day, idx) => {
-    const dayLabel = assignedDays[idx] || sortedDays[idx % sortedDays.length];
+  return sortedDays.map((dayLabel, idx) => {
+    const day = template.days[idx % template.days.length];
 
     const exercises = day.exercises.map((ex, order) => {
       const libEx = exerciseMap[ex.id];
@@ -270,37 +323,42 @@ function buildPlanDays(template, availableWorkoutDays) {
 }
 
 /**
- * Generate a concrete weekly schedule from a plan.
- *
- * @param {Object} plan - WorkoutPlan document (with .days)
- * @param {number} weekNumber - which week (1-based)
- * @param {Date} [referenceDate] - date to determine the week (defaults to now)
- * @returns {{ weekStartDate: string, scheduledDays: Object[] }}
+ * Generate a concrete weekly schedule from a plan in a given timezone.
  */
-function generateWeekSchedule(plan, weekNumber, referenceDate = new Date()) {
-  const mondayDate = startOfWeekMonday(referenceDate);
-  const weekStart = dateKey(mondayDate);
+function generateWeekSchedule(plan, weekNumber, referenceDate = new Date(), timezone = "UTC") {
+  // Use startOfWeekMondayStr to avoid UTC/local date shifts
+  const { startOfWeekMondayStr, dateKey } = require("./dateUtils");
+  
+  const mondayStr = startOfWeekMondayStr(referenceDate, timezone);
+  if (!mondayStr) throw new Error("Invalid reference date or timezone for schedule generation.");
+  
+  const weekStart = mondayStr;
 
   const scheduledDays = plan.days
     .filter((d) => !d.isRestDay)
     .map((day) => {
-      // Find the date for this day label in this week
       const dayIdx = WEEKDAY_INDEX[day.dayLabel];
-      const scheduled = new Date(mondayDate);
-      // Monday=1, so offset from Monday
-      const offset = dayIdx === 0 ? 6 : dayIdx - 1; // Sunday=6 offset from Monday
-      scheduled.setDate(scheduled.getDate() + offset);
+      // Monday=1, Tue=2... Sun=0. We need offset from Monday.
+      const offset = dayIdx === 0 ? 6 : dayIdx - 1;
+      
+      // Parse Monday as local noon to safely add days without timezone shifts
+      const localDate = new Date(`${mondayStr}T12:00:00`);
+      localDate.setDate(localDate.getDate() + offset);
+      
+      const y = localDate.getFullYear();
+      const m = String(localDate.getMonth() + 1).padStart(2, "0");
+      const dd = String(localDate.getDate()).padStart(2, "0");
+      const scheduledDateLocal = `${y}-${m}-${dd}`;
 
       return {
         planDayId: day._id,
-        scheduledDateLocal: dateKey(scheduled),
+        scheduledDateLocal,
         dayLabel: day.dayLabel,
         title: day.title,
         status: "scheduled",
       };
     });
 
-  // Sort by date
   scheduledDays.sort((a, b) => a.scheduledDateLocal.localeCompare(b.scheduledDateLocal));
 
   return { weekStartDate: weekStart, scheduledDays };
@@ -308,13 +366,17 @@ function generateWeekSchedule(plan, weekNumber, referenceDate = new Date()) {
 
 /**
  * Main entry: Generate a complete workout plan for a user profile.
- *
- * @param {Object} params
- * @param {string} params.goal
- * @param {string[]} params.availableWorkoutDays - weekday names
- * @returns {{ success: true, planData: Object, weekSchedule: Object } | { success: false, error: string }}
  */
-function generateWorkoutPlan({ goal, availableWorkoutDays }) {
+function generateWorkoutPlan({
+  goal,
+  experienceLevel,
+  availableWorkoutDays,
+  availableEquipment,
+  preferredWorkoutDuration,
+  workoutEnvironment,
+  limitations,
+  healthNotes,
+}) {
   if (!availableWorkoutDays || availableWorkoutDays.length === 0) {
     return { success: false, error: "No workout days selected." };
   }
@@ -323,17 +385,26 @@ function generateWorkoutPlan({ goal, availableWorkoutDays }) {
     return { success: false, error: "At least 2 workout days are required for a plan." };
   }
 
-  // 1. Select template
   const { templateId, template } = selectTemplate(availableWorkoutDays.length, goal);
-
-  // 2. Build plan days
   const days = buildPlanDays(template, availableWorkoutDays);
 
-  // 3. Generate initial week schedule
-  const weekSchedule = generateWeekSchedule(
-    { days },
-    1
-  );
+  // Generate SHA-256 fingerprint from all plan-relevant profile fields
+  const crypto = require("crypto");
+  const fingerprintData = {
+    goal: goal || "",
+    experience: experienceLevel || "beginner",
+    availableWorkoutDays: [...(availableWorkoutDays || [])].sort(),
+    availableDaysCount: (availableWorkoutDays || []).length,
+    preferredWorkoutDuration: preferredWorkoutDuration || 60,
+    availableEquipment: [...(availableEquipment || [])].sort(),
+    workoutEnvironment: workoutEnvironment || "gym",
+    limitations: [...(limitations || [])].sort(),
+    healthNotes: healthNotes || "",
+  };
+  const generationFingerprint = crypto
+    .createHash("sha256")
+    .update(JSON.stringify(fingerprintData))
+    .digest("hex");
 
   return {
     success: true,
@@ -343,12 +414,12 @@ function generateWorkoutPlan({ goal, availableWorkoutDays }) {
       goal,
       experience: template.experience,
       days,
+      generationFingerprint,
       generatedFrom: {
         availableDaysPerWeek: availableWorkoutDays.length,
         availableWorkoutDays,
       },
     },
-    weekSchedule,
     templateDescription: template.description,
   };
 }

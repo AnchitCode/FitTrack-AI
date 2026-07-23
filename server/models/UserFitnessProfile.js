@@ -24,6 +24,10 @@ const userFitnessProfileSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    timezone: {
+      type: String,
+      default: "UTC",
+    },
 
     // ── Step 1: Goal ──
     fitnessGoal: {

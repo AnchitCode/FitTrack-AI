@@ -65,40 +65,39 @@ describe("dateUtils", () => {
 
   // ── startOfWeekMonday ──
   describe("startOfWeekMonday", () => {
-    it("returns Monday for a Tuesday", () => {
-      const tue = new Date("2026-07-21T10:00:00"); // Tuesday
-      const mon = startOfWeekMonday(tue);
-      expect(mon.getDay()).toBe(1); // Monday
-      expect(mon.getHours()).toBe(0);
+    it("returns Monday for a Tuesday in UTC", () => {
+      const tue = new Date("2026-07-21T10:00:00Z"); // Tuesday UTC
+      const mon = startOfWeekMonday(tue, "UTC");
+      expect(mon.getUTCDay()).toBe(1); // Monday
+      expect(mon.toISOString()).toBe("2026-07-20T00:00:00.000Z");
     });
 
     it("returns Monday for a Sunday", () => {
-      const sun = new Date("2026-07-19T10:00:00"); // Sunday
-      const mon = startOfWeekMonday(sun);
-      expect(mon.getDay()).toBe(1); // Monday = previous Monday
+      const sun = new Date("2026-07-19T10:00:00Z"); // Sunday UTC
+      const mon = startOfWeekMonday(sun, "UTC");
+      expect(mon.toISOString()).toBe("2026-07-13T00:00:00.000Z"); // Previous Monday
     });
 
     it("returns same day for a Monday", () => {
-      const monday = new Date("2026-07-20T15:00:00"); // Monday
-      const result = startOfWeekMonday(monday);
-      expect(result.getDay()).toBe(1);
-      expect(result.getDate()).toBe(monday.getDate());
+      const monday = new Date("2026-07-20T15:00:00Z"); // Monday UTC
+      const result = startOfWeekMonday(monday, "UTC");
+      expect(result.toISOString()).toBe("2026-07-20T00:00:00.000Z");
     });
   });
 
   // ── dateKey ──
   describe("dateKey", () => {
     it("returns YYYY-MM-DD string", () => {
-      const key = dateKey(new Date("2026-07-22T14:30:00Z"));
+      const key = dateKey(new Date("2026-07-22T14:30:00Z"), "UTC");
       expect(key).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     });
 
-    it("is consistent for the same local day", () => {
-      // Use local dates to avoid timezone-shift issues
-      const d1 = new Date(2026, 6, 22, 0, 0, 0); // July 22, midnight local
-      const d2 = new Date(2026, 6, 22, 23, 59, 59); // July 22, end of day local
-      const k1 = dateKey(d1);
-      const k2 = dateKey(d2);
+    it("is consistent for the same local day when timezone is matched", () => {
+      const d1 = new Date("2026-07-22T04:00:00Z"); // July 22, midnight EDT
+      const d2 = new Date("2026-07-23T03:59:59Z"); // July 22, 23:59 EDT
+      const k1 = dateKey(d1, "America/New_York");
+      const k2 = dateKey(d2, "America/New_York");
+      expect(k1).toBe("2026-07-22");
       expect(k1).toBe(k2);
     });
   });
@@ -107,7 +106,7 @@ describe("dateUtils", () => {
   describe("toLocalDateString", () => {
     it("returns YYYY-MM-DD for a valid timezone", () => {
       const result = toLocalDateString(new Date("2026-07-22T23:00:00Z"), "America/New_York");
-      expect(result).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(result).toBe("2026-07-22");
     });
 
     it("falls back to dateKey for invalid timezone", () => {

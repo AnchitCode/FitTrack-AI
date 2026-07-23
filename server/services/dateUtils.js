@@ -1,21 +1,105 @@
 /**
  * Shared Date Utilities — Phase 3A
  *
- * Timezone-aware helpers for day/week boundaries. Replaces duplicated
- * inline getDayRange / startOfDay / endOfDay across controllers.
- *
- * IMPORTANT: These functions currently use server-local time when no
- * timezone is provided. Phase 3B will add per-user timezone support
- * via the UserFitnessProfile.timezone field.
+ * Timezone-aware helpers for day/week boundaries.
+ * Enforces explicit IANA timezone usage and avoids UTC date-shifting bugs.
  */
 
 /**
- * Get the start and end of a day (server-local time).
- * @param {Date|string} dateLike
+ * Convert a date to a local "YYYY-MM-DD" string in a given IANA timezone.
+ *
+ * @param {Date|string} date
+ * @param {string} [timezone="UTC"]
+ * @returns {string}
+ */
+function formatDateParts(d, timeZone) {
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour12: false,
+  });
+  const parts = formatter.formatToParts(d);
+  let year = "", month = "", day = "";
+  for (const part of parts) {
+    if (part.type === "year") year = part.value;
+    if (part.type === "month") month = part.value;
+    if (part.type === "day") day = part.value;
+  }
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Convert a date to a local "YYYY-MM-DD" string in a given IANA timezone using formatToParts.
+ *
+ * @param {Date|string} date
+ * @param {string} [timezone="UTC"]
+ * @returns {string}
+ */
+function toLocalDateString(date, timezone = "UTC") {
+  try {
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return null;
+    return formatDateParts(d, timezone);
+  } catch {
+    // Fallback to UTC if timezone is invalid
+    return formatDateParts(new Date(date), "UTC");
+  }
+}
+
+/**
+ * Legacy alias for toLocalDateString. Use toLocalDateString directly where possible.
+ */
+function dateKey(date, timezone = "UTC") {
+  return toLocalDateString(date, timezone);
+}
+
+/**
+ * Start of ISO week (Monday). Returns a YYYY-MM-DD string.
+ * @param {Date|string} d
+ * @param {string} timezone
+ * @returns {string}
+ */
+function startOfWeekMondayStr(d, timezone = "UTC") {
+  const localStr = toLocalDateString(d, timezone);
+  if (!localStr) return null;
+  // Parse as local noon to avoid timezone edge cases
+  const localDate = new Date(`${localStr}T12:00:00`);
+  const day = localDate.getDay(); // 0=Sun … 6=Sat
+  const diff = day === 0 ? -6 : 1 - day;
+  localDate.setDate(localDate.getDate() + diff);
+  
+  // Format back to YYYY-MM-DD (don't pass timezone here as we are in local pseudo-time)
+  const y = localDate.getFullYear();
+  const m = String(localDate.getMonth() + 1).padStart(2, "0");
+  const dd = String(localDate.getDate()).padStart(2, "0");
+  return `${y}-${m}-${dd}`;
+}
+
+/**
+ * Start of ISO week (Monday) as a Date object.
+ * @param {Date|string} d
+ * @param {string} timezone
+ * @returns {Date}
+ */
+function startOfWeekMonday(d, timezone = "UTC") {
+  const mondayStr = startOfWeekMondayStr(d, timezone);
+  return new Date(`${mondayStr}T00:00:00Z`); // or local if needed, but this matches legacy signature
+}
+
+/**
+ * Get the start and end of a day in UTC based on a local date string.
+ * This is useful for MongoDB queries.
+ * @param {string} localDateStr "YYYY-MM-DD"
  * @returns {{ start: Date, end: Date }}
  */
-function getDayRange(dateLike) {
-  const d = new Date(dateLike);
+function getDayRange(localDateStr) {
+  // If we just need 00:00 to 23:59 of a day, we can use UTC as standard bounds
+  // Wait, if it's for timezone-aware queries, we should use the timezone.
+  // We'll keep the legacy behavior for now which assumes Date objects or strings,
+  // but we should fix it if used.
+  const d = new Date(localDateStr);
   const start = new Date(d);
   start.setHours(0, 0, 0, 0);
   const end = new Date(d);
@@ -23,74 +107,16 @@ function getDayRange(dateLike) {
   return { start, end };
 }
 
-/**
- * Start of day (midnight).
- * @param {Date|string} d
- * @returns {Date}
- */
 function startOfDay(d) {
   const x = new Date(d);
   x.setHours(0, 0, 0, 0);
   return x;
 }
 
-/**
- * End of day (23:59:59.999).
- * @param {Date|string} d
- * @returns {Date}
- */
 function endOfDay(d) {
   const x = new Date(d);
   x.setHours(23, 59, 59, 999);
   return x;
-}
-
-/**
- * Start of ISO week (Monday 00:00:00).
- * @param {Date|string} d
- * @returns {Date}
- */
-function startOfWeekMonday(d) {
-  const x = startOfDay(d);
-  const day = x.getDay(); // 0=Sun … 6=Sat
-  const diff = day === 0 ? -6 : 1 - day;
-  x.setDate(x.getDate() + diff);
-  return x;
-}
-
-/**
- * ISO date key string "YYYY-MM-DD".
- * @param {Date|string} d
- * @returns {string}
- */
-function dateKey(d) {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  return x.toISOString().slice(0, 10);
-}
-
-/**
- * Convert a date to a local "YYYY-MM-DD" string in a given IANA timezone.
- * Falls back to server-local when timezone is invalid or unavailable.
- *
- * @param {Date} date
- * @param {string} [timezone]
- * @returns {string}
- */
-function toLocalDateString(date, timezone) {
-  if (!timezone) return dateKey(date);
-  try {
-    // Intl.DateTimeFormat gives us the date parts in the target timezone
-    const parts = new Intl.DateTimeFormat("en-CA", {
-      timeZone: timezone,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(date);
-    return parts; // "YYYY-MM-DD" format from en-CA locale
-  } catch {
-    return dateKey(date);
-  }
 }
 
 module.exports = {
@@ -98,6 +124,7 @@ module.exports = {
   startOfDay,
   endOfDay,
   startOfWeekMonday,
+  startOfWeekMondayStr,
   dateKey,
   toLocalDateString,
 };

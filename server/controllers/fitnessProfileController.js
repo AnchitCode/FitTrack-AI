@@ -31,6 +31,7 @@ const PATCHABLE_FIELDS = [
   "availableWorkoutDays",
   "healthConditions",
   "healthNotes",
+  "timezone",
 ];
 
 // Required fields to complete onboarding

@@ -10,6 +10,8 @@ export default function WeeklyPlan() {
   const [error, setError] = useState("");
   const [week, setWeek] = useState(null);
   const [plan, setPlan] = useState(null);
+  const [todayDateLocal, setTodayDateLocal] = useState("");
+  const [todayScheduled, setTodayScheduled] = useState(null);
   const [generating, setGenerating] = useState(false);
 
   async function loadWeek() {
@@ -19,6 +21,8 @@ export default function WeeklyPlan() {
       const { data } = await api.get("/plan/week");
       setWeek(data.week);
       setPlan(data.plan);
+      setTodayDateLocal(data.todayDateLocal);
+      setTodayScheduled(data.todayScheduled);
     } catch (err) {
       setError(err?.response?.data?.message || "Failed to load workout plan.");
     } finally {
@@ -30,7 +34,7 @@ export default function WeeklyPlan() {
     setGenerating(true);
     setError("");
     try {
-      await api.post("/plan/generate");
+      await api.post("/plan/generate", { forceRegenerate: true });
       await loadWeek();
     } catch (err) {
       setError(err?.response?.data?.message || "Failed to generate plan.");
@@ -42,8 +46,6 @@ export default function WeeklyPlan() {
   useEffect(() => {
     loadWeek();
   }, []);
-
-  const today = new Date().toISOString().split("T")[0];
 
   if (loading) {
     return (
@@ -95,14 +97,12 @@ export default function WeeklyPlan() {
     );
   }
 
-  // Find today's workout
-  const todayScheduled = week.scheduledDays.find((d) => d.scheduledDateLocal === today);
-
   const TEMPLATE_LABELS = {
     beginner_2day_fullbody: "Beginner Full Body (2 days)",
     beginner_3day_fullbody: "Beginner Full Body (3 days)",
     intermediate_3day_fullbody: "Intermediate Full Body (3 days)",
     intermediate_4day_upperlower: "Intermediate Upper/Lower (4 days)",
+    intermediate_5day_split: "Intermediate 5-Day Split",
   };
 
   return (
@@ -146,7 +146,7 @@ export default function WeeklyPlan() {
             <WeekDayCard
               key={day.scheduledDateLocal}
               day={day}
-              isToday={day.scheduledDateLocal === today}
+              isToday={day.scheduledDateLocal === todayDateLocal}
             />
           ))}
         </div>

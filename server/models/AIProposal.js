@@ -192,7 +192,7 @@ aiProposalSchema.pre('save', function (next) {
       "superseded"
     ];
     if (terminalStates.includes(this.status)) {
-      this.activeGenerationKey = undefined;
+      this.activeGenerationKey = null;
     }
   }
 

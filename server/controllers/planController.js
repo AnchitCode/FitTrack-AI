@@ -14,7 +14,53 @@ const UserFitnessProfile = require("../models/UserFitnessProfile");
 const { generateWorkoutPlan, generateWeekSchedule } = require("../services/planEngine");
 const { runSafetyChecks } = require("../services/safetyChecks");
 const { getCurrentWeight } = require("../services/progressService");
-const { dateKey, startOfWeekMonday } = require("../services/dateUtils");
+const { dateKey, startOfWeekMondayStr, toLocalDateString } = require("../services/dateUtils");
+const mongoose = require("mongoose");
+
+/**
+ * Execute operations within a MongoDB transaction if supported by the server topology,
+ * falling back to non-transaction execution if running on a standalone MongoDB instance.
+ */
+async function executeTransaction(fn) {
+  let session = null;
+  let transactionStarted = false;
+  try {
+    session = await mongoose.startSession();
+    session.startTransaction();
+    transactionStarted = true;
+  } catch (err) {
+    if (session) {
+      try { await session.endSession(); } catch (_) {}
+      session = null;
+    }
+  }
+
+  if (transactionStarted && session) {
+    try {
+      const result = await fn(session);
+      await session.commitTransaction();
+      await session.endSession();
+      return result;
+    } catch (err) {
+      if (session) {
+        try { await session.abortTransaction(); } catch (_) {}
+        try { await session.endSession(); } catch (_) {}
+      }
+      const isNotSupported =
+        err?.code === 20 ||
+        err?.codeName === "IllegalOperation" ||
+        err?.message?.includes("Transaction numbers are only allowed") ||
+        err?.message?.includes("replica set");
+
+      if (isNotSupported) {
+        return await fn(null);
+      }
+      throw err;
+    }
+  } else {
+    return await fn(null);
+  }
+}
 
 /**
  * GET /api/plan/active
@@ -30,13 +76,16 @@ async function getActivePlan(req, res) {
  * Returns today's planned workout (if any) from the active plan.
  */
 async function getTodayWorkout(req, res) {
+  const profile = await UserFitnessProfile.findOne({ userId: req.user.id });
+  const timezone = profile?.timezone || "UTC";
+  const todayDateLocal = toLocalDateString(new Date(), timezone);
+
   const plan = await WorkoutPlan.findOne({ userId: req.user.id, status: "active" });
   if (!plan) {
-    return res.json({ workout: null, isRestDay: true, message: "No active plan." });
+    return res.json({ workout: null, isRestDay: false, todayDateLocal, message: "No active plan." });
   }
 
-  const today = dateKey(new Date());
-  const weekStart = dateKey(startOfWeekMonday(new Date()));
+  const weekStart = startOfWeekMondayStr(new Date(), timezone);
 
   // Find or generate this week's schedule
   let week = await WorkoutPlanWeek.findOne({
@@ -52,7 +101,7 @@ async function getTodayWorkout(req, res) {
       planId: plan._id,
     }) + 1;
 
-    const schedule = generateWeekSchedule(plan, weekNum);
+    const schedule = generateWeekSchedule(plan, weekNum, new Date(), timezone);
     week = await WorkoutPlanWeek.create({
       userId: req.user.id,
       planId: plan._id,
@@ -64,10 +113,10 @@ async function getTodayWorkout(req, res) {
   }
 
   // Find today's scheduled workout
-  const todayScheduled = week.scheduledDays.find((d) => d.scheduledDateLocal === today);
+  const todayScheduled = week.scheduledDays.find((d) => d.scheduledDateLocal === todayDateLocal);
 
   if (!todayScheduled) {
-    return res.json({ workout: null, isRestDay: true, message: "Rest day today." });
+    return res.json({ workout: null, isRestDay: true, todayDateLocal, message: "Rest day today." });
   }
 
   // Find the plan day details
@@ -82,6 +131,7 @@ async function getTodayWorkout(req, res) {
       focus: planDay?.focus || null,
     },
     isRestDay: false,
+    todayDateLocal,
     planName: plan.templateId,
     weekNumber: week.planWeekNumber,
   });
@@ -92,12 +142,16 @@ async function getTodayWorkout(req, res) {
  * Returns the current week's schedule with exercise details.
  */
 async function getWeekSchedule(req, res) {
+  const profile = await UserFitnessProfile.findOne({ userId: req.user.id });
+  const timezone = profile?.timezone || "UTC";
+  const todayDateLocal = toLocalDateString(new Date(), timezone);
+
   const plan = await WorkoutPlan.findOne({ userId: req.user.id, status: "active" });
   if (!plan) {
-    return res.json({ week: null, plan: null, message: "No active plan." });
+    return res.json({ week: null, plan: null, todayDateLocal, message: "No active plan." });
   }
 
-  const weekStart = dateKey(startOfWeekMonday(new Date()));
+  const weekStart = startOfWeekMondayStr(new Date(), timezone);
 
   let week = await WorkoutPlanWeek.findOne({
     userId: req.user.id,
@@ -111,7 +165,7 @@ async function getWeekSchedule(req, res) {
       planId: plan._id,
     }) + 1;
 
-    const schedule = generateWeekSchedule(plan, weekNum);
+    const schedule = generateWeekSchedule(plan, weekNum, new Date(), timezone);
     week = await WorkoutPlanWeek.create({
       userId: req.user.id,
       planId: plan._id,
@@ -133,6 +187,8 @@ async function getWeekSchedule(req, res) {
       focus: planDay?.focus || null,
     };
   });
+  
+  const todayScheduled = enrichedDays.find(d => d.scheduledDateLocal === todayDateLocal) || null;
 
   return res.json({
     week: {
@@ -145,6 +201,8 @@ async function getWeekSchedule(req, res) {
       goal: plan.goal,
       totalDays: plan.days.length,
     },
+    todayDateLocal,
+    todayScheduled,
   });
 }
 
@@ -154,6 +212,8 @@ async function getWeekSchedule(req, res) {
  * Archives existing active plan if any.
  */
 async function generatePlan(req, res) {
+  const { forceRegenerate } = req.body || {};
+  
   // 1. Load profile
   const profile = await UserFitnessProfile.findOne({ userId: req.user.id });
   if (!profile) {
@@ -189,47 +249,91 @@ async function generatePlan(req, res) {
   // 3. Generate plan
   const result = generateWorkoutPlan({
     goal: profile.fitnessGoal,
+    experienceLevel: "beginner", // fallback or derive
     availableWorkoutDays: profile.availableWorkoutDays || [],
+    availableEquipment: [],
+    preferredWorkoutDuration: 60,
+    workoutEnvironment: "gym",
+    limitations: profile.healthConditions || [],
+    healthNotes: profile.healthNotes || "",
   });
 
   if (!result.success) {
     return res.status(400).json({ message: result.error });
   }
 
-  // 4. Archive existing active plan
-  await WorkoutPlan.updateMany(
-    { userId: req.user.id, status: "active" },
-    { $set: { status: "archived", deactivatedAt: new Date() } }
-  );
-
-  // 5. Create new plan
-  const newPlan = await WorkoutPlan.create({
-    userId: req.user.id,
-    ...result.planData,
-  });
-
-  // 6. Create first week schedule
-  const firstWeek = await WorkoutPlanWeek.create({
-    userId: req.user.id,
-    planId: newPlan._id,
-    planVersion: newPlan.planVersion,
-    weekStartDate: result.weekSchedule.weekStartDate,
-    planWeekNumber: 1,
-    scheduledDays: result.weekSchedule.scheduledDays,
-  });
-
-  // 7. Update profile planSetup
-  if (!profile.planSetup.workoutPlanReady) {
-    profile.planSetup.workoutPlanReady = true;
-    await profile.save();
+  // 4. Check existing plan for idempotency
+  const existingActivePlan = await WorkoutPlan.findOne({ userId: req.user.id, status: "active" });
+  if (existingActivePlan && !forceRegenerate) {
+    if (existingActivePlan.generationFingerprint === result.planData.generationFingerprint) {
+      return res.status(200).json({
+        plan: existingActivePlan,
+        isExisting: true,
+        message: "Active plan is already up-to-date with current profile.",
+      });
+    } else {
+      return res.status(400).json({
+        error: "plan_outdated",
+        message: "Active plan is outdated due to profile changes. Pass forceRegenerate: true to regenerate.",
+        existingPlanId: existingActivePlan._id,
+      });
+    }
   }
 
-  return res.status(201).json({
-    plan: newPlan,
-    week: firstWeek,
-    warnings: safety.warnings || [],
-    message: `Workout plan generated: ${result.templateDescription}`,
-  });
+  // 5. Atomic creation with transaction (or fallback for standalone Mongo)
+  try {
+    const { newPlan, firstWeek } = await executeTransaction(async (session) => {
+      const planVersion = existingActivePlan ? existingActivePlan.planVersion + 1 : 1;
+
+      const newPlanDoc = new WorkoutPlan({
+        userId: req.user.id,
+        ...result.planData,
+        planVersion,
+      });
+      await newPlanDoc.save(session ? { session } : undefined);
+
+      const weekSchedule = generateWeekSchedule(
+        newPlanDoc,
+        1,
+        new Date(),
+        profile.timezone || "UTC"
+      );
+
+      const firstWeekDoc = new WorkoutPlanWeek({
+        userId: req.user.id,
+        planId: newPlanDoc._id,
+        planVersion: newPlanDoc.planVersion,
+        weekStartDate: weekSchedule.weekStartDate,
+        planWeekNumber: 1,
+        scheduledDays: weekSchedule.scheduledDays,
+      });
+      await firstWeekDoc.save(session ? { session } : undefined);
+
+      if (existingActivePlan) {
+        existingActivePlan.status = "superseded";
+        existingActivePlan.deactivatedAt = new Date();
+        await existingActivePlan.save(session ? { session } : undefined);
+      }
+
+      if (!profile.planSetup?.workoutPlanReady) {
+        profile.planSetup = profile.planSetup || {};
+        profile.planSetup.workoutPlanReady = true;
+        await profile.save(session ? { session } : undefined);
+      }
+
+      return { newPlan: newPlanDoc, firstWeek: firstWeekDoc };
+    });
+
+    return res.status(201).json({
+      plan: newPlan,
+      week: firstWeek,
+      warnings: safety.warnings || [],
+      message: `Workout plan generated: ${result.templateDescription}`,
+    });
+  } catch (error) {
+    console.error("[generatePlan] Execution failed:", error);
+    return res.status(500).json({ message: "Failed to generate workout plan due to an internal error." });
+  }
 }
 
 /**
@@ -395,7 +499,6 @@ module.exports = {
   restorePlan
 };
 
-const mongoose = require("mongoose");
 const AIProposalEvent = require("../models/AIProposalEvent");
 
 /**
