@@ -30,7 +30,7 @@ function handleError(err, res, next) {
   ];
 
   if (badRequestMessages.some(m => err.message.includes(m))) {
-     return res.status(400).json({ message: err.message });
+    return res.status(400).json({ message: err.message });
   }
 
   next(err);
@@ -39,15 +39,15 @@ function handleError(err, res, next) {
 // Helper to atomically expire if needed
 async function expireIfNeeded(proposal, session) {
   if (proposal.status === "pending" && proposal.expiresAt < new Date()) {
-     proposal.status = "expired";
-     proposal.activeGenerationKey = null; // Clear lock
-     await proposal.save({ session });
-     await AIProposalEvent.create([{
-       proposalId: proposal._id,
-       userId: proposal.userId,
-       eventType: "EXPIRED"
-     }], { session });
-     return true;
+    proposal.status = "expired";
+    proposal.activeGenerationKey = null; // Clear lock
+    await proposal.save({ session });
+    await AIProposalEvent.create([{
+      proposalId: proposal._id,
+      userId: proposal.userId,
+      eventType: "EXPIRED"
+    }], { session });
+    return true;
   }
   return false;
 }
@@ -114,7 +114,7 @@ exports.previewProposal = async (req, res, next) => {
     if (!proposal) return res.status(404).json({ message: "Proposal not found." });
 
     if (await expireIfNeeded(proposal)) {
-       return res.status(400).json({ message: "Proposal has expired." });
+      return res.status(400).json({ message: "Proposal has expired." });
     }
 
     if (proposal.status !== "pending") {
@@ -124,12 +124,12 @@ exports.previewProposal = async (req, res, next) => {
     // Determine staleness
     const profile = await UserFitnessProfile.findOne({ userId: req.user.id });
     if (proposal.profileUpdatedAt.getTime() !== profile.updatedAt.getTime()) {
-       return res.status(400).json({ message: "Proposal is stale due to profile update." });
+      return res.status(400).json({ message: "Proposal is stale due to profile update." });
     }
 
     const review = await WeeklyReview.findById(proposal.reviewId);
     if (!review || proposal.reviewCalculationVersion !== review.calculationVersion) {
-       return res.status(400).json({ message: "Proposal is stale due to WeeklyReview recalculation." });
+      return res.status(400).json({ message: "Proposal is stale due to WeeklyReview recalculation." });
     }
 
     const preview = {
@@ -168,7 +168,7 @@ exports.rejectProposal = async (req, res, next) => {
     }
 
     if (proposal.status !== "pending") {
-       return res.status(400).json({ message: "Only pending proposals can be rejected." });
+      return res.status(400).json({ message: "Only pending proposals can be rejected." });
     }
 
     proposal.status = "rejected";
@@ -284,10 +284,10 @@ exports.approveProposal = async (req, res, next) => {
         if (op.operation === "REPLACE_EXERCISE") {
           const day = newPlanObj.days.find(d => d._id && d._id.toString() === op.payload.dayId);
           if (day) {
-             const exIndex = day.exercises.findIndex(e => e.id === op.payload.oldExerciseId);
-             if (exIndex !== -1) {
-                day.exercises[exIndex].id = op.payload.newExerciseId;
-             }
+            const exIndex = day.exercises.findIndex(e => e.id === op.payload.oldExerciseId);
+            if (exIndex !== -1) {
+              day.exercises[exIndex].id = op.payload.newExerciseId;
+            }
           }
         }
       }

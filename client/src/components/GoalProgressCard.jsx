@@ -64,7 +64,14 @@ export default function GoalProgressCard({ currentWeight, goalWeight, startWeigh
                     </div>
                     <div>
                         <div className="text-[10px] uppercase font-bold text-slate-500 mb-0.5">Goal</div>
-                        <div className="text-xl font-bold text-neon-green">{gW > 0 ? `${gW} kg` : '—'}</div>
+                        {gW > 0 ? (
+                          <div className="text-xl font-bold text-neon-green">{gW} kg</div>
+                        ) : (
+                          <a href="/fitness-profile" className="inline-flex items-center gap-1 text-sm font-semibold text-neon-purple hover:text-neon-purple/80 transition-colors">
+                            Set target
+                            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" /></svg>
+                          </a>
+                        )}
                     </div>
                 </div>
             </div>

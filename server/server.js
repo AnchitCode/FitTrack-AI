@@ -37,6 +37,7 @@ app.use(
       }
     },
     credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key", "idempotency-key"],
   })
 );
 app.use(morgan("dev"));

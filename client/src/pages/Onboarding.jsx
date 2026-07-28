@@ -46,11 +46,7 @@ export default function Onboarding() {
         const { data: resp } = await api.get("/fitness-profile");
         const p = resp.profile;
         if (p) {
-          // If already completed, redirect to dashboard
-          if (p.onboarding?.status === "completed") {
-            navigate("/dashboard", { replace: true });
-            return;
-          }
+          // Load saved data for editing (works for both in-progress and completed profiles)
 
           // Restore saved data
           setData((prev) => ({

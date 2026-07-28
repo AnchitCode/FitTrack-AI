@@ -1,21 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-
-const FOCUS_COLORS = {
-  full_body: "from-neon-blue/20 to-neon-purple/10",
-  upper: "from-orange-500/20 to-rose-500/10",
-  lower: "from-emerald-500/20 to-teal-500/10",
-  core: "from-amber-500/20 to-yellow-500/10",
-};
-
-const STATUS_STYLES = {
-  scheduled: { label: "Scheduled", color: "text-neon-blue", bg: "bg-neon-blue/15" },
-  partial: { label: "Partial", color: "text-amber-400", bg: "bg-amber-500/15" },
-  completed: { label: "Completed", color: "text-neon-green", bg: "bg-neon-green/15" },
-  missed: { label: "Missed", color: "text-rose-400", bg: "bg-rose-500/15" },
-  skipped: { label: "Skipped", color: "text-slate-400", bg: "bg-slate-500/15" },
-};
+import StatusBadge from "./ui/StatusBadge";
+import { IconWorkout } from "./Icons";
 
 export default function PlannedExerciseRow({ exercise, index, planMetadata }) {
   const isVision = exercise.visionSupported;
@@ -23,33 +10,33 @@ export default function PlannedExerciseRow({ exercise, index, planMetadata }) {
 
   return (
     <motion.div
-      className="flex items-center gap-3 rounded-xl bg-white/[0.03] border border-white/5 px-4 py-3 hover:bg-white/[0.06] transition-colors"
+      className="flex items-center gap-3 rounded-ft-sm bg-ft-surface-2/50 border border-ft-line/50 px-4 py-3 hover:bg-ft-surface-2 transition-colors"
       initial={{ opacity: 0, x: -8 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay: index * 0.04, duration: 0.25 }}
     >
-      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-xs font-bold text-slate-400">
+      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-ft-surface-3 border border-ft-line font-mono text-xs font-bold text-ft-faint">
         {index + 1}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-white truncate">{exercise.exerciseName}</span>
+          <span className="text-sm font-semibold text-ft-text truncate">{exercise.exerciseName}</span>
           {isVision && (
-            <span className="flex-shrink-0 inline-flex items-center gap-0.5 rounded-md bg-neon-purple/20 px-1.5 py-0.5 text-[10px] font-bold text-neon-purple">
-              👁 AI
+            <span className="flex-shrink-0 inline-flex items-center gap-0.5 rounded-md bg-ft-ember/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-ft-ember">
+              AI
             </span>
           )}
         </div>
         {exercise.notes && (
-          <div className="text-[10px] text-slate-500 mt-0.5">{exercise.notes}</div>
+          <div className="text-[10px] text-ft-faint mt-0.5">{exercise.notes}</div>
         )}
       </div>
-      <div className="flex items-center gap-3 text-xs text-slate-400">
+      <div className="flex items-center gap-3 font-mono text-xs text-ft-muted">
         <div>
-          <span className="font-bold text-white">{exercise.sets}</span> sets
+          <span className="font-bold text-ft-text">{exercise.sets}</span> sets
         </div>
         <div>
-          <span className="font-bold text-white">{exercise.reps}</span> reps
+          <span className="font-bold text-ft-text">{exercise.reps}</span> reps
         </div>
         {isVision && visionExId && (
           <Link
@@ -61,7 +48,7 @@ export default function PlannedExerciseRow({ exercise, index, planMetadata }) {
               targetSets: exercise.sets,
               targetReps: exercise.reps,
             }}
-            className="rounded-lg bg-neon-purple/20 border border-neon-purple/30 px-2.5 py-1 text-[10px] font-bold text-neon-purple hover:bg-neon-purple/30 transition-all flex items-center gap-1"
+            className="rounded-ft-sm border border-ft-ember/20 bg-ft-ember/10 px-2.5 py-1 font-mono text-[10px] font-bold text-ft-ember hover:bg-ft-ember/20 transition-all flex items-center gap-1"
           >
             ▶ Launch AI
           </Link>
@@ -74,34 +61,30 @@ export default function PlannedExerciseRow({ exercise, index, planMetadata }) {
 export function TodayWorkoutCard({ workout, isRestDay }) {
   if (isRestDay || !workout) {
     return (
-      <div className="glass-strong rounded-3xl p-6">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-lg">😌</div>
+      <div className="rounded-ft-lg border border-ft-line bg-ft-surface p-6">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-ft-sm bg-ft-surface-2 border border-ft-line">
+            <IconWorkout className="w-5 h-5 text-ft-faint" />
+          </div>
           <div>
-            <div className="text-sm font-bold text-white">Rest Day</div>
-            <div className="text-xs text-slate-400">Recovery is part of the plan. Take it easy today.</div>
+            <div className="font-display text-sm font-bold text-ft-text">Rest Day</div>
+            <div className="text-xs text-ft-muted">Recovery is part of the plan. Take it easy today.</div>
           </div>
         </div>
       </div>
     );
   }
 
-  const focus = workout.focus || "full_body";
-  const gradient = FOCUS_COLORS[focus] || FOCUS_COLORS.full_body;
-  const statusStyle = STATUS_STYLES[workout.status] || STATUS_STYLES.scheduled;
-
   return (
-    <div className={`glass-strong rounded-3xl overflow-hidden`}>
+    <div className="rounded-ft-lg border border-ft-line bg-ft-surface overflow-hidden">
       {/* Header */}
-      <div className={`bg-gradient-to-r ${gradient} px-6 py-4 border-b border-white/5`}>
+      <div className="px-5 py-4 border-b border-ft-line">
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">Today's Workout</div>
-            <div className="text-xl font-extrabold text-white tracking-tight">{workout.title}</div>
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-1">Today's Workout</div>
+            <div className="font-display text-xl font-bold text-ft-text tracking-tight">{workout.title}</div>
           </div>
-          <div className={`rounded-lg px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${statusStyle.bg} ${statusStyle.color}`}>
-            {statusStyle.label}
-          </div>
+          <StatusBadge status={workout.status || "scheduled"} />
         </div>
       </div>
 
@@ -126,27 +109,23 @@ export function TodayWorkoutCard({ workout, isRestDay }) {
 }
 
 export function WeekDayCard({ day, isToday }) {
-  const statusStyle = STATUS_STYLES[day.status] || STATUS_STYLES.scheduled;
-
   return (
-    <div className={`rounded-2xl border p-4 transition-all ${
+    <div className={`rounded-ft border p-4 transition-all ${
       isToday
-        ? "border-neon-blue/40 bg-neon-blue/5 ring-1 ring-neon-blue/20"
-        : "border-white/5 bg-white/[0.02]"
+        ? "border-ft-ember/30 bg-ft-ember/5 ring-1 ring-ft-ember/15"
+        : "border-ft-line bg-ft-surface"
     }`}>
       <div className="flex items-center justify-between mb-2">
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint">
             {day.dayLabel}
           </div>
-          <div className="text-xs text-slate-400">{day.scheduledDateLocal}</div>
+          <div className="font-mono text-[11px] text-ft-faint">{day.scheduledDateLocal}</div>
         </div>
-        <div className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${statusStyle.bg} ${statusStyle.color}`}>
-          {statusStyle.label}
-        </div>
+        <StatusBadge status={day.status || "scheduled"} size="xs" />
       </div>
-      <div className="text-sm font-bold text-white mb-2">{day.title}</div>
-      <div className="text-xs text-slate-500">
+      <div className="font-display text-sm font-bold text-ft-text mb-1">{day.title}</div>
+      <div className="font-mono text-[11px] text-ft-faint">
         {(day.exercises || []).length} exercises
       </div>
     </div>

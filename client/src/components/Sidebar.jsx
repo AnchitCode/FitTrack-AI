@@ -1,103 +1,180 @@
 import React, { useEffect, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, Link } from "react-router-dom";
 import { api } from "../services/api";
-import { IconDashboard, IconFood, IconProfile, IconVision, IconWeight, IconWorkout } from "./Icons";
+import {
+  IconDashboard, IconFood, IconProfile, IconVision,
+  IconWeight, IconWorkout, IconCalendar, IconInsights,
+} from "./Icons";
 
 const nav = [
   { to: "/dashboard", label: "Dashboard", Icon: IconDashboard },
-  { to: "/review", label: "Weekly Review", Icon: IconDashboard },
-  { to: "/food", label: "Food Tracker", Icon: IconFood },
-  { to: "/activity", label: "Workout Log", Icon: IconWorkout },
-  { to: "/plan", label: "My Plan", Icon: IconWorkout },
+  { to: "/plan", label: "My Plan", Icon: IconCalendar },
   { to: "/vision", label: "AI Trainer", Icon: IconVision },
+  { to: "/activity", label: "Workout Log", Icon: IconWorkout },
+  { to: "/food", label: "Food Tracker", Icon: IconFood },
   { to: "/weight", label: "Weight Progress", Icon: IconWeight },
-  { to: "/insights", label: "Insights", Icon: IconDashboard },
-  { to: "/onboarding", label: "Fitness Profile", Icon: IconProfile },
+  { to: "/insights", label: "Insights", Icon: IconInsights },
+  { to: "/review", label: "Weekly Review", Icon: IconDashboard },
+  { to: "/fitness-profile", label: "Fitness Profile", Icon: IconProfile },
   { to: "/profile", label: "Account", Icon: IconProfile },
 ];
 
 export default function Sidebar() {
   const [streak, setStreak] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     let mounted = true;
-
     async function loadStreak() {
       try {
         const { data } = await api.get("/auth/me");
-        if (mounted) {
-          setStreak(data.stats?.workoutStreak ?? 0);
-        }
-      } catch (err) {
-        // Silently fail and default to 0
-        if (mounted) {
-          setStreak(0);
-        }
+        if (mounted) setStreak(data.stats?.workoutStreak ?? 0);
+      } catch (_) {
+        if (mounted) setStreak(0);
       } finally {
-        if (mounted) {
-          setLoading(false);
-        }
+        if (mounted) setLoading(false);
       }
     }
-
     loadStreak();
-    return () => {
-      mounted = false;
-    };
+    return () => { mounted = false; };
   }, []);
 
-  return (
-    <aside className="gradient-border rounded-3xl bg-ink-900/60 p-5 shadow-soft backdrop-blur-md flex flex-col">
-      <div className="flex items-center justify-between mb-2">
-        <div className="text-xs font-bold uppercase tracking-widest text-slate-400">Navigation</div>
-        <div className="rounded-full border border-neon-purple/30 bg-neon-purple/10 px-2.5 py-1 text-[10px] font-bold text-neon-purple shadow-glowPurple">
-          PRO
-        </div>
+  // Close mobile nav on route change
+  useEffect(() => {
+    setMobileOpen(false);
+  }, []);
+
+  const sidebarContent = (
+    <>
+      {/* Logo + collapse toggle */}
+      <div className="flex items-center justify-between px-4 pt-5 pb-4">
+        <Link to="/dashboard" className="flex items-center gap-2.5 group min-w-0">
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+               style={{ background: "var(--gradient)" }}>
+            <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+          </div>
+          {!collapsed && (
+            <span className="font-display text-base font-bold text-ft-text tracking-tight truncate group-hover:text-ft-ember transition-colors">
+              FitTrack AI
+            </span>
+          )}
+        </Link>
+        <button
+          onClick={() => setCollapsed(!collapsed)}
+          className="hidden lg:flex w-7 h-7 items-center justify-center rounded-md text-ft-faint hover:text-ft-text hover:bg-ft-surface-2 transition-colors"
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        >
+          <svg className={`w-4 h-4 transition-transform ${collapsed ? "rotate-180" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
       </div>
-      <nav className="mt-4 flex flex-col gap-3 flex-grow">
+
+      {/* Navigation */}
+      <nav className="flex-1 px-3 py-2 space-y-0.5 overflow-y-auto" aria-label="Main navigation">
         {nav.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
+            title={collapsed ? item.label : undefined}
             className={({ isActive }) =>
               [
-                "group relative flex items-center gap-3 rounded-2xl px-4 py-3.5 text-sm transition-all overflow-hidden",
+                "group relative flex items-center gap-3 rounded-ft-sm px-3 py-2.5 text-[13px] font-medium transition-all",
                 isActive
-                  ? "bg-slate-800/80 text-white shadow-soft font-semibold"
-                  : "text-slate-400 hover:text-white hover:bg-white/5",
+                  ? "bg-ft-ember/10 text-ft-text border border-ft-ember/20"
+                  : "text-ft-muted hover:text-ft-text hover:bg-ft-surface-2 border border-transparent",
+                collapsed ? "justify-center px-2.5" : "",
               ].join(" ")
             }
           >
             {({ isActive }) => (
               <>
+                {/* Subtle left indicator for active */}
                 {isActive && (
-                  <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-neon-blue to-neon-purple shadow-glowBlue" />
+                  <div
+                    className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full"
+                    style={{ background: "var(--ember)" }}
+                  />
                 )}
-                {isActive && (
-                  <div className="absolute inset-0 bg-gradient-to-r from-neon-blue/10 to-transparent opacity-50" />
+                <item.Icon
+                  className={`w-[18px] h-[18px] flex-shrink-0 transition-colors ${
+                    isActive ? "text-ft-ember" : "text-ft-faint group-hover:text-ft-muted"
+                  }`}
+                />
+                {!collapsed && (
+                  <span className="truncate">{item.label}</span>
                 )}
-                <item.Icon className={`relative z-10 w-5 h-5 transition-colors ${isActive ? 'text-neon-blue' : 'group-hover:text-neon-blue/80'}`} />
-                <span className="relative z-10 tracking-wide">{item.label}</span>
               </>
             )}
           </NavLink>
         ))}
       </nav>
 
-      <div className="mt-auto pt-6">
-        <div className="relative overflow-hidden rounded-2xl border border-neon-orange/20 bg-gradient-to-br from-neon-orange/10 to-neon-pink/5 p-4 shadow-glowOrange">
-          <div className="absolute -right-4 -top-4 h-24 w-24 rounded-full bg-neon-orange/20 blur-2xl" />
-          <div className="relative z-10">
-            <div className="text-xs font-bold uppercase tracking-widest text-neon-orange">Daily Motivation</div>
-            <div className="mt-2 text-lg font-bold text-white">Stay Consistent</div>
-            <div className="mt-1 flex items-center gap-2 text-sm text-slate-300">
-              Your streak: <span className="font-bold text-white">{loading ? "…" : `${streak} ${streak === 1 ? "day" : "days"}`}</span> <span className="text-lg">🔥</span>
+      {/* Bottom streak section — uses real data from /auth/me */}
+      <div className="px-3 pb-4 mt-auto">
+        <div className="rounded-ft-sm border border-ft-line bg-ft-surface-2 p-3.5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-ft-ember/10 border border-ft-ember/20 flex items-center justify-center flex-shrink-0">
+              <svg className="w-4 h-4 text-ft-ember" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+              </svg>
             </div>
-            <div className="mt-3 text-xs font-medium text-slate-400">Keep pushing! Every log matters.</div>
+            {!collapsed && (
+              <div className="min-w-0">
+                <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint">
+                  Workout Streak
+                </div>
+                <div className="font-display text-sm font-bold text-ft-text">
+                  {loading ? "…" : `${streak} ${streak === 1 ? "day" : "days"}`}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* Mobile hamburger */}
+      <button
+        onClick={() => setMobileOpen(true)}
+        className="fixed bottom-4 left-4 z-50 lg:hidden w-12 h-12 rounded-full flex items-center justify-center shadow-ft-lg"
+        style={{ background: "var(--gradient)" }}
+        aria-label="Open navigation"
+      >
+        <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      {/* Mobile overlay */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Sidebar panel */}
+      <aside
+        className={[
+          "bg-ft-bg-soft border-r border-ft-line flex flex-col flex-shrink-0 transition-all duration-200",
+          // Mobile: slide-in drawer
+          "fixed inset-y-0 left-0 z-50 lg:relative lg:z-auto",
+          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
+          collapsed ? "w-[68px]" : "w-[240px]",
+        ].join(" ")}
+        aria-label="Sidebar navigation"
+      >
+        {sidebarContent}
+      </aside>
+    </>
   );
 }

@@ -119,12 +119,46 @@ function endOfDay(d) {
   return x;
 }
 
+/**
+ * Get the next upcoming Monday (or today if today is Monday) as a YYYY-MM-DD string.
+ * Used as the plan startDate so plans always begin on a future Monday.
+ *
+ * Rules:
+ *   Monday    → same date (0 days)
+ *   Tuesday   → +6 days
+ *   Wednesday → +5 days
+ *   Thursday  → +4 days
+ *   Friday    → +3 days
+ *   Saturday  → +2 days
+ *   Sunday    → +1 day
+ *
+ * @param {Date|string} d
+ * @param {string} timezone
+ * @returns {string} YYYY-MM-DD
+ */
+function nextMondayStr(d, timezone = "UTC") {
+  const localStr = toLocalDateString(d, timezone);
+  if (!localStr) return null;
+  // Parse YYYY-MM-DD into components to avoid any UTC/local string-parse ambiguity
+  const [year, month, dayOfMonth] = localStr.split("-").map(Number);
+  // Explicit local-time construction (month is 0-based); noon avoids DST edge cases
+  const localDate = new Date(year, month - 1, dayOfMonth, 12, 0, 0);
+  const day = localDate.getDay(); // 0=Sun, 1=Mon … 6=Sat
+  const daysUntilMonday = day === 1 ? 0 : (8 - day) % 7;
+  localDate.setDate(localDate.getDate() + daysUntilMonday);
+  const y = localDate.getFullYear();
+  const m = String(localDate.getMonth() + 1).padStart(2, "0");
+  const dd = String(localDate.getDate()).padStart(2, "0");
+  return `${y}-${m}-${dd}`;
+}
+
 module.exports = {
   getDayRange,
   startOfDay,
   endOfDay,
   startOfWeekMonday,
   startOfWeekMondayStr,
+  nextMondayStr,
   dateKey,
   toLocalDateString,
 };

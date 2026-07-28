@@ -112,47 +112,84 @@ describe("planEngine", () => {
 
   // ── generateWeekSchedule ──
   describe("generateWeekSchedule", () => {
-    it("generates schedule with correct date format", () => {
+    it("anchors week 1 dates to plan.startDate (not referenceDate)", () => {
       const plan = {
+        startDate: "2026-07-27", // a Monday
         days: [
           { _id: "day1", dayLabel: "monday", title: "Push", isRestDay: false },
           { _id: "day2", dayLabel: "wednesday", title: "Pull", isRestDay: false },
         ],
       };
-      
-      // Use explicit UTC reference date and timezone to avoid local date shifts
-      const result = generateWeekSchedule(plan, 1, new Date("2026-07-22T10:00:00Z"), "UTC");
-      
-      expect(result.weekStartDate).toBe("2026-07-20");
+
+      // referenceDate is deliberately a different week to prove it's ignored
+      const result = generateWeekSchedule(plan, 1, new Date("2026-08-05T10:00:00Z"), "UTC");
+
+      expect(result.weekStartDate).toBe("2026-07-27");
       expect(result.scheduledDays).toHaveLength(2);
-      
+
+      const scheduledMon = result.scheduledDays.find(d => d.dayLabel === "monday");
+      expect(scheduledMon.scheduledDateLocal).toBe("2026-07-27");
+
+      const scheduledWed = result.scheduledDays.find(d => d.dayLabel === "wednesday");
+      expect(scheduledWed.scheduledDateLocal).toBe("2026-07-29");
+    });
+
+    it("week 2 dates are startDate + 7 days", () => {
+      const plan = {
+        startDate: "2026-07-27",
+        days: [
+          { _id: "day1", dayLabel: "monday", title: "Push", isRestDay: false },
+          { _id: "day2", dayLabel: "friday", title: "Pull", isRestDay: false },
+        ],
+      };
+
+      const result = generateWeekSchedule(plan, 2, new Date("2026-07-27T10:00:00Z"), "UTC");
+
+      expect(result.weekStartDate).toBe("2026-08-03");
+      const scheduledMon = result.scheduledDays.find(d => d.dayLabel === "monday");
+      expect(scheduledMon.scheduledDateLocal).toBe("2026-08-03");
+      const scheduledFri = result.scheduledDays.find(d => d.dayLabel === "friday");
+      expect(scheduledFri.scheduledDateLocal).toBe("2026-08-07");
+    });
+
+    it("falls back to referenceDate week when plan.startDate is missing (legacy)", () => {
+      const plan = {
+        // no startDate — legacy plan
+        days: [
+          { _id: "day1", dayLabel: "monday", title: "Push", isRestDay: false },
+          { _id: "day2", dayLabel: "wednesday", title: "Pull", isRestDay: false },
+        ],
+      };
+
+      const result = generateWeekSchedule(plan, 1, new Date("2026-07-22T10:00:00Z"), "UTC");
+
+      expect(result.weekStartDate).toBe("2026-07-20");
       const scheduledMon = result.scheduledDays.find(d => d.dayLabel === "monday");
       expect(scheduledMon.scheduledDateLocal).toBe("2026-07-20");
-      
-      const scheduledWed = result.scheduledDays.find(d => d.dayLabel === "wednesday");
-      expect(scheduledWed.scheduledDateLocal).toBe("2026-07-22");
     });
 
     it("sorts scheduled days by date", () => {
       const plan = {
+        startDate: "2026-07-27",
         days: [
           { _id: "d1", dayLabel: "friday", isRestDay: false },
           { _id: "d2", dayLabel: "monday", isRestDay: false },
         ],
       };
-      const result = generateWeekSchedule(plan, 1, new Date("2026-07-22T10:00:00Z"), "UTC");
+      const result = generateWeekSchedule(plan, 1, new Date("2026-07-27T10:00:00Z"), "UTC");
       expect(result.scheduledDays[0].dayLabel).toBe("monday");
       expect(result.scheduledDays[1].dayLabel).toBe("friday");
     });
 
     it("skips rest days", () => {
       const plan = {
+        startDate: "2026-07-27",
         days: [
           { _id: "d1", dayLabel: "monday", isRestDay: false },
           { _id: "d2", dayLabel: "tuesday", isRestDay: true },
         ],
       };
-      const result = generateWeekSchedule(plan, 1, new Date("2026-07-22T10:00:00Z"), "UTC");
+      const result = generateWeekSchedule(plan, 1, new Date("2026-07-27T10:00:00Z"), "UTC");
       expect(result.scheduledDays).toHaveLength(1);
       expect(result.scheduledDays[0].dayLabel).toBe("monday");
     });
@@ -160,7 +197,7 @@ describe("planEngine", () => {
 
   // ── generateWorkoutPlan ──
   describe("generateWorkoutPlan", () => {
-    it("generates a complete plan for 3 days", () => {
+    it("generates a complete plan for 3 days with startDate", () => {
       const result = generateWorkoutPlan({
         goal: "lose_weight",
         availableWorkoutDays: ["monday", "wednesday", "friday"],
@@ -169,6 +206,8 @@ describe("planEngine", () => {
       expect(result.planData.templateId).toBe("beginner_3day_fullbody");
       expect(result.planData.experience).toBe("beginner");
       expect(result.planData.days).toHaveLength(3);
+      // startDate should be present and be a YYYY-MM-DD string
+      expect(result.planData.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     });
 
     it("same inputs produce identical plan (deterministic)", () => {

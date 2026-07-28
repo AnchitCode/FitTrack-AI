@@ -82,3 +82,67 @@ export function IconVision(props) {
     </IconBase>
   );
 }
+
+export function IconEmpty(props) {
+  return (
+    <IconBase {...props}>
+      <path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7" />
+      <path d="M21 7L12 13 3 7" />
+      <path d="M3 7l9-4 9 4" />
+    </IconBase>
+  );
+}
+
+export function IconPlus(props) {
+  return (
+    <IconBase {...props}>
+      <path d="M12 5v14" />
+      <path d="M5 12h14" />
+    </IconBase>
+  );
+}
+
+export function IconChevron(props) {
+  return (
+    <IconBase {...props}>
+      <path d="M6 9l6 6 6-6" />
+    </IconBase>
+  );
+}
+
+export function IconCheck(props) {
+  return (
+    <IconBase {...props}>
+      <path d="M20 6L9 17l-5-5" />
+    </IconBase>
+  );
+}
+
+export function IconAlert(props) {
+  return (
+    <IconBase {...props}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 8v4" />
+      <path d="M12 16h.01" />
+    </IconBase>
+  );
+}
+
+export function IconInsights(props) {
+  return (
+    <IconBase {...props}>
+      <path d="M21 12c-1 0-3-6-6-6s-3 6-6 6-3-4-6-4" />
+    </IconBase>
+  );
+}
+
+export function IconCalendar(props) {
+  return (
+    <IconBase {...props}>
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+      <path d="M16 2v4" />
+      <path d="M8 2v4" />
+      <path d="M3 10h18" />
+    </IconBase>
+  );
+}

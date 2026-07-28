@@ -54,6 +54,8 @@ const workoutPlanSchema = new mongoose.Schema(
     experience: { type: String, required: true },
     days: [planDaySchema],
 
+    startDate: { type: String, default: null }, // "YYYY-MM-DD" — Monday of week 1, set at generation time
+
     generatedFrom: {
       availableDaysPerWeek: { type: Number },
       availableWorkoutDays: [{ type: String }], // weekday names

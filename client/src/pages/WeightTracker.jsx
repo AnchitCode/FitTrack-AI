@@ -27,11 +27,11 @@ export default function WeightTracker() {
   const [logs, setLogs] = useState([]);
 
   const [weightInput, setWeightInput] = useState("");
+  const [fitnessProfile, setFitnessProfile] = useState(null);
 
-  // Goal and start weight come from UserFitnessProfile (Phase 3B).
-  // Until then, null signals "not set" to child components.
-  const goalWeight = null;
-  const startWeight = logs?.length ? logs[0]?.weight : null;
+  // Goal and start weight from UserFitnessProfile
+  const goalWeight = fitnessProfile?.targetWeightKg || null;
+  const startWeight = fitnessProfile?.baselineWeightKg || (logs?.length ? logs[0]?.weight : null);
 
   async function loadHistory() {
     setLoading(true);
@@ -48,6 +48,16 @@ export default function WeightTracker() {
 
   useEffect(() => {
     loadHistory();
+    // Fetch fitness profile for goal/start weights
+    async function loadProfile() {
+      try {
+        const { data } = await api.get("/fitness-profile");
+        if (data.profile) setFitnessProfile(data.profile);
+      } catch (_) {
+        // Non-fatal — goal section will show "Set target" CTA
+      }
+    }
+    loadProfile();
   }, []);
 
   async function add(e) {

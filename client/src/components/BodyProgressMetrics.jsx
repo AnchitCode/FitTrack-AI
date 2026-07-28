@@ -86,7 +86,12 @@ export default function BodyProgressMetrics({ weight, previousWeight, goalWeight
                            </div>
                         </div>
                     ) : (
-                        <div className="mt-auto pt-2 text-sm font-semibold text-slate-500">Goal not defined</div>
+                        <div className="mt-auto pt-2">
+                           <a href="/fitness-profile" className="inline-flex items-center gap-1.5 text-sm font-semibold text-neon-purple hover:text-neon-purple/80 transition-colors group">
+                             Set target weight
+                             <svg className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" /></svg>
+                           </a>
+                        </div>
                     )}
                 </div>
             </div>
