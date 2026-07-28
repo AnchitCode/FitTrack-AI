@@ -55,7 +55,7 @@ export default function Insights() {
       </motion.div>
 
       {error && (
-        <div className="mb-6 rounded-2xl border border-neon-pink/30 bg-neon-pink/10 px-4 py-3 text-sm font-semibold text-neon-pink flex items-center gap-3">
+        <div className="mb-6 rounded-2xl border border-ft-red/30 bg-ft-red/10 px-4 py-3 text-sm font-semibold text-ft-red flex items-center gap-3">
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           {error}
         </div>
@@ -65,7 +65,7 @@ export default function Insights() {
 
           {/* Top Hero Insight Card */}
           {loading ? (
-             <div className="col-span-1 lg:col-span-2 h-48 glass-strong animate-pulse rounded-3xl" />
+             <div className="col-span-1 lg:col-span-2 h-48 rounded-ft border border-ft-line bg-ft-surface animate-pulse rounded-3xl" />
           ) : highlight ? (
              <motion.div
                  className="col-span-1 lg:col-span-2"
@@ -84,7 +84,7 @@ export default function Insights() {
           {/* Standard Grid Elements */}
           {(loading ? Array.from({ length: 4 }) : standardInsights).map((ins, idx) =>
             loading ? (
-              <div key={idx} className="glass-strong h-48 animate-pulse rounded-3xl" />
+              <div key={idx} className="rounded-ft border border-ft-line bg-ft-surface h-48 animate-pulse rounded-3xl" />
             ) : (
               <motion.div
                   key={idx}

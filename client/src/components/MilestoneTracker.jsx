@@ -21,14 +21,14 @@ export default function MilestoneTracker({ currentWeight, goalWeight, startWeigh
     }
 
     return (
-        <div className="glass-strong rounded-3xl p-6 mt-6">
-            <div className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-8">Milestone Map</div>
+        <div className="rounded-ft-lg border border-ft-line bg-ft-surface p-6 mt-6">
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-8">Milestone Map</div>
 
             <div className="relative flex justify-between items-center px-4">
                 {/* Connecting Line */}
-                <div className="absolute left-6 right-6 top-1/2 -translate-y-1/2 h-1 bg-slate-800 rounded-full z-0" />
+                <div className="absolute left-6 right-6 top-1/2 -translate-y-1/2 h-1 bg-ft-surface-2 rounded-full z-0" />
                 <div
-                    className="absolute left-6 top-1/2 -translate-y-1/2 h-1 bg-neon-blue rounded-full z-0 transition-all duration-1000 shadow-glowBlue"
+                    className="absolute left-6 top-1/2 -translate-y-1/2 h-1 bg-ft-ember rounded-full z-0 transition-all duration-1000 shadow-ft-glow-ember"
                     style={{
                         // Simplified completion gauge for visual effect
                         width: isLoss
@@ -42,12 +42,12 @@ export default function MilestoneTracker({ currentWeight, goalWeight, startWeigh
                     const isPassed = isLoss ? cW <= roundedM : cW >= roundedM;
                     const isGoal = idx === milestones.length - 1;
 
-                    let dotClass = "w-4 h-4 rounded-full bg-slate-800 border-2 border-slate-600 z-10";
-                    let textClass = "text-slate-500";
+                    let dotClass = "w-4 h-4 rounded-full bg-ft-surface-2 border-2 border-ft-line z-10";
+                    let textClass = "text-ft-faint";
 
                     if (isPassed) {
-                        dotClass = "w-6 h-6 rounded-full bg-neon-blue border-4 border-slate-900 z-10 shadow-glowBlue flex items-center justify-center";
-                        textClass = "text-white font-bold";
+                        dotClass = "w-6 h-6 rounded-full bg-ft-ember border-4 border-ft-surface z-10 shadow-ft-glow-ember flex items-center justify-center";
+                        textClass = "text-ft-text font-bold";
                     }
 
                     return (
@@ -59,7 +59,7 @@ export default function MilestoneTracker({ currentWeight, goalWeight, startWeigh
                                 {roundedM} kg
                             </div>
                             {isGoal && (
-                                <div className="absolute -top-6 text-[10px] font-bold uppercase tracking-wider text-neon-green">
+                                <div className="absolute -top-6 text-[10px] font-bold uppercase tracking-wider text-ft-green">
                                     Goal
                                 </div>
                             )}

@@ -38,55 +38,56 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-ft-bg text-ft-text">
       <div className="mx-auto flex min-h-screen max-w-md items-center px-4">
-        <div className="w-full rounded-2xl border border-slate-800 bg-slate-900/40 p-6 shadow-soft">
-          <div className="text-lg font-semibold">Welcome back</div>
-          <div className="mt-1 text-sm text-slate-400">Sign in to your FitTrack AI dashboard.</div>
+        <div className="w-full rounded-ft-lg border border-ft-line bg-ft-surface p-6 shadow-ft">
+          <div className="font-display text-lg font-bold text-ft-text">Welcome back</div>
+          <div className="mt-1 text-sm text-ft-muted">Sign in to your FitTrack AI dashboard.</div>
 
           <form className="mt-6 space-y-4" onSubmit={onSubmit}>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">Email</label>
+              <label className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ft-muted">Email</label>
               <input
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 type="email"
                 required
-                className="mt-2 w-full rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500/50"
+                className="mt-2 w-full rounded-ft-sm border border-ft-line bg-ft-surface-2 px-3 py-2.5 text-sm text-ft-text outline-none focus:border-ft-ember focus:ring-1 focus:ring-ft-ember/30 transition-colors"
                 placeholder="you@example.com"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">Password</label>
+              <label className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ft-muted">Password</label>
               <input
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 type="password"
                 required
                 autoComplete="current-password"
-                className="mt-2 w-full rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500/50"
+                className="mt-2 w-full rounded-ft-sm border border-ft-line bg-ft-surface-2 px-3 py-2.5 text-sm text-ft-text outline-none focus:border-ft-ember focus:ring-1 focus:ring-ft-ember/30 transition-colors"
                 placeholder="••••••••"
               />
             </div>
 
             {error ? (
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
+              <div className="rounded-xl border border-ft-red/30 bg-ft-red/10 px-3 py-2 text-sm text-ft-red">
                 {error}
               </div>
             ) : null}
 
             <button
               disabled={loading}
-              className="w-full rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:opacity-95 disabled:opacity-60"
+              className="w-full rounded-ft px-4 py-2.5 text-sm font-bold text-white hover:-translate-y-0.5 transition-all disabled:opacity-60 disabled:hover:translate-y-0 relative overflow-hidden shadow-ft-glow-ember"
+              style={{ background: 'var(--gradient)' }}
               type="submit"
             >
               {loading ? "Signing in..." : "Sign in"}
             </button>
           </form>
 
-          <div className="mt-4 text-sm text-slate-400">
+          <div className="mt-4 text-sm text-ft-muted">
             New here?{" "}
-            <Link className="font-semibold text-emerald-300 hover:text-emerald-200" to="/signup">
+            <Link className="font-semibold text-ft-ember hover:text-ft-gold transition-colors" to="/signup">
               Create an account
             </Link>
           </div>

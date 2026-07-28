@@ -36,9 +36,9 @@ const DAY_LABELS = {
 
 function ReviewRow({ label, value, tone = "blue" }) {
   return (
-    <div className="flex justify-between items-center py-2.5 border-b border-white/5 last:border-0">
-      <span className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</span>
-      <span className={`text-sm font-semibold ${value ? "text-white" : "text-slate-600"}`}>
+    <div className="flex justify-between items-center py-2.5 border-b border-ft-line last:border-0">
+      <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint">{label}</span>
+      <span className={`text-sm font-semibold ${value ? "text-ft-text" : "text-ft-faint"}`}>
         {value || "Not set"}
       </span>
     </div>
@@ -116,8 +116,8 @@ export default function ReviewStep({ data, onGoToStep }) {
   return (
     <div>
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-extrabold text-white tracking-tight">Review your profile</h2>
-        <p className="mt-2 text-sm text-slate-400">
+        <h2 className="text-2xl font-display font-bold text-ft-text tracking-tight">Review your profile</h2>
+        <p className="mt-2 text-sm text-ft-muted">
           Make sure everything looks right before completing setup.
         </p>
       </div>
@@ -129,16 +129,16 @@ export default function ReviewStep({ data, onGoToStep }) {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: sIdx * 0.08 }}
-            className="rounded-2xl bg-white/[0.03] border border-white/10 p-4"
+            className="rounded-2xl bg-ft-surface/50 border border-ft-line p-4"
           >
             <div className="flex justify-between items-center mb-2">
-              <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint">
                 {section.title}
               </span>
               <button
                 type="button"
                 onClick={() => onGoToStep(section.stepIndex)}
-                className="text-[10px] font-bold text-neon-blue hover:text-neon-blue/80 transition-colors uppercase tracking-wider"
+                className="text-[10px] font-bold text-ft-ember hover:text-ft-ember/80 transition-colors uppercase tracking-wider"
               >
                 Edit
               </button>
@@ -151,16 +151,16 @@ export default function ReviewStep({ data, onGoToStep }) {
 
         {/* Missing fields warning */}
         {missing.length > 0 && (
-          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3">
-            <div className="text-xs font-bold text-rose-300 mb-1">Missing required information:</div>
-            <div className="text-xs text-rose-200/80">{missing.join(", ")}</div>
+          <div className="rounded-xl border border-ft-red/30 bg-ft-red/10 px-4 py-3">
+            <div className="text-xs font-bold text-ft-red mb-1">Missing required information:</div>
+            <div className="text-xs text-ft-red/80">{missing.join(", ")}</div>
           </div>
         )}
 
         {/* Under-18 notice */}
         {age !== null && !isAdult && (
-          <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3">
-            <div className="text-xs text-amber-300">
+          <div className="rounded-xl border border-ft-gold/20 bg-ft-gold/5 px-4 py-3">
+            <div className="text-xs text-ft-gold">
               <span className="font-bold">Note:</span> Automated workout and nutrition plans are available
               for adults (18+). You can still track your fitness manually.
             </div>

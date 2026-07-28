@@ -93,11 +93,11 @@ export default function WeightTracker() {
         {
           label: "Weight",
           data: series.map((d) => d.weight),
-          borderColor: "#4FD1FF", // neon-blue
-          pointBackgroundColor: "#4FD1FF",
-          pointBorderColor: "#fff",
-          pointHoverBackgroundColor: "#fff",
-          pointHoverBorderColor: "#4FD1FF",
+          borderColor: "#ff6a39", // neon-blue
+          pointBackgroundColor: "#ff6a39",
+          pointBorderColor: "var(--text)",
+          pointHoverBackgroundColor: "var(--text)",
+          pointHoverBorderColor: "#ff6a39",
           pointRadius: 4,
           pointHoverRadius: 6,
           pointBorderWidth: 2,
@@ -125,7 +125,7 @@ export default function WeightTracker() {
         tooltip: {
             backgroundColor: "rgba(11, 15, 26, 0.95)", // dark saas bg
             titleColor: "#94a3b8",
-            bodyColor: "#fff",
+            bodyColor: "var(--text)",
             bodyFont: { weight: "bold", size: 16 },
             padding: 12,
             cornerRadius: 8,
@@ -161,12 +161,12 @@ export default function WeightTracker() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
       >
-        <div className="text-3xl font-extrabold tracking-tight text-white mb-2">Body Analytics Console</div>
-        <div className="text-base font-medium text-slate-400">Log weigh-ins, map weekly milestones, and view deep progress trends.</div>
+        <div className="text-3xl font-display font-bold tracking-tight text-ft-text mb-2">Body Analytics Console</div>
+        <div className="text-base font-medium text-ft-muted">Log weigh-ins, map weekly milestones, and view deep progress trends.</div>
       </motion.div>
 
       {error && (
-        <div className="mb-6 rounded-2xl border border-neon-pink/30 bg-neon-pink/10 px-4 py-3 text-sm font-semibold text-neon-pink flex items-center gap-3">
+        <div className="mb-6 rounded-2xl border border-ft-red/30 bg-ft-red/10 px-4 py-3 text-sm font-semibold text-ft-red flex items-center gap-3">
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           {error}
         </div>
@@ -194,18 +194,18 @@ export default function WeightTracker() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
         >
-            <div className="glass-strong rounded-3xl p-6">
+            <div className="rounded-ft-lg border border-ft-line bg-ft-surface p-6">
                 <div className="flex justify-between items-center mb-6">
-                    <div className="text-sm font-bold uppercase tracking-widest text-slate-500">Weight Trend Visualization</div>
-                    <div className="flex gap-2 bg-slate-900 rounded-lg p-1 border border-slate-700">
-                        <button className="px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition-colors">7d</button>
-                        <button className="px-3 py-1 rounded-md text-xs font-bold bg-neon-blue/20 text-neon-blue transition-colors">30d</button>
-                        <button className="px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition-colors">1y</button>
+                    <div className="text-sm font-bold uppercase tracking-widest text-ft-faint">Weight Trend Visualization</div>
+                    <div className="flex gap-2 bg-ft-surface rounded-lg p-1 border border-ft-line">
+                        <button className="px-3 py-1 rounded-md text-xs font-bold text-ft-muted hover:text-ft-text transition-colors">7d</button>
+                        <button className="px-3 py-1 rounded-md text-xs font-bold bg-ft-ember/20 text-ft-ember transition-colors">30d</button>
+                        <button className="px-3 py-1 rounded-md text-xs font-bold text-ft-muted hover:text-ft-text transition-colors">1y</button>
                     </div>
                 </div>
                 <div className="relative h-[320px] w-full">
                     {loading && series.length === 0 ? (
-                       <div className="absolute inset-0 flex items-center justify-center text-slate-500 font-semibold">Loading chart parameters...</div>
+                       <div className="absolute inset-0 flex items-center justify-center text-ft-faint font-semibold">Loading chart parameters...</div>
                     ) : (
                        <Line data={chart} options={options} />
                     )}
@@ -243,7 +243,7 @@ export default function WeightTracker() {
             <CheckInStreakWidget weeks={4} />
 
             <div className="mt-4">
-                <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 mb-4 pl-1">Body AI Insights</h2>
+                <h2 className="text-sm font-bold uppercase tracking-widest text-ft-faint mb-4 pl-1">Body AI Insights</h2>
                 <div className="flex flex-col gap-4">
                     {latest?.weight && previous?.weight && (
                         <InsightCard

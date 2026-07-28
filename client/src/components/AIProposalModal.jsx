@@ -48,7 +48,7 @@ export function ProposalExplanation({ explanation }) {
     const html = renderMarkdown(explanation);
     return (
       <div
-        className="text-gray-300 prose prose-invert max-w-none text-sm"
+        className="text-ft-muted prose prose-invert max-w-none text-sm"
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );
@@ -63,15 +63,15 @@ export function ProposalExplanation({ explanation }) {
       return (
         <div className="space-y-3 text-sm">
           {summary && (
-            <p className="text-gray-300 leading-relaxed font-normal">
+            <p className="text-ft-muted leading-relaxed font-normal">
               {typeof summary === "string" ? summary : JSON.stringify(summary)}
             </p>
           )}
 
           {Array.isArray(positives) && positives.length > 0 && (
             <div>
-              <span className="text-xs uppercase font-bold text-emerald-400 tracking-wider">Positives</span>
-              <ul className="list-disc list-inside text-gray-300 mt-1 space-y-1">
+              <span className="text-xs uppercase font-bold text-ft-green tracking-wider">Positives</span>
+              <ul className="list-disc list-inside text-ft-muted mt-1 space-y-1">
                 {positives.map((item, idx) => (
                   <li key={idx}>{typeof item === "string" ? item : JSON.stringify(item)}</li>
                 ))}
@@ -81,8 +81,8 @@ export function ProposalExplanation({ explanation }) {
 
           {Array.isArray(concerns) && concerns.length > 0 && (
             <div>
-              <span className="text-xs uppercase font-bold text-amber-400 tracking-wider">Areas for Focus</span>
-              <ul className="list-disc list-inside text-gray-300 mt-1 space-y-1">
+              <span className="text-xs uppercase font-bold text-ft-gold tracking-wider">Areas for Focus</span>
+              <ul className="list-disc list-inside text-ft-muted mt-1 space-y-1">
                 {concerns.map((item, idx) => (
                   <li key={idx}>{typeof item === "string" ? item : JSON.stringify(item)}</li>
                 ))}
@@ -91,14 +91,14 @@ export function ProposalExplanation({ explanation }) {
           )}
 
           {nextStep && (
-            <div className="pt-2 border-t border-gray-800 text-xs text-gray-400">
-              <strong className="text-gray-200">Recommended Next Step:</strong>{" "}
+            <div className="pt-2 border-t border-ft-line text-xs text-ft-muted">
+              <strong className="text-ft-text">Recommended Next Step:</strong>{" "}
               {typeof nextStep === "string" ? nextStep : JSON.stringify(nextStep)}
             </div>
           )}
 
           {disclaimer && (
-            <p className="text-xs text-gray-500 italic pt-1">
+            <p className="text-xs text-ft-faint italic pt-1">
               {typeof disclaimer === "string" ? disclaimer : JSON.stringify(disclaimer)}
             </p>
           )}
@@ -110,7 +110,7 @@ export function ProposalExplanation({ explanation }) {
   // 3. Array content
   if (Array.isArray(explanation)) {
     return (
-      <ul className="list-disc list-inside text-gray-300 text-sm space-y-1">
+      <ul className="list-disc list-inside text-ft-muted text-sm space-y-1">
         {explanation.map((item, idx) => (
           <li key={idx}>
             {typeof item === "string" ? item : JSON.stringify(item)}
@@ -123,16 +123,16 @@ export function ProposalExplanation({ explanation }) {
   // 4. Fallback for unexpected or malformed response shapes
   try {
     return (
-      <div className="bg-amber-500/10 text-amber-300 p-3 rounded-xl border border-amber-500/20 text-xs space-y-2">
+      <div className="bg-ft-gold/10 text-ft-gold p-3 rounded-xl border border-ft-gold/20 text-xs space-y-2">
         <p className="font-semibold">The AI proposal could not be displayed in the expected format.</p>
-        <pre className="font-mono bg-gray-900/60 p-2 rounded overflow-x-auto text-[11px]">
+        <pre className="font-mono bg-ft-surface/60 p-2 rounded overflow-x-auto text-[11px]">
           {JSON.stringify(explanation, null, 2)}
         </pre>
       </div>
     );
   } catch {
     return (
-      <div className="text-amber-400 text-xs p-2">
+      <div className="text-ft-gold text-xs p-2">
         The AI proposal could not be displayed in the expected format.
       </div>
     );
@@ -160,11 +160,11 @@ export class AIModalErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-300 text-sm text-center space-y-2">
+        <div className="p-4 bg-ft-gold/10 border border-ft-gold/20 rounded-xl text-ft-gold text-sm text-center space-y-2">
           <p className="font-semibold">The AI proposal could not be displayed in the expected format.</p>
           <button
             onClick={() => this.setState({ hasError: false })}
-            className="px-3 py-1 bg-amber-500/20 text-amber-200 text-xs rounded hover:bg-amber-500/30"
+            className="px-3 py-1 bg-ft-gold/20 text-ft-gold text-xs rounded hover:bg-ft-gold/30"
           >
             Dismiss
           </button>
@@ -293,22 +293,22 @@ export default function AIProposalModal({ reviewId, isOpen, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-gray-800 border border-gray-700 rounded-2xl p-6 w-full max-w-2xl shadow-xl max-h-[90vh] overflow-y-auto">
-        <h2 className="text-2xl font-bold text-white mb-4">AI Coach Proposal</h2>
+      <div className="bg-ft-surface-2 border border-ft-line rounded-2xl p-6 w-full max-w-2xl shadow-xl max-h-[90vh] overflow-y-auto">
+        <h2 className="text-2xl font-bold text-ft-text mb-4">AI Coach Proposal</h2>
 
         {loading && (
           <div className="flex flex-col items-center justify-center py-12">
-            <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-gray-400 mt-4">Generating personalized insights...</p>
+            <div className="w-10 h-10 border-4 border-ft-green border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-ft-muted mt-4">Generating personalized insights...</p>
           </div>
         )}
 
         {error && !loading && (
-          <div className="bg-red-500/10 text-red-400 p-4 rounded-xl border border-red-500/20 mb-4 space-y-3">
+          <div className="bg-ft-red/10 text-ft-red p-4 rounded-xl border border-ft-red/20 mb-4 space-y-3">
             <p>{error}</p>
             <button
               onClick={handleRetry}
-              className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-red-500/20 text-red-300 border border-red-500/30 hover:bg-red-500/30 transition-colors"
+              className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-ft-red/20 text-red-300 border border-ft-red/30 hover:bg-ft-red/30 transition-colors"
             >
               🔄 Retry Proposal Generation
             </button>
@@ -318,37 +318,37 @@ export default function AIProposalModal({ reviewId, isOpen, onClose }) {
         {status === "preview" && proposal && !loading && (
           <AIModalErrorBoundary>
             <div className="space-y-6">
-              <div className="bg-gray-900/50 p-4 rounded-xl border border-gray-700/50">
-                <h3 className="text-emerald-400 font-semibold mb-2">Explanation</h3>
+              <div className="bg-ft-surface/50 p-4 rounded-xl border border-ft-line/50">
+                <h3 className="text-ft-green font-semibold mb-2">Explanation</h3>
                 <ProposalExplanation explanation={proposal.explanation} />
               </div>
 
               {proposal.proposedChanges && Array.isArray(proposal.proposedChanges) && proposal.proposedChanges.length > 0 && (
-                <div className="bg-gray-900/50 p-4 rounded-xl border border-gray-700/50">
-                  <h3 className="text-blue-400 font-semibold mb-3">Proposed Changes</h3>
+                <div className="bg-ft-surface/50 p-4 rounded-xl border border-ft-line/50">
+                  <h3 className="text-ft-ember font-semibold mb-3">Proposed Changes</h3>
                   <ul className="space-y-2">
                     {proposal.proposedChanges.map((change, idx) => (
-                      <li key={idx} className="text-sm bg-gray-800 p-3 rounded-lg border border-gray-700 flex justify-between">
-                        <span className="text-gray-200 font-medium">{typeof change?.operation === "string" ? change.operation : JSON.stringify(change?.operation)}</span>
-                        <span className="text-gray-400 font-mono">{JSON.stringify(change?.payload)}</span>
+                      <li key={idx} className="text-sm bg-ft-surface-2 p-3 rounded-lg border border-ft-line flex justify-between">
+                        <span className="text-ft-text font-medium">{typeof change?.operation === "string" ? change.operation : JSON.stringify(change?.operation)}</span>
+                        <span className="text-ft-muted font-mono">{JSON.stringify(change?.payload)}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
               )}
 
-              <div className="flex justify-end space-x-3 pt-4 border-t border-gray-700">
+              <div className="flex justify-end space-x-3 pt-4 border-t border-ft-line">
                 <button
                   onClick={handleReject}
                   disabled={loading}
-                  className="px-4 py-2 rounded-xl text-gray-400 hover:text-white hover:bg-gray-700 transition-colors disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl text-ft-muted hover:text-ft-text hover:bg-ft-surface-3 transition-colors disabled:opacity-50"
                 >
                   Reject
                 </button>
                 <button
                   onClick={handleApprove}
                   disabled={loading}
-                  className="px-6 py-2 rounded-xl bg-emerald-500 text-gray-900 font-semibold hover:bg-emerald-400 transition-colors disabled:opacity-50"
+                  className="px-6 py-2 rounded-xl bg-ft-green text-ft-bg font-semibold hover:bg-ft-green/80 transition-colors disabled:opacity-50"
                 >
                   Approve & Apply
                 </button>
@@ -359,12 +359,12 @@ export default function AIProposalModal({ reviewId, isOpen, onClose }) {
 
         {status === "approved" && (
           <div className="text-center py-8">
-            <div className="text-emerald-500 text-5xl mb-4">✓</div>
-            <h3 className="text-xl font-bold text-white mb-2">Proposal Approved!</h3>
-            <p className="text-gray-400 mb-6">Your active configuration has been updated.</p>
+            <div className="text-ft-green text-5xl mb-4">✓</div>
+            <h3 className="text-xl font-bold text-ft-text mb-2">Proposal Approved!</h3>
+            <p className="text-ft-muted mb-6">Your active configuration has been updated.</p>
             <button
               onClick={onClose}
-              className="bg-emerald-500 text-gray-900 font-semibold px-6 py-2 rounded-xl hover:bg-emerald-400"
+              className="bg-ft-green text-ft-bg font-semibold px-6 py-2 rounded-xl hover:bg-ft-green/80"
             >
               Close
             </button>
@@ -373,11 +373,11 @@ export default function AIProposalModal({ reviewId, isOpen, onClose }) {
 
         {status === "rejected" && (
           <div className="text-center py-8">
-            <h3 className="text-xl font-bold text-white mb-2">Proposal Rejected</h3>
-            <p className="text-gray-400 mb-6">No changes were made to your plan.</p>
+            <h3 className="text-xl font-bold text-ft-text mb-2">Proposal Rejected</h3>
+            <p className="text-ft-muted mb-6">No changes were made to your plan.</p>
             <button
               onClick={onClose}
-              className="bg-gray-700 text-white font-semibold px-6 py-2 rounded-xl hover:bg-gray-600"
+              className="bg-ft-surface-3 text-ft-text font-semibold px-6 py-2 rounded-xl hover:bg-ft-surface-2"
             >
               Close
             </button>
@@ -386,7 +386,7 @@ export default function AIProposalModal({ reviewId, isOpen, onClose }) {
 
         {(!loading && status === "idle") && (
           <div className="flex justify-end mt-4">
-            <button onClick={onClose} className="px-4 py-2 text-gray-400">Close</button>
+            <button onClick={onClose} className="px-4 py-2 text-ft-muted">Close</button>
           </div>
         )}
       </div>

@@ -30,14 +30,14 @@ export default function BasicInfoStep({ data, onChange }) {
   return (
     <div>
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-extrabold text-white tracking-tight">Tell us about yourself</h2>
-        <p className="mt-2 text-sm text-slate-400">This helps us personalize your fitness plan.</p>
+        <h2 className="text-2xl font-display font-bold text-ft-text tracking-tight">Tell us about yourself</h2>
+        <p className="mt-2 text-sm text-ft-muted">This helps us personalize your fitness plan.</p>
       </div>
 
       <div className="max-w-md mx-auto space-y-6">
         {/* Gender */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
-          <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3 block">Gender</label>
+          <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-3 block">Gender</label>
           <div className="grid grid-cols-2 gap-2">
             {GENDERS.map((g) => (
               <button
@@ -46,8 +46,8 @@ export default function BasicInfoStep({ data, onChange }) {
                 onClick={() => onChange({ gender: g.value })}
                 className={`rounded-xl px-3 py-2.5 text-sm font-semibold transition-all flex items-center gap-2 ${
                   data.gender === g.value
-                    ? "bg-neon-blue/20 ring-2 ring-neon-blue text-white"
-                    : "bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10"
+                    ? "bg-ft-ember/20 ring-2 ring-ft-ember text-ft-text"
+                    : "bg-ft-surface-2/50 border border-ft-line text-ft-muted hover:bg-ft-surface-2"
                 }`}
               >
                 <span>{g.icon}</span> {g.label}
@@ -58,19 +58,19 @@ export default function BasicInfoStep({ data, onChange }) {
 
         {/* Date of Birth */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 block">Date of Birth</label>
+          <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-2 block">Date of Birth</label>
           <input
             type="date"
             value={dobStr}
             max={new Date().toISOString().split("T")[0]}
             onChange={(e) => onChange({ dateOfBirth: e.target.value || null })}
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none focus:border-neon-blue/50 focus:ring-1 focus:ring-neon-blue/30 transition-all [color-scheme:dark]"
+            className="w-full rounded-xl border border-ft-line bg-ft-surface-2/50 px-4 py-3 text-sm text-ft-text outline-none focus:border-ft-ember/50 focus:ring-1 focus:ring-ft-ember/30 transition-all [color-scheme:dark]"
           />
           {age !== null && (
-            <div className="mt-1.5 text-xs text-slate-400">
-              Age: <span className="font-bold text-white">{age}</span>
+            <div className="mt-1.5 text-xs text-ft-muted">
+              Age: <span className="font-bold text-ft-text">{age}</span>
               {age < 18 && (
-                <span className="ml-2 text-amber-400 font-semibold">
+                <span className="ml-2 text-ft-gold font-semibold">
                   ⚠ Automated plans are available for adults 18+
                 </span>
               )}
@@ -80,13 +80,13 @@ export default function BasicInfoStep({ data, onChange }) {
 
         {/* Unit Toggle */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-          <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 block">Units</label>
-          <div className="flex rounded-xl bg-white/5 p-1 border border-white/10">
+          <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-2 block">Units</label>
+          <div className="flex rounded-xl bg-ft-surface-2/50 p-1 border border-ft-line">
             <button
               type="button"
               onClick={() => setUnit("metric")}
               className={`flex-1 rounded-lg px-3 py-2 text-xs font-bold transition-all ${
-                unit === "metric" ? "bg-neon-blue/20 text-neon-blue" : "text-slate-400 hover:text-white"
+                unit === "metric" ? "bg-ft-ember/20 text-ft-ember" : "text-ft-muted hover:text-ft-text"
               }`}
             >
               Metric (kg / cm)
@@ -95,7 +95,7 @@ export default function BasicInfoStep({ data, onChange }) {
               type="button"
               onClick={() => setUnit("imperial")}
               className={`flex-1 rounded-lg px-3 py-2 text-xs font-bold transition-all ${
-                unit === "imperial" ? "bg-neon-blue/20 text-neon-blue" : "text-slate-400 hover:text-white"
+                unit === "imperial" ? "bg-ft-ember/20 text-ft-ember" : "text-ft-muted hover:text-ft-text"
               }`}
             >
               Imperial (lbs / ft)
@@ -105,7 +105,7 @@ export default function BasicInfoStep({ data, onChange }) {
 
         {/* Height */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-          <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 block">Height</label>
+          <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-2 block">Height</label>
           {unit === "metric" ? (
             <div className="relative">
               <input
@@ -116,9 +116,9 @@ export default function BasicInfoStep({ data, onChange }) {
                 placeholder="175"
                 value={data.heightCm ?? ""}
                 onChange={(e) => onChange({ heightCm: e.target.value ? Number(e.target.value) : null })}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 pr-12 text-sm text-white outline-none focus:border-neon-blue/50 focus:ring-1 focus:ring-neon-blue/30 transition-all"
+                className="w-full rounded-xl border border-ft-line bg-ft-surface-2/50 px-4 py-3 pr-12 text-sm text-ft-text outline-none focus:border-ft-ember/50 focus:ring-1 focus:ring-ft-ember/30 transition-all"
               />
-              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">cm</span>
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-ft-faint">cm</span>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3">
@@ -136,9 +136,9 @@ export default function BasicInfoStep({ data, onChange }) {
                       heightCm: feet != null ? Math.round((feet * 12 + (data._heightInches || 0)) * 2.54 * 10) / 10 : null,
                     });
                   }}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 pr-10 text-sm text-white outline-none focus:border-neon-blue/50 transition-all"
+                  className="w-full rounded-xl border border-ft-line bg-ft-surface-2/50 px-4 py-3 pr-10 text-sm text-ft-text outline-none focus:border-ft-ember/50 transition-all"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">ft</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-ft-faint">ft</span>
               </div>
               <div className="relative">
                 <input
@@ -154,9 +154,9 @@ export default function BasicInfoStep({ data, onChange }) {
                       heightCm: data._heightFeet != null ? Math.round((data._heightFeet * 12 + inches) * 2.54 * 10) / 10 : null,
                     });
                   }}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 pr-10 text-sm text-white outline-none focus:border-neon-blue/50 transition-all"
+                  className="w-full rounded-xl border border-ft-line bg-ft-surface-2/50 px-4 py-3 pr-10 text-sm text-ft-text outline-none focus:border-ft-ember/50 transition-all"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">in</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-ft-faint">in</span>
               </div>
             </div>
           )}
@@ -164,7 +164,7 @@ export default function BasicInfoStep({ data, onChange }) {
 
         {/* Weight */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
-          <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 block">Current Weight</label>
+          <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-2 block">Current Weight</label>
           <div className="relative">
             <input
               type="number"
@@ -188,9 +188,9 @@ export default function BasicInfoStep({ data, onChange }) {
                   });
                 }
               }}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 pr-12 text-sm text-white outline-none focus:border-neon-blue/50 focus:ring-1 focus:ring-neon-blue/30 transition-all"
+              className="w-full rounded-xl border border-ft-line bg-ft-surface-2/50 px-4 py-3 pr-12 text-sm text-ft-text outline-none focus:border-ft-ember/50 focus:ring-1 focus:ring-ft-ember/30 transition-all"
             />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">
+            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-ft-faint">
               {unit === "metric" ? "kg" : "lbs"}
             </span>
           </div>
@@ -198,8 +198,8 @@ export default function BasicInfoStep({ data, onChange }) {
 
         {/* Target Weight (Optional) */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-          <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 block">
-            Target Weight <span className="text-slate-600">(optional)</span>
+          <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-2 block">
+            Target Weight <span className="text-ft-faint">(optional)</span>
           </label>
           <div className="relative">
             <input
@@ -224,13 +224,13 @@ export default function BasicInfoStep({ data, onChange }) {
                   });
                 }
               }}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 pr-12 text-sm text-white outline-none focus:border-neon-blue/50 focus:ring-1 focus:ring-neon-blue/30 transition-all"
+              className="w-full rounded-xl border border-ft-line bg-ft-surface-2/50 px-4 py-3 pr-12 text-sm text-ft-text outline-none focus:border-ft-ember/50 focus:ring-1 focus:ring-ft-ember/30 transition-all"
             />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">
+            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-ft-faint">
               {unit === "metric" ? "kg" : "lbs"}
             </span>
           </div>
-          <p className="mt-1.5 text-[10px] text-slate-500">No deadline, no pressure — just a direction.</p>
+          <p className="mt-1.5 text-[10px] text-ft-faint">No deadline, no pressure — just a direction.</p>
         </motion.div>
       </div>
     </div>

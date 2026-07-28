@@ -403,21 +403,21 @@ export default function VisionTrainer() {
         transition={{ duration: 0.4, ease: "easeOut" }}
       >
         <div className="flex items-center gap-3 mb-2">
-          <div className="text-3xl font-extrabold tracking-tight text-white">
+          <div className="text-3xl font-display font-bold tracking-tight text-ft-text">
             AI Vision Trainer
           </div>
-          <span className="rounded-full bg-gradient-to-r from-neon-blue to-neon-purple px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-glowBlue">
+          <span className="rounded-full bg-gradient-to-r from-ft-ember to-ft-ember px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-ft-text shadow-ft-glow-ember">
             AI Powered
           </span>
         </div>
-        <div className="text-base font-medium text-slate-400">
+        <div className="text-base font-medium text-ft-muted">
           Real-time pose detection, automatic rep counting, and live form feedback.
         </div>
       </motion.div>
 
       {/* ── Camera viewport (always mounted, visibility toggled) ── */}
       <div className={showCamera ? "block mb-8" : "hidden"}>
-        <div className="relative w-full rounded-2xl overflow-hidden bg-ink-950 border border-white/10 shadow-soft">
+        <div className="relative w-full rounded-2xl overflow-hidden bg-ft-bg border border-ft-line shadow-ft">
           <video
             ref={videoRef}
             autoPlay
@@ -437,20 +437,20 @@ export default function VisionTrainer() {
             <>
               {/* Top center: exercise + timer */}
               <div className="absolute top-4 left-1/2 -translate-x-1/2">
-                <div className="glass rounded-xl px-4 py-2 flex items-center gap-3">
-                  <span className="text-sm font-bold text-white">{exerciseName}</span>
-                  <span className="text-sm font-mono font-bold text-neon-blue">{timeStr}</span>
+                <div className="border border-ft-line bg-ft-surface/60 backdrop-blur-md rounded-xl px-4 py-2 flex items-center gap-3">
+                  <span className="text-sm font-bold text-ft-text">{exerciseName}</span>
+                  <span className="text-sm font-mono font-bold text-ft-ember">{timeStr}</span>
                 </div>
               </div>
 
               {/* Top-left: rep counter & plan targets */}
               <div className="absolute top-4 left-4">
-                <div className="glass rounded-2xl px-5 py-3 text-center min-w-[100px]">
-                  <div className="text-4xl font-extrabold text-white tabular-nums">
+                <div className="border border-ft-line bg-ft-surface/60 backdrop-blur-md rounded-2xl px-5 py-3 text-center min-w-[100px]">
+                  <div className="text-4xl font-display font-bold text-ft-text tabular-nums">
                     {reps}
-                    {targetReps && <span className="text-sm font-normal text-slate-400">/{targetReps}</span>}
+                    {targetReps && <span className="text-sm font-normal text-ft-muted">/{targetReps}</span>}
                   </div>
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-0.5">
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-ft-muted mt-0.5">
                     {targetSets ? `Set ${Math.min(currentSet, targetSets)} of ${targetSets}` : "Reps"}
                   </div>
                 </div>
@@ -459,16 +459,16 @@ export default function VisionTrainer() {
               {/* Top-right: form indicator */}
               <div className="absolute top-4 right-4">
                 <div
-                  className={`glass rounded-2xl px-4 py-3 text-center transition-colors duration-300 ${
-                    formGood ? "border-emerald-500/30" : "border-rose-500/30"
+                  className={`border border-ft-line bg-ft-surface/60 backdrop-blur-md rounded-2xl px-4 py-3 text-center transition-colors duration-300 ${
+                    formGood ? "border-ft-green/30" : "border-ft-red/30"
                   }`}
                 >
-                  <div className={`text-2xl ${formGood ? "text-emerald-400" : "text-rose-400"}`}>
+                  <div className={`text-2xl ${formGood ? "text-ft-green" : "text-ft-red"}`}>
                     {formGood ? "✓" : "✗"}
                   </div>
                   <div
                     className={`text-[10px] font-bold uppercase tracking-wider mt-0.5 ${
-                      formGood ? "text-emerald-300" : "text-rose-300"
+                      formGood ? "text-ft-green" : "text-ft-red"
                     }`}
                   >
                     {formGood ? "Good" : "Fix"}
@@ -479,8 +479,8 @@ export default function VisionTrainer() {
               {/* Bottom center: feedback + controls */}
               {!formGood && feedback && (
                 <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-10">
-                  <div className="rounded-xl bg-rose-500/20 border border-rose-500/30 px-4 py-2 backdrop-blur-sm">
-                    <span className="text-sm font-semibold text-rose-200">{feedback}</span>
+                  <div className="rounded-xl bg-ft-red/20 border border-ft-red/30 px-4 py-2 backdrop-blur-sm">
+                    <span className="text-sm font-semibold text-ft-red">{feedback}</span>
                   </div>
                 </div>
               )}
@@ -492,20 +492,20 @@ export default function VisionTrainer() {
                     setVoiceEnabled(next);
                     voiceRef.current?.setEnabled(next);
                   }}
-                  className="glass rounded-xl px-3.5 py-2.5 text-lg transition-colors hover:bg-white/10"
+                  className="border border-ft-line bg-ft-surface/60 backdrop-blur-md rounded-xl px-3.5 py-2.5 text-lg transition-colors hover:bg-ft-surface-2"
                   title={voiceEnabled ? "Mute voice coach" : "Unmute voice coach"}
                 >
                   {voiceEnabled ? "🔊" : "🔇"}
                 </button>
                 <button
                   onClick={handlePause}
-                  className="glass rounded-xl px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
+                  className="border border-ft-line bg-ft-surface/60 backdrop-blur-md rounded-xl px-5 py-2.5 text-sm font-semibold text-ft-text hover:bg-ft-surface-2 transition-colors"
                 >
                   ⏸ Pause
                 </button>
                 <button
                   onClick={handleStop}
-                  className="rounded-xl bg-rose-500/20 border border-rose-500/30 px-5 py-2.5 text-sm font-semibold text-rose-200 hover:bg-rose-500/30 transition-colors"
+                  className="rounded-xl bg-ft-red/20 border border-ft-red/30 px-5 py-2.5 text-sm font-semibold text-ft-red hover:bg-ft-red/30 transition-colors"
                 >
                   ⏹ Stop
                 </button>
@@ -518,23 +518,23 @@ export default function VisionTrainer() {
 
           {/* ── Paused overlay ── */}
           {fsm === S.PAUSED && (
-            <div className="absolute inset-0 z-40 flex items-center justify-center bg-ink-950/70 backdrop-blur-sm rounded-2xl">
+            <div className="absolute inset-0 z-40 flex items-center justify-center bg-ft-bg/70 backdrop-blur-sm rounded-2xl">
               <div className="text-center">
                 <div className="text-5xl mb-2 select-none">⏸</div>
-                <div className="text-xl font-bold text-white mb-1">Workout Paused</div>
-                <div className="text-sm text-slate-400 mb-6">
+                <div className="text-xl font-bold text-ft-text mb-1">Workout Paused</div>
+                <div className="text-sm text-ft-muted mb-6">
                   {reps} reps · {timeStr}
                 </div>
                 <div className="flex gap-3 justify-center">
                   <button
                     onClick={handleResume}
-                    className="rounded-xl bg-gradient-to-r from-neon-blue to-neon-purple px-6 py-3 text-sm font-bold text-white hover:-translate-y-0.5 hover:shadow-glowBlue transition-all"
+                    className="rounded-xl bg-gradient-to-r from-ft-ember to-ft-ember px-6 py-3 text-sm font-bold text-ft-text hover:-translate-y-0.5 hover:shadow-ft-glow-ember transition-all"
                   >
                     ▶ Resume
                   </button>
                   <button
                     onClick={handleStop}
-                    className="rounded-xl border border-white/10 bg-white/5 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
+                    className="rounded-xl border border-ft-line bg-ft-surface-2/50 px-6 py-3 text-sm font-semibold text-ft-text hover:bg-ft-surface-2 transition-colors"
                   >
                     ⏹ End Workout
                   </button>
@@ -552,7 +552,7 @@ export default function VisionTrainer() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 mb-5 pl-1">
+          <h2 className="text-sm font-bold uppercase tracking-widest text-ft-faint mb-5 pl-1">
             Choose Your Exercise
           </h2>
           <VisionExerciseSelector onSelect={handleSelect} />
@@ -562,11 +562,11 @@ export default function VisionTrainer() {
       {/* ── CAMERA_SETUP ── */}
       {fsm === S.CAMERA_SETUP && (
         <div className="flex flex-col items-center justify-center py-24">
-          <div className="w-12 h-12 border-4 border-neon-blue/30 border-t-neon-blue rounded-full animate-spin mb-4" />
-          <div className="text-lg font-semibold text-white">
+          <div className="w-12 h-12 border-4 border-ft-ember/30 border-t-neon-blue rounded-full animate-spin mb-4" />
+          <div className="text-lg font-semibold text-ft-text">
             Requesting camera access…
           </div>
-          <div className="text-sm text-slate-400 mt-1">
+          <div className="text-sm text-ft-muted mt-1">
             Please allow camera access when prompted
           </div>
         </div>
@@ -575,11 +575,11 @@ export default function VisionTrainer() {
       {/* ── MODEL_LOADING ── */}
       {fsm === S.MODEL_LOADING && (
         <div className="flex flex-col items-center justify-center py-24">
-          <div className="w-12 h-12 border-4 border-neon-purple/30 border-t-neon-purple rounded-full animate-spin mb-4" />
-          <div className="text-lg font-semibold text-white">
+          <div className="w-12 h-12 border-4 border-ft-ember/30 border-t-neon-purple rounded-full animate-spin mb-4" />
+          <div className="text-lg font-semibold text-ft-text">
             Loading AI model…
           </div>
-          <div className="text-sm text-slate-400 mt-1">
+          <div className="text-sm text-ft-muted mt-1">
             Downloading pose detection engine (~3 MB)
           </div>
         </div>
@@ -607,14 +607,14 @@ export default function VisionTrainer() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="glass-strong rounded-3xl p-8 max-w-lg mx-auto text-center"
+          className="rounded-ft-lg border border-ft-line bg-ft-surface p-8 max-w-lg mx-auto text-center"
         >
           <div className="text-4xl mb-3">⚠️</div>
-          <div className="text-xl font-bold text-white mb-2">Something went wrong</div>
-          <div className="text-sm text-slate-400 mb-6">{error}</div>
+          <div className="text-xl font-bold text-ft-text mb-2">Something went wrong</div>
+          <div className="text-sm text-ft-muted mb-6">{error}</div>
           <button
             onClick={handleNew}
-            className="rounded-xl bg-gradient-to-r from-neon-blue to-neon-purple px-6 py-3 text-sm font-bold text-white hover:-translate-y-0.5 hover:shadow-glowBlue transition-all"
+            className="rounded-xl bg-gradient-to-r from-ft-ember to-ft-ember px-6 py-3 text-sm font-bold text-ft-text hover:-translate-y-0.5 hover:shadow-ft-glow-ember transition-all"
           >
             Try Again
           </button>

@@ -29,14 +29,14 @@ export default function WeeklyActivityChart() {
                 backgroundColor: (context) => {
                     const ctx = context.chart.ctx;
                     const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-                    gradient.addColorStop(0, '#4FD1FF'); // neon-blue
+                    gradient.addColorStop(0, '#ff6a39'); // neon-blue
                     gradient.addColorStop(1, 'rgba(79, 209, 255, 0.1)');
                     return gradient;
                 },
                 borderRadius: 6,
                 borderWidth: 0,
                 barThickness: 16,
-                hoverBackgroundColor: '#22C55E' // neon-green
+                hoverBackgroundColor: '#38e0a3' // neon-green
             }
         ]
     };
@@ -49,7 +49,7 @@ export default function WeeklyActivityChart() {
             tooltip: {
                 backgroundColor: 'rgba(11, 15, 26, 0.95)',
                 titleColor: '#fff',
-                bodyColor: '#4FD1FF',
+                bodyColor: '#ff6a39',
                 bodyFont: { weight: 'bold', size: 14 },
                 padding: 12,
                 cornerRadius: 8,
@@ -78,8 +78,8 @@ export default function WeeklyActivityChart() {
     };
 
     return (
-        <div className="glass-strong rounded-3xl p-6 h-64 mt-6">
-             <div className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">Workout Activity (Last 7 Days)</div>
+        <div className="rounded-ft-lg border border-ft-line bg-ft-surface p-6 h-64 mt-6">
+             <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-4">Workout Activity (Last 7 Days)</div>
              <div className="relative h-44 w-full">
                  <Bar options={options} data={data} />
              </div>

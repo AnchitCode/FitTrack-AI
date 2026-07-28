@@ -38,13 +38,13 @@ const DAY_ORDER = ["monday", "tuesday", "wednesday", "thursday", "friday", "satu
 // ── Small reusable pieces ──
 function StatBadge({ icon, label, value, color = "neon-blue" }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-white/[0.03] border border-white/10 p-3.5 hover:bg-white/[0.05] transition-colors">
+    <div className="flex items-center gap-3 rounded-2xl bg-ft-surface/50 border border-ft-line p-3.5 hover:bg-white/[0.05] transition-colors">
       <div className={`w-9 h-9 rounded-xl bg-${color}/10 border border-${color}/20 flex items-center justify-center text-lg shrink-0`}>
         {icon}
       </div>
       <div className="min-w-0">
-        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{label}</div>
-        <div className="text-sm font-bold text-white truncate">{value || "—"}</div>
+        <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint">{label}</div>
+        <div className="text-sm font-bold text-ft-text truncate">{value || "—"}</div>
       </div>
     </div>
   );
@@ -55,15 +55,15 @@ function SectionCard({ title, children, onEdit }) {
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl bg-white/[0.03] border border-white/10 p-5"
+      className="rounded-2xl bg-ft-surface/50 border border-ft-line p-5"
     >
       <div className="flex justify-between items-center mb-4">
-        <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">{title}</h3>
+        <h3 className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint">{title}</h3>
         {onEdit && (
           <button
             type="button"
             onClick={onEdit}
-            className="text-[10px] font-bold text-neon-blue hover:text-neon-blue/80 transition-colors uppercase tracking-wider"
+            className="text-[10px] font-bold text-ft-ember hover:text-ft-ember/80 transition-colors uppercase tracking-wider"
           >
             Edit
           </button>
@@ -76,9 +76,9 @@ function SectionCard({ title, children, onEdit }) {
 
 function ProfileRow({ label, value }) {
   return (
-    <div className="flex justify-between items-center py-2.5 border-b border-white/5 last:border-0">
-      <span className="text-xs font-semibold text-slate-500">{label}</span>
-      <span className={`text-sm font-semibold ${value ? "text-white" : "text-slate-600"}`}>
+    <div className="flex justify-between items-center py-2.5 border-b border-ft-line last:border-0">
+      <span className="text-xs font-semibold text-ft-faint">{label}</span>
+      <span className={`text-sm font-semibold ${value ? "text-ft-text" : "text-ft-faint"}`}>
         {value || "Not set"}
       </span>
     </div>
@@ -130,8 +130,8 @@ export default function FitnessProfile() {
     return (
       <div className="flex items-center justify-center min-h-[40vh]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 rounded-full border-2 border-neon-blue/30 border-t-neon-blue animate-spin" />
-          <div className="text-sm text-slate-400 font-medium">Loading your fitness profile…</div>
+          <div className="w-8 h-8 rounded-full border-2 border-ft-ember/30 border-t-neon-blue animate-spin" />
+          <div className="text-sm text-ft-muted font-medium">Loading your fitness profile…</div>
         </div>
       </div>
     );
@@ -142,11 +142,11 @@ export default function FitnessProfile() {
     return (
       <div className="flex items-center justify-center min-h-[40vh]">
         <div className="text-center">
-          <div className="text-rose-400 text-sm font-semibold mb-2">Something went wrong</div>
-          <div className="text-slate-500 text-xs mb-4">{error}</div>
+          <div className="text-ft-red text-sm font-semibold mb-2">Something went wrong</div>
+          <div className="text-ft-faint text-xs mb-4">{error}</div>
           <button
             onClick={() => { setError(""); setLoading(true); loadProfile(); }}
-            className="rounded-xl bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20 transition-colors"
+            className="rounded-xl bg-ft-surface-2 px-4 py-2 text-xs font-semibold text-ft-text hover:bg-white/20 transition-colors"
           >
             Try Again
           </button>
@@ -174,13 +174,13 @@ export default function FitnessProfile() {
       >
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-white">Fitness Profile</h1>
-            <p className="mt-1 text-sm text-slate-400">Your personalized fitness setup</p>
+            <h1 className="text-2xl font-display font-bold tracking-tight text-ft-text">Fitness Profile</h1>
+            <p className="mt-1 text-sm text-ft-muted">Your personalized fitness setup</p>
           </div>
           <button
             type="button"
             onClick={() => navigate("/onboarding")}
-            className="rounded-xl bg-gradient-to-r from-neon-blue to-neon-purple px-5 py-2.5 text-xs font-bold text-white shadow-glowBlue/30 hover:-translate-y-0.5 hover:shadow-glowBlue transition-all"
+            className="rounded-xl bg-gradient-to-r from-ft-ember to-ft-ember px-5 py-2.5 text-xs font-bold text-ft-text shadow-ft-glow-ember/30 hover:-translate-y-0.5 hover:shadow-ft-glow-ember transition-all"
           >
             Edit Full Profile
           </button>
@@ -242,7 +242,7 @@ export default function FitnessProfile() {
               label="Onboarding"
               value={
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-neon-green animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-ft-green animate-pulse" />
                   Completed
                 </span>
               }

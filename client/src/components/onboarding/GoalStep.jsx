@@ -7,7 +7,7 @@ const GOALS = [
     label: "Lose Weight",
     desc: "Burn fat and reduce body weight",
     icon: "🔥",
-    gradient: "from-rose-500/20 to-orange-500/10",
+    gradient: "from-ft-red500/20 to-orange-500/10",
     ring: "ring-rose-500/30",
     glow: "hover:shadow-[0_0_20px_rgba(244,63,94,0.15)]",
   },
@@ -25,7 +25,7 @@ const GOALS = [
     label: "Improve Endurance",
     desc: "Boost stamina and cardiovascular health",
     icon: "🏃",
-    gradient: "from-emerald-500/20 to-teal-500/10",
+    gradient: "from-ft-green500/20 to-ft-green500/10",
     ring: "ring-emerald-500/30",
     glow: "hover:shadow-[0_0_20px_rgba(16,185,129,0.15)]",
   },
@@ -34,7 +34,7 @@ const GOALS = [
     label: "Maintain Fitness",
     desc: "Stay in shape and preserve progress",
     icon: "⚖️",
-    gradient: "from-amber-500/20 to-yellow-500/10",
+    gradient: "from-ft-gold500/20 to-ft-gold500/10",
     ring: "ring-amber-500/30",
     glow: "hover:shadow-[0_0_20px_rgba(245,158,11,0.15)]",
   },
@@ -43,7 +43,7 @@ const GOALS = [
     label: "General Health",
     desc: "Improve overall wellness and vitality",
     icon: "🌿",
-    gradient: "from-cyan-500/20 to-sky-500/10",
+    gradient: "from-ft-ember500/20 to-sky-500/10",
     ring: "ring-cyan-500/30",
     glow: "hover:shadow-[0_0_20px_rgba(6,182,212,0.15)]",
   },
@@ -53,8 +53,8 @@ export default function GoalStep({ value, onChange }) {
   return (
     <div>
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-extrabold text-white tracking-tight">What's your fitness goal?</h2>
-        <p className="mt-2 text-sm text-slate-400">Choose the goal that best describes what you want to achieve.</p>
+        <h2 className="text-2xl font-display font-bold text-ft-text tracking-tight">What's your fitness goal?</h2>
+        <p className="mt-2 text-sm text-ft-muted">Choose the goal that best describes what you want to achieve.</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto">
@@ -71,7 +71,7 @@ export default function GoalStep({ value, onChange }) {
               className={`relative group text-left rounded-2xl p-5 transition-all duration-200 border ${
                 selected
                   ? `bg-gradient-to-br ${goal.gradient} ${goal.ring} ring-2 scale-[1.02]`
-                  : `bg-white/[0.03] border-white/10 hover:border-white/20 ${goal.glow}`
+                  : `bg-ft-surface/50 border-ft-line hover:border-ft-line ${goal.glow}`
               }`}
             >
               <div className="flex items-start gap-4">
@@ -79,15 +79,15 @@ export default function GoalStep({ value, onChange }) {
                   {goal.icon}
                 </div>
                 <div>
-                  <div className={`text-sm font-bold ${selected ? "text-white" : "text-slate-200"}`}>
+                  <div className={`text-sm font-bold ${selected ? "text-ft-text" : "text-ft-text"}`}>
                     {goal.label}
                   </div>
-                  <div className="text-xs text-slate-400 mt-1">{goal.desc}</div>
+                  <div className="text-xs text-ft-muted mt-1">{goal.desc}</div>
                 </div>
               </div>
               {selected && (
                 <div className="absolute top-3 right-3">
-                  <svg className="w-5 h-5 text-neon-green" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-5 h-5 text-ft-green" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
                   </svg>
                 </div>

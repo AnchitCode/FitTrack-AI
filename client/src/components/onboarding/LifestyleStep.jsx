@@ -36,14 +36,14 @@ export default function LifestyleStep({ data, onChange }) {
   return (
     <div>
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-extrabold text-white tracking-tight">Your lifestyle</h2>
-        <p className="mt-2 text-sm text-slate-400">This helps us match your plan to your schedule.</p>
+        <h2 className="text-2xl font-display font-bold text-ft-text tracking-tight">Your lifestyle</h2>
+        <p className="mt-2 text-sm text-ft-muted">This helps us match your plan to your schedule.</p>
       </div>
 
       <div className="max-w-xl mx-auto space-y-8">
         {/* Activity Level */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
-          <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3 block">
+          <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-3 block">
             Daily Activity Level
           </label>
           <div className="space-y-2">
@@ -59,19 +59,19 @@ export default function LifestyleStep({ data, onChange }) {
                   onClick={() => onChange({ activityLevel: level.value })}
                   className={`w-full flex items-center gap-4 rounded-xl px-4 py-3.5 text-left transition-all ${
                     selected
-                      ? "bg-neon-blue/15 ring-2 ring-neon-blue border-transparent"
-                      : "bg-white/[0.03] border border-white/10 hover:bg-white/[0.06]"
+                      ? "bg-ft-ember/15 ring-2 ring-ft-ember border-transparent"
+                      : "bg-ft-surface/50 border border-ft-line hover:bg-ft-surface-2"
                   }`}
                 >
                   <span className="text-xl flex-shrink-0">{level.icon}</span>
                   <div className="flex-1">
-                    <div className={`text-sm font-bold ${selected ? "text-white" : "text-slate-200"}`}>
+                    <div className={`text-sm font-bold ${selected ? "text-ft-text" : "text-ft-text"}`}>
                       {level.label}
                     </div>
-                    <div className="text-xs text-slate-400">{level.desc}</div>
+                    <div className="text-xs text-ft-muted">{level.desc}</div>
                   </div>
                   {selected && (
-                    <svg className="w-5 h-5 text-neon-blue flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="w-5 h-5 text-ft-ember flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
                     </svg>
                   )}
@@ -83,10 +83,10 @@ export default function LifestyleStep({ data, onChange }) {
 
         {/* Available Workout Days */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
-          <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3 block">
+          <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-3 block">
             Available Workout Days
           </label>
-          <p className="text-xs text-slate-500 mb-3">
+          <p className="text-xs text-ft-faint mb-3">
             Select the days you can commit to working out. We'll build your plan around these.
           </p>
           <div className="flex gap-2 flex-wrap">
@@ -99,8 +99,8 @@ export default function LifestyleStep({ data, onChange }) {
                   onClick={() => toggleDay(day.value)}
                   className={`rounded-xl px-4 py-3 text-sm font-bold transition-all ${
                     selected
-                      ? "bg-neon-green/20 ring-2 ring-neon-green text-neon-green"
-                      : "bg-white/5 border border-white/10 text-slate-400 hover:text-white hover:bg-white/10"
+                      ? "bg-ft-green/20 ring-2 ring-ft-green text-ft-green"
+                      : "bg-ft-surface-2/50 border border-ft-line text-ft-muted hover:text-ft-text hover:bg-ft-surface-2"
                   }`}
                 >
                   {day.label}
@@ -108,7 +108,7 @@ export default function LifestyleStep({ data, onChange }) {
               );
             })}
           </div>
-          <div className="mt-2 text-xs text-slate-500">
+          <div className="mt-2 text-xs text-ft-faint">
             {selectedDays.length === 0
               ? "Select at least one day"
               : `${selectedDays.length} day${selectedDays.length === 1 ? "" : "s"} selected`}

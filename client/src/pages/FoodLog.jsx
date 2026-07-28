@@ -132,12 +132,12 @@ export default function FoodLog() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
       >
-        <div className="text-3xl font-extrabold tracking-tight text-white mb-2">Nutrition Intelligence</div>
-        <div className="text-base font-medium text-slate-400">Search, portion, and visualize your daily macro balance.</div>
+        <div className="text-3xl font-display font-bold tracking-tight text-ft-text mb-2">Nutrition Intelligence</div>
+        <div className="text-base font-medium text-ft-muted">Search, portion, and visualize your daily macro balance.</div>
       </motion.div>
 
       {error && (
-        <div className="mb-6 rounded-2xl border border-neon-pink/30 bg-neon-pink/10 px-4 py-3 text-sm font-semibold text-neon-pink flex items-center gap-3">
+        <div className="mb-6 rounded-2xl border border-ft-red/30 bg-ft-red/10 px-4 py-3 text-sm font-semibold text-ft-red flex items-center gap-3">
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           {error}
         </div>
@@ -150,7 +150,7 @@ export default function FoodLog() {
         transition={{ duration: 0.5, ease: "easeOut" }}
       >
         <div className="mb-8 pl-1">
-            <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 mb-4">Daily Nutrition Overview</h2>
+            <h2 className="text-sm font-bold uppercase tracking-widest text-ft-faint mb-4">Daily Nutrition Overview</h2>
             <NutritionOverviewCard
                 calories={totals.calories}
                 protein={totals.protein}
@@ -169,7 +169,7 @@ export default function FoodLog() {
             transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
         >
             <div>
-                <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 mb-4 pl-1">Smart Food Logging</h2>
+                <h2 className="text-sm font-bold uppercase tracking-widest text-ft-faint mb-4 pl-1">Smart Food Logging</h2>
                 <SmartFoodSearch
                     query={foodQuery}
                     setQuery={setFoodQuery}
@@ -191,9 +191,9 @@ export default function FoodLog() {
             </div>
 
             <div>
-                <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 mb-2 pl-1">Today's Timeline</h2>
+                <h2 className="text-sm font-bold uppercase tracking-widest text-ft-faint mb-2 pl-1">Today's Timeline</h2>
                 {loading && logs.length === 0 ? (
-                    <div className="text-slate-400 mt-4 text-sm font-medium">Loading timeline...</div>
+                    <div className="text-ft-muted mt-4 text-sm font-medium">Loading timeline...</div>
                 ) : (
                     <MealTimeline logs={logs} />
                 )}
@@ -211,7 +211,7 @@ export default function FoodLog() {
             <DailyCalorieProgress consumed={totals.calories} target={nutritionTarget?.targetCalories ?? null} />
 
             <div>
-                <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 mb-4 pl-1">AI Nutrition Insights</h2>
+                <h2 className="text-sm font-bold uppercase tracking-widest text-ft-faint mb-4 pl-1">AI Nutrition Insights</h2>
                 <div className="flex flex-col gap-4">
                     {insights.map((insight, idx) => (
                         <InsightCard
