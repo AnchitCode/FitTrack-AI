@@ -5,33 +5,28 @@ export default function ProgressRing({ value = 0, label, sublabel, tone = "emera
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // Small delay to trigger the CSS animation reliably
     setTimeout(() => setMounted(true), 100);
   }, []);
 
   const config =
-    tone === "cyan"
-      ? { stroke: "stroke-neon-blue", shadow: "drop-shadow-[0_0_8px_rgba(79,209,255,0.5)]", text: "text-neon-blue" }
-      : tone === "rose"
-        ? { stroke: "stroke-neon-pink", shadow: "drop-shadow-[0_0_8px_rgba(251,113,133,0.5)]", text: "text-neon-pink" }
-        : tone === "purple"
-          ? { stroke: "stroke-neon-purple", shadow: "drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]", text: "text-neon-purple" }
-          : tone === "orange"
-            ? { stroke: "stroke-neon-orange", shadow: "drop-shadow-[0_0_8px_rgba(249,115,22,0.5)]", text: "text-neon-orange" }
-            : { stroke: "stroke-neon-green", shadow: "drop-shadow-[0_0_8px_rgba(34,197,94,0.5)]", text: "text-neon-green" };
+    tone === "ember"
+      ? { stroke: "var(--ember)", shadow: "drop-shadow(0 0 8px rgba(255,106,57,0.4))", text: "text-ft-ember" }
+      : tone === "gold"
+        ? { stroke: "var(--gold)", shadow: "drop-shadow(0 0 8px rgba(245,166,35,0.4))", text: "text-ft-gold" }
+        : tone === "red"
+          ? { stroke: "var(--red)", shadow: "drop-shadow(0 0 8px rgba(255,101,119,0.4))", text: "text-ft-red" }
+          : { stroke: "var(--green)", shadow: "drop-shadow(0 0 8px rgba(56,224,163,0.4))", text: "text-ft-green" };
 
   const radius = 32;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (pct / 100) * circumference;
 
   return (
-    <div className="group glass-strong rounded-3xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-soft flex flex-col items-center justify-center text-center h-full relative overflow-hidden">
-      <div className={`absolute inset-0 bg-gradient-to-t from-${tone}-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
-
+    <div className="rounded-ft-lg border border-ft-line bg-ft-surface p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-ft flex flex-col items-center justify-center text-center h-full">
       <div className="relative mb-4">
-        <svg className="h-24 w-24 -rotate-90 transform" viewBox="0 0 80 80">
+        <svg className="h-24 w-24 -rotate-90 transform" viewBox="0 0 80 80" role="img" aria-label={`${label}: ${pct}%`}>
           <circle
-            className="stroke-slate-800"
+            stroke="var(--line)"
             strokeWidth="6"
             fill="transparent"
             r={radius}
@@ -39,7 +34,7 @@ export default function ProgressRing({ value = 0, label, sublabel, tone = "emera
             cy="40"
           />
           <circle
-            className={`${config.stroke} ${config.shadow} transition-all duration-1000 ease-out`}
+            stroke={config.stroke}
             strokeWidth="6"
             strokeLinecap="round"
             fill="transparent"
@@ -49,18 +44,20 @@ export default function ProgressRing({ value = 0, label, sublabel, tone = "emera
             style={{
               strokeDasharray: circumference,
               strokeDashoffset: mounted ? offset : circumference,
+              filter: config.shadow,
+              transition: "stroke-dashoffset 1s ease-out",
             }}
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className={`text-xl font-bold tracking-tight ${config.text}`}>
+          <span className={`font-display text-xl font-bold tracking-tight ${config.text}`}>
             {mounted ? pct : 0}%
           </span>
         </div>
       </div>
 
-      <div className="relative z-10 text-sm font-bold text-white uppercase tracking-wider mb-1">{label}</div>
-      {sublabel && <div className="relative z-10 text-xs text-slate-400 font-medium">{sublabel}</div>}
+      <div className="font-mono text-[10px] font-semibold text-ft-muted uppercase tracking-wider mb-1">{label}</div>
+      {sublabel && <div className="text-xs text-ft-faint font-medium">{sublabel}</div>}
     </div>
   );
 }

@@ -8,7 +8,7 @@
  */
 
 const exerciseLibrary = require("../data/exerciseLibrary.json");
-const { startOfWeekMonday, dateKey } = require("./dateUtils");
+const { startOfWeekMonday, dateKey, nextMondayStr } = require("./dateUtils");
 
 // ── Weekday mapping ──
 const WEEKDAY_INDEX = {
@@ -323,15 +323,50 @@ function buildPlanDays(template, availableWorkoutDays) {
 }
 
 /**
+ * Parse a "YYYY-MM-DD" string into a local-noon Date using the explicit
+ * Date(y,m,d) constructor.  Avoids the ambiguity of new Date("...T12:00:00")
+ * which some engines may interpret as UTC.
+ */
+function parseDateStr(dateStr) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(y, m - 1, d, 12, 0, 0);
+}
+
+/** Format a local Date back to "YYYY-MM-DD". */
+function formatLocalDate(dt) {
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, "0");
+  const d = String(dt.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/**
  * Generate a concrete weekly schedule from a plan in a given timezone.
+ *
+ * Date anchoring strategy:
+ *   - If plan.startDate exists, the week's Monday = startDate + (weekNumber - 1) * 7 days.
+ *     This ensures all weeks are deterministically anchored to the plan's start.
+ *   - If plan.startDate is missing (legacy plans), fall back to startOfWeekMondayStr(referenceDate).
+ *
+ * Week 1 uses plan.startDate directly (adds 0 days).
+ * Week N uses startDate + (N - 1) × 7 days.
  */
 function generateWeekSchedule(plan, weekNumber, referenceDate = new Date(), timezone = "UTC") {
-  // Use startOfWeekMondayStr to avoid UTC/local date shifts
-  const { startOfWeekMondayStr, dateKey } = require("./dateUtils");
-  
-  const mondayStr = startOfWeekMondayStr(referenceDate, timezone);
+  const { startOfWeekMondayStr } = require("./dateUtils");
+
+  let mondayStr;
+  if (plan.startDate) {
+    // Anchor to plan.startDate + (weekNumber - 1) * 7 days
+    const anchor = parseDateStr(plan.startDate);
+    anchor.setDate(anchor.getDate() + (weekNumber - 1) * 7);
+    mondayStr = formatLocalDate(anchor);
+  } else {
+    // Legacy fallback — use referenceDate's week Monday
+    mondayStr = startOfWeekMondayStr(referenceDate, timezone);
+  }
+
   if (!mondayStr) throw new Error("Invalid reference date or timezone for schedule generation.");
-  
+
   const weekStart = mondayStr;
 
   const scheduledDays = plan.days
@@ -340,15 +375,10 @@ function generateWeekSchedule(plan, weekNumber, referenceDate = new Date(), time
       const dayIdx = WEEKDAY_INDEX[day.dayLabel];
       // Monday=1, Tue=2... Sun=0. We need offset from Monday.
       const offset = dayIdx === 0 ? 6 : dayIdx - 1;
-      
-      // Parse Monday as local noon to safely add days without timezone shifts
-      const localDate = new Date(`${mondayStr}T12:00:00`);
+
+      const localDate = parseDateStr(mondayStr);
       localDate.setDate(localDate.getDate() + offset);
-      
-      const y = localDate.getFullYear();
-      const m = String(localDate.getMonth() + 1).padStart(2, "0");
-      const dd = String(localDate.getDate()).padStart(2, "0");
-      const scheduledDateLocal = `${y}-${m}-${dd}`;
+      const scheduledDateLocal = formatLocalDate(localDate);
 
       return {
         planDayId: day._id,
@@ -376,6 +406,8 @@ function generateWorkoutPlan({
   workoutEnvironment,
   limitations,
   healthNotes,
+  timezone = "UTC",
+  referenceDate,
 }) {
   if (!availableWorkoutDays || availableWorkoutDays.length === 0) {
     return { success: false, error: "No workout days selected." };
@@ -387,6 +419,9 @@ function generateWorkoutPlan({
 
   const { templateId, template } = selectTemplate(availableWorkoutDays.length, goal);
   const days = buildPlanDays(template, availableWorkoutDays);
+
+  // Compute startDate as the next upcoming Monday (or today if Monday)
+  const startDate = nextMondayStr(referenceDate || new Date(), timezone);
 
   // Generate SHA-256 fingerprint from all plan-relevant profile fields
   const crypto = require("crypto");
@@ -414,6 +449,7 @@ function generateWorkoutPlan({
       goal,
       experience: template.experience,
       days,
+      startDate,
       generationFingerprint,
       generatedFrom: {
         availableDaysPerWeek: availableWorkoutDays.length,

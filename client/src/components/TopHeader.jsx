@@ -1,6 +1,7 @@
-import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import React, { useState, useRef, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { getUser } from "../services/api";
+import { IconFood, IconWeight, IconWorkout, IconPlus, IconChevron } from "./Icons";
 
 function initials(name) {
   const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
@@ -10,72 +11,102 @@ function initials(name) {
   return (a + b).toUpperCase();
 }
 
-export default function TopHeader() {
-  const user = getUser();
-  const location = useLocation();
+const QUICK_ACTIONS = [
+  { to: "/food", label: "Log Food", Icon: IconFood },
+  { to: "/weight", label: "Update Weight", Icon: IconWeight },
+  { to: "/activity", label: "Log Workout", Icon: IconWorkout },
+];
+
+function QuickAddDropdown() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    function handleClick(e) {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    }
+    if (open) document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [open]);
+
+  function handleKeyDown(e) {
+    if (e.key === "Escape") setOpen(false);
+  }
 
   return (
-    <header className="relative w-full overflow-hidden rounded-3xl border border-white/5 bg-hero-radial p-4 shadow-glowBlue sm:p-5 backdrop-blur-xl">
-      <div className="absolute inset-0 opacity-50">
-        <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-neon-blue/15 blur-[80px]" />
-        <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-neon-purple/15 blur-[80px]" />
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen(!open)}
+        onKeyDown={handleKeyDown}
+        className="flex items-center gap-1.5 rounded-ft-sm px-3 py-2 text-xs font-semibold text-ft-text transition-all hover:bg-ft-surface-2 border border-ft-line"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label="Quick add actions"
+      >
+        <IconPlus className="w-3.5 h-3.5 text-ft-ember" />
+        <span className="hidden sm:inline">Quick Add</span>
+        <IconChevron className={`w-3 h-3 text-ft-faint transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      {open && (
+        <div
+          className="absolute right-0 top-full mt-2 w-48 rounded-ft border border-ft-line bg-ft-surface shadow-ft-lg py-1 z-50"
+          role="menu"
+          aria-label="Quick add options"
+          onKeyDown={handleKeyDown}
+        >
+          {QUICK_ACTIONS.map((action) => (
+            <button
+              key={action.to}
+              role="menuitem"
+              className="flex items-center gap-3 w-full px-3 py-2.5 text-sm text-ft-muted hover:text-ft-text hover:bg-ft-surface-2 transition-colors"
+              onClick={() => {
+                navigate(action.to);
+                setOpen(false);
+              }}
+            >
+              <action.Icon className="w-4 h-4 text-ft-faint" />
+              {action.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function TopHeader() {
+  const user = getUser();
+
+  return (
+    <header className="flex items-center justify-between gap-4 px-5 py-3 sm:px-8 sm:py-4 border-b border-ft-line bg-ft-bg/80 backdrop-blur-md sticky top-0 z-30">
+      {/* Left: spacer or mobile branding (sidebar handles branding on desktop) */}
+      <div className="lg:hidden flex items-center gap-2">
+        <Link to="/dashboard" className="font-display text-base font-bold text-ft-text tracking-tight">
+          FitTrack AI
+        </Link>
       </div>
+      <div className="hidden lg:block" />
 
-      <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-4">
-          <Link to="/dashboard" className="group flex items-center gap-4">
-            <div className="relative grid h-12 w-12 place-items-center rounded-2xl bg-grad-blue-purple text-ink-950 shadow-soft transition-transform group-hover:scale-105">
-              <span className="text-sm font-extrabold tracking-tight">FT</span>
-              <div className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 ring-2 ring-neon-blue/40 transition-opacity group-hover:opacity-100" />
-            </div>
-            <div>
-              <div className="text-lg font-bold tracking-tight text-white transition-colors group-hover:text-neon-blue">FitTrack AI</div>
-              <div className="text-[13px] font-medium text-slate-400">Premium intelligence</div>
-            </div>
-          </Link>
-        </div>
+      {/* Right side controls */}
+      <div className="flex items-center gap-3">
+        <QuickAddDropdown />
 
-        <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-          <div className="hidden sm:flex items-center gap-3 mr-2">
-            <Link
-              to="/food"
-              className="glass rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-200 transition-all hover:-translate-y-0.5 hover:bg-white/10 hover:shadow-glowPurple hover:text-white"
-            >
-              Log Food
-            </Link>
-            <Link
-              to="/weight"
-              className="glass rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-200 transition-all hover:-translate-y-0.5 hover:bg-white/10 hover:shadow-glowPurple hover:text-white"
-            >
-              Update Weight
-            </Link>
+        <div className="h-6 w-px bg-ft-line hidden sm:block" />
+
+        <Link
+          to="/profile"
+          className="group flex items-center gap-2.5 rounded-full border border-ft-line bg-ft-surface pl-1 pr-3 py-1 hover:bg-ft-surface-2 transition-colors"
+        >
+          <div className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold text-ft-bg flex-shrink-0"
+               style={{ background: "var(--gradient)" }}>
+            {initials(user?.name)}
           </div>
-
-          <Link
-            to="/activity"
-            className="group relative overflow-hidden rounded-xl bg-neon-blue px-5 py-2.5 text-sm font-bold text-ink-950 shadow-glowBlue transition-all hover:-translate-y-0.5 hover:shadow-lg sm:ml-2"
-          >
-            <div className="absolute inset-0 bg-white/20 opacity-0 transition-opacity group-hover:opacity-100" />
-            <span className="relative">+ Log Workout</span>
-          </Link>
-
-          <div className="h-8 w-px bg-white/10 mx-1 hidden sm:block" />
-
-          <Link
-            to="/profile"
-            className="group ml-0 flex items-center gap-3 rounded-full border border-white/10 bg-white/5 p-1 pr-4 transition-all hover:bg-white/10 hover:shadow-glowGreen sm:ml-2"
-          >
-            <div className="grid h-9 w-9 place-items-center rounded-full bg-grad-green-blue text-ink-950 shadow-soft">
-              <span className="text-xs font-bold">{initials(user?.name)}</span>
-            </div>
-            <div className="hidden sm:block">
-              <div className="text-sm font-semibold text-white group-hover:text-neon-green transition-colors">{user?.name || "User"}</div>
-            </div>
-            <div className="hidden sm:block ml-1">
-              <svg className="w-4 h-4 text-slate-400 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
-            </div>
-          </Link>
-        </div>
+          <span className="hidden sm:inline text-sm font-medium text-ft-text group-hover:text-ft-ember transition-colors truncate max-w-[100px]">
+            {user?.name || "User"}
+          </span>
+        </Link>
       </div>
     </header>
   );

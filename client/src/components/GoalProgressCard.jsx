@@ -24,8 +24,8 @@ export default function GoalProgressCard({ currentWeight, goalWeight, startWeigh
     const offset = circumference - (pct / 100) * circumference;
 
     return (
-        <div className="glass-strong rounded-3xl p-6 mt-6">
-            <div className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-6">Weight Goal Progress</div>
+        <div className="rounded-ft-lg border border-ft-line bg-ft-surface p-6 mt-6">
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-6">Weight Goal Progress</div>
 
             <div className="flex items-center justify-center gap-8">
                 <div className="relative h-32 w-32 shrink-0">
@@ -39,7 +39,7 @@ export default function GoalProgressCard({ currentWeight, goalWeight, startWeigh
                             cy="50"
                         />
                         <circle
-                            className="stroke-neon-green drop-shadow-[0_0_12px_rgba(34,197,94,0.6)] transition-all duration-1000 ease-out"
+                            className="stroke-ft-green drop-shadow-[0_0_12px_rgba(56,224,163,0.6)] transition-all duration-1000 ease-out"
                             strokeWidth="8"
                             strokeLinecap="round"
                             fill="transparent"
@@ -53,18 +53,25 @@ export default function GoalProgressCard({ currentWeight, goalWeight, startWeigh
                         />
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-2xl font-extrabold text-white">{gW > 0 ? pct : 0}%</span>
+                        <span className="text-2xl font-display font-bold text-ft-text">{gW > 0 ? pct : 0}%</span>
                     </div>
                 </div>
 
                 <div className="flex flex-col gap-4">
                     <div>
-                        <div className="text-[10px] uppercase font-bold text-slate-500 mb-0.5">Current</div>
-                        <div className="text-xl font-bold text-white">{cW > 0 ? `${cW} kg` : '—'}</div>
+                        <div className="text-[10px] uppercase font-bold text-ft-faint mb-0.5">Current</div>
+                        <div className="text-xl font-bold text-ft-text">{cW > 0 ? `${cW} kg` : '—'}</div>
                     </div>
                     <div>
-                        <div className="text-[10px] uppercase font-bold text-slate-500 mb-0.5">Goal</div>
-                        <div className="text-xl font-bold text-neon-green">{gW > 0 ? `${gW} kg` : '—'}</div>
+                        <div className="text-[10px] uppercase font-bold text-ft-faint mb-0.5">Goal</div>
+                        {gW > 0 ? (
+                          <div className="text-xl font-bold text-ft-green">{gW} kg</div>
+                        ) : (
+                          <a href="/fitness-profile" className="inline-flex items-center gap-1 text-sm font-semibold text-ft-ember hover:text-ft-ember/80 transition-colors">
+                            Set target
+                            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" /></svg>
+                          </a>
+                        )}
                     </div>
                 </div>
             </div>

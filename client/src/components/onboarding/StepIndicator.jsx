@@ -20,7 +20,7 @@ export default function StepIndicator({ currentIndex }) {
             {idx > 0 && (
               <div
                 className={`hidden sm:block h-0.5 w-6 md:w-10 rounded-full transition-colors duration-300 ${
-                  isDone ? "bg-neon-blue" : "bg-slate-700"
+                  isDone ? "bg-ft-ember" : "bg-ft-surface-3"
                 }`}
               />
             )}
@@ -28,14 +28,14 @@ export default function StepIndicator({ currentIndex }) {
               <div
                 className={`flex h-10 w-10 items-center justify-center rounded-xl text-base transition-all duration-300 ${
                   isActive
-                    ? "bg-neon-blue/20 ring-2 ring-neon-blue shadow-glowBlue scale-110"
+                    ? "bg-ft-ember/20 ring-2 ring-ft-ember shadow-ft-glow-ember scale-110"
                     : isDone
-                    ? "bg-neon-green/20 ring-1 ring-neon-green/40"
-                    : "bg-white/5 ring-1 ring-white/10"
+                    ? "bg-ft-green/20 ring-1 ring-ft-green/40"
+                    : "bg-ft-surface-2/50 ring-1 ring-white/10"
                 }`}
               >
                 {isDone ? (
-                  <svg className="w-4 h-4 text-neon-green" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4 text-ft-green" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
                   </svg>
                 ) : (
@@ -44,7 +44,7 @@ export default function StepIndicator({ currentIndex }) {
               </div>
               <span
                 className={`text-[10px] font-bold uppercase tracking-wider transition-colors ${
-                  isActive ? "text-neon-blue" : isDone ? "text-neon-green/70" : "text-slate-500"
+                  isActive ? "text-ft-ember" : isDone ? "text-ft-green/70" : "text-ft-faint"
                 }`}
               >
                 {step.label}

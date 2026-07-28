@@ -17,6 +17,7 @@ import VisionTrainer from "./pages/VisionTrainer";
 import Onboarding from "./pages/Onboarding";
 import WeeklyPlan from "./pages/WeeklyPlan";
 import WeeklyReview from "./pages/WeeklyReview";
+import FitnessProfile from "./pages/FitnessProfile";
 
 function RequireAuth({ children }) {
   const token = getToken();
@@ -27,13 +28,16 @@ function RequireAuth({ children }) {
 
 function AppShell({ children }) {
   return (
-    <div className="min-h-screen bg-ink-950 text-slate-100">
-      <div className="mx-auto max-w-7xl px-4 py-6">
-        <TopHeader />
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr]">
-          <Sidebar />
-          <main className="min-h-[70vh] rounded-3xl border border-white/10 bg-white/[0.03] p-1 shadow-soft">
-            <div className="min-h-[70vh] rounded-[22px] bg-ink-950/60 p-5 sm:p-6">{children}</div>
+    <div className="app-shell">
+      <div className="app-shell-ambient" />
+      <div className="flex min-h-screen">
+        <Sidebar />
+        <div className="flex-1 flex flex-col min-w-0">
+          <TopHeader />
+          <main className="flex-1 px-5 py-6 sm:px-8 sm:py-7 overflow-x-hidden">
+            <div className="max-w-[1280px] mx-auto">
+              {children}
+            </div>
           </main>
         </div>
       </div>
@@ -104,6 +108,16 @@ export default function App() {
           <RequireAuth>
             <AppShell>
               <Profile />
+            </AppShell>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/fitness-profile"
+        element={
+          <RequireAuth>
+            <AppShell>
+              <FitnessProfile />
             </AppShell>
           </RequireAuth>
         }

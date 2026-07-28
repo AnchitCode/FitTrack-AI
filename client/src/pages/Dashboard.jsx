@@ -11,28 +11,38 @@ import {
 } from "chart.js";
 import { Bar, Line } from "react-chartjs-2";
 import { api, getUser } from "../services/api";
-import ChartContainer from "../components/ChartContainer";
+import { AppCard, PageHeader, Button, StatValue, EmptyState } from "../components/ui";
 import ProgressRing from "../components/ProgressRing";
 import InsightCard from "../components/InsightCard";
-import { IconFood, IconWeight, IconWorkout, IconVision } from "../components/Icons";
+import { IconFood, IconWeight, IconWorkout, IconVision, IconCheck } from "../components/Icons";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Tooltip, Legend);
 
+// ── Chart palette (accessible, distinguishable) ──
+
+const CHART_COLORS = {
+  ember:   { solid: "#ff6a39", fill0: "rgba(255,106,57,0.35)", fill1: "rgba(255,106,57,0)" },
+  gold:    { solid: "#f5a623", fill0: "rgba(245,166,35,0.35)", fill1: "rgba(245,166,35,0)" },
+  green:   { solid: "#38e0a3", fill0: "rgba(56,224,163,0.30)", fill1: "rgba(56,224,163,0)" },
+  red:     { solid: "#ff6577", fill0: "rgba(255,101,119,0.30)", fill1: "rgba(255,101,119,0)" },
+  muted:   { solid: "#aaa397" },
+};
+
 // ── Semantic → UI mapping (frontend owns styling) ──
 
 const MACRO_COLORS = {
-  calories: { bar: "from-cyan-500 to-blue-500",    glow: "shadow-[0_0_10px_rgba(79,209,255,0.4)]",  text: "text-cyan-400" },
-  protein:  { bar: "from-emerald-500 to-green-500", glow: "shadow-[0_0_10px_rgba(34,197,94,0.4)]",   text: "text-emerald-400" },
-  carbs:    { bar: "from-purple-500 to-violet-500",  glow: "shadow-[0_0_10px_rgba(168,85,247,0.4)]",  text: "text-purple-400" },
-  fat:      { bar: "from-orange-500 to-amber-500",   glow: "shadow-[0_0_10px_rgba(249,115,22,0.4)]",  text: "text-orange-400" },
+  calories: { bar: "bg-ft-ember",  text: "text-ft-ember" },
+  protein:  { bar: "bg-ft-gold",   text: "text-ft-gold" },
+  carbs:    { bar: "bg-ft-green",  text: "text-ft-green" },
+  fat:      { bar: "bg-ft-red",    text: "text-ft-red" },
 };
 
 const NEXT_ACTION_UI = {
-  onboarding_setup:  { icon: "✨", label: "Complete your fitness profile",  buttonLabel: "Set Up Profile",       link: "/onboarding" },
-  nutrition_setup:   { icon: "🍎", label: "Generate your nutrition targets", buttonLabel: "Generate Targets",     apiEndpoint: "/nutrition/recalculate" },
-  plan_setup:        { icon: "🏋️", label: "Generate your workout plan",    buttonLabel: "Generate Plan",         apiEndpoint: "/plan/generate" },
+  onboarding_setup:  { icon: IconCheck, label: "Complete your fitness profile",  buttonLabel: "Set Up Profile",       link: "/onboarding" },
+  nutrition_setup:   { icon: IconFood,  label: "Generate your nutrition targets", buttonLabel: "Generate Targets",     apiEndpoint: "/nutrition/recalculate" },
+  plan_setup:        { icon: IconWorkout, label: "Generate your workout plan",    buttonLabel: "Generate Plan",         apiEndpoint: "/plan/generate" },
 };
 
 // ── Macro Progress Bar ──
@@ -48,22 +58,25 @@ function MacroBar({ macroKey, label, consumed, target, unit }) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between">
-        <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">{label}</span>
-        <span className="text-xs text-slate-500">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint">{label}</span>
+        <span className="font-mono text-[11px] text-ft-muted">
           <span className={`font-bold ${c.text}`}>{consumed}</span>
-          <span className="text-slate-600"> / {target} {unit}</span>
+          <span className="text-ft-faint"> / {target} {unit}</span>
         </span>
       </div>
-      <div className="h-2 w-full bg-slate-900 rounded-full overflow-hidden border border-slate-800/50">
+      <div className="h-2 w-full bg-ft-surface-2 rounded-full overflow-hidden border border-ft-line">
         <div
-          className={`h-full rounded-full bg-gradient-to-r ${c.bar} ${c.glow} transition-all duration-1000 ease-out relative overflow-hidden`}
+          className={`h-full rounded-full ${c.bar} transition-all duration-1000 ease-out`}
           style={{ width: mounted ? `${pct}%` : "0%" }}
-        >
-          <div className="absolute inset-0 bg-[linear-gradient(45deg,rgba(255,255,255,0.15)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.15)_50%,rgba(255,255,255,0.15)_75%,transparent_75%)] bg-[length:0.6rem_0.6rem] opacity-40" />
-        </div>
+          role="progressbar"
+          aria-valuenow={Math.round(pct)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`${label}: ${consumed} of ${target} ${unit}`}
+        />
       </div>
       {remaining !== null && (
-        <div className="text-[10px] text-slate-600">{Math.round(remaining)} {unit} remaining</div>
+        <div className="text-[10px] text-ft-faint">{Math.round(remaining)} {unit} remaining</div>
       )}
     </div>
   );
@@ -81,14 +94,7 @@ function SetupChecklist({ checklist, nextAction, onSetupComplete }) {
 
   const handleAction = useCallback(async () => {
     if (!uiConfig) return;
-
-    // Navigation actions (onboarding)
-    if (uiConfig.link) {
-      navigate(uiConfig.link);
-      return;
-    }
-
-    // API actions (nutrition/plan generation)
+    if (uiConfig.link) { navigate(uiConfig.link); return; }
     if (uiConfig.apiEndpoint) {
       setActionLoading(true);
       setActionError("");
@@ -96,11 +102,9 @@ function SetupChecklist({ checklist, nextAction, onSetupComplete }) {
       try {
         const { data } = await api.post(uiConfig.apiEndpoint);
         setActionSuccess(data.message || "Generated successfully!");
-        // Refresh dashboard data after success
         setTimeout(() => onSetupComplete(), 1500);
       } catch (err) {
         const errData = err?.response?.data;
-        // Safety errors have an errors array
         if (errData?.errors?.length > 0) {
           setActionError(errData.errors.join(" "));
         } else {
@@ -112,67 +116,50 @@ function SetupChecklist({ checklist, nextAction, onSetupComplete }) {
     }
   }, [uiConfig, navigate, onSetupComplete]);
 
+  const ActionIcon = uiConfig?.icon || IconCheck;
+
   return (
-    <motion.div
-      className="glass-strong rounded-3xl p-6 border-l-4 border-neon-blue/50"
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.1 }}
-    >
-      <div className="flex items-center gap-3 mb-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-neon-blue/20 text-lg">🚀</div>
-        <div>
-          <div className="text-sm font-bold text-white">Get Personalized</div>
-          <div className="text-xs text-slate-400">Complete these steps to unlock your daily coach</div>
-        </div>
-      </div>
-
-      <div className="space-y-2.5 mb-4">
-        {checklist.map((item) => (
-          <div key={item.key} className="flex items-center gap-3">
-            <div className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ${
-              item.done ? "bg-neon-green/20 text-neon-green" : "bg-slate-800 text-slate-500"
-            }`}>
-              {item.done ? "✓" : "○"}
-            </div>
-            <span className={`text-sm ${item.done ? "text-slate-400 line-through" : "text-white font-medium"}`}>
-              {item.label}
-            </span>
+    <AppCard variant="warning">
+      <AppCard.Body>
+        <div className="flex items-center gap-3 mb-4">
+          <div className="flex h-10 w-10 items-center justify-center rounded-ft-sm bg-ft-gold/10 border border-ft-gold/20 flex-shrink-0">
+            <ActionIcon className="w-5 h-5 text-ft-gold" />
           </div>
-        ))}
-      </div>
-
-      {/* Error state */}
-      {actionError && (
-        <div className="mb-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
-          {actionError}
+          <div>
+            <div className="text-sm font-bold text-ft-text">Get Personalized</div>
+            <div className="text-xs text-ft-muted">Complete these steps to unlock your daily coach</div>
+          </div>
         </div>
-      )}
 
-      {/* Success state */}
-      {actionSuccess && (
-        <div className="mb-3 rounded-xl border border-neon-green/30 bg-neon-green/10 px-3 py-2 text-xs text-neon-green">
-          {actionSuccess}
+        <div className="space-y-2.5 mb-4">
+          {checklist.map((item) => (
+            <div key={item.key} className="flex items-center gap-3">
+              <div className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ${
+                item.done ? "bg-ft-green/15 text-ft-green" : "bg-ft-surface-2 text-ft-faint"
+              }`}>
+                {item.done ? "✓" : "○"}
+              </div>
+              <span className={`text-sm ${item.done ? "text-ft-muted line-through" : "text-ft-text font-medium"}`}>
+                {item.label}
+              </span>
+            </div>
+          ))}
         </div>
-      )}
 
-      {uiConfig && !actionSuccess && (
-        <button
-          onClick={handleAction}
-          disabled={actionLoading}
-          className="w-full rounded-xl bg-gradient-to-r from-neon-blue to-neon-purple px-4 py-2.5 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:shadow-glowBlue disabled:opacity-50 disabled:cursor-wait"
-        >
-          {actionLoading ? (
-            <span className="flex items-center justify-center gap-2">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-              Generating…
-            </span>
-          ) : (
-            <>{uiConfig.icon} {uiConfig.buttonLabel}</>
-          )}
-        </button>
-      )}
-    </motion.div>
+        {actionError && (
+          <div className="mb-3 rounded-ft-sm border border-ft-red/20 bg-ft-red/10 px-3 py-2 text-xs text-ft-red">{actionError}</div>
+        )}
+        {actionSuccess && (
+          <div className="mb-3 rounded-ft-sm border border-ft-green/20 bg-ft-green/10 px-3 py-2 text-xs text-ft-green">{actionSuccess}</div>
+        )}
+
+        {uiConfig && !actionSuccess && (
+          <Button variant="primary" size="md" loading={actionLoading} onClick={handleAction} className="w-full">
+            {uiConfig.buttonLabel}
+          </Button>
+        )}
+      </AppCard.Body>
+    </AppCard>
   );
 }
 
@@ -184,103 +171,110 @@ function TodayWorkoutMini({ todayWorkout, onGeneratePlan }) {
 
   if (!todayWorkout.planExists) {
     return (
-      <div className="glass-strong rounded-3xl p-5">
-        <div className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-3">Today's Workout</div>
-        <div className="flex items-center gap-3 mb-3">
-          <div className="text-2xl">🏋️</div>
-          <div>
-            <div className="text-sm font-bold text-slate-400">No plan yet</div>
-            <div className="text-xs text-slate-500">Generate a workout plan to get started</div>
-          </div>
-        </div>
-        {genError && (
-          <div className="mb-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">{genError}</div>
-        )}
-        <button
-          onClick={async () => {
-            setGenerating(true);
-            setGenError("");
-            try {
-              await api.post("/plan/generate", { forceRegenerate: true });
-              onGeneratePlan();
-            } catch (err) {
-              setGenError(err?.response?.data?.message || "Failed to generate plan.");
-            } finally {
-              setGenerating(false);
+      <AppCard>
+        <AppCard.Body>
+          <EmptyState
+            icon="workout"
+            title="No plan yet"
+            description="Generate a workout plan to get started"
+            action={
+              <>
+                {genError && (
+                  <div className="mb-2 rounded-ft-sm border border-ft-red/20 bg-ft-red/10 px-3 py-2 text-xs text-ft-red">{genError}</div>
+                )}
+                <Button
+                  variant="primary"
+                  loading={generating}
+                  onClick={async () => {
+                    setGenerating(true);
+                    setGenError("");
+                    try {
+                      await api.post("/plan/generate", { forceRegenerate: true });
+                      onGeneratePlan();
+                    } catch (err) {
+                      setGenError(err?.response?.data?.message || "Failed to generate plan.");
+                    } finally {
+                      setGenerating(false);
+                    }
+                  }}
+                >
+                  Generate Plan
+                </Button>
+              </>
             }
-          }}
-          disabled={generating}
-          className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold text-white hover:bg-white/10 transition-all disabled:opacity-50"
-        >
-          {generating ? "Generating…" : "Generate My Plan"}
-        </button>
-      </div>
+          />
+        </AppCard.Body>
+      </AppCard>
     );
   }
 
   if (todayWorkout.isRestDay) {
     return (
-      <div className="glass-strong rounded-3xl p-5">
-        <div className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-3">Today's Workout</div>
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-lg">😌</div>
-          <div>
-            <div className="text-sm font-bold text-white">Rest Day</div>
-            <div className="text-xs text-slate-400">Recovery is part of the plan</div>
+      <AppCard>
+        <AppCard.Body>
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-2">Today's Workout</div>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-ft-sm bg-ft-surface-2 border border-ft-line flex items-center justify-center">
+              <IconWorkout className="w-5 h-5 text-ft-faint" />
+            </div>
+            <div>
+              <div className="text-sm font-bold text-ft-text">Rest Day</div>
+              <div className="text-xs text-ft-muted">Recovery is part of the plan</div>
+            </div>
           </div>
-        </div>
-      </div>
+        </AppCard.Body>
+      </AppCard>
     );
   }
 
   const w = todayWorkout.workout;
-  const focusGradients = {
-    full_body: "from-neon-blue/10 to-transparent",
-    upper: "from-orange-500/10 to-transparent",
-    lower: "from-emerald-500/10 to-transparent",
-  };
 
   return (
-    <div className="glass-strong rounded-3xl overflow-hidden">
-      <div className={`bg-gradient-to-r ${focusGradients[w.focus] || focusGradients.full_body} p-5 border-b border-white/5`}>
-        <div className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Today's Workout</div>
-        <div className="text-lg font-extrabold text-white tracking-tight">{w.title}</div>
-        <div className="text-xs text-slate-400 mt-1">{w.exercises.length} exercises</div>
+    <AppCard>
+      <div className="p-5 border-b border-ft-line">
+        <div className="flex items-center justify-between mb-2">
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint">Today's Workout</div>
+        </div>
+        <div className="font-display text-lg font-bold text-ft-text tracking-tight">{w.title}</div>
+        <div className="font-mono text-xs text-ft-faint mt-0.5">{w.exercises.length} exercises</div>
       </div>
-      <div className="p-4 space-y-1.5">
+      <div className="p-4 space-y-1">
         {w.exercises.slice(0, 5).map((ex, idx) => (
-          <div key={ex.exerciseId || idx} className="flex items-center justify-between rounded-lg px-3 py-2 bg-white/[0.02] hover:bg-white/[0.04] transition-colors">
+          <div key={ex.exerciseId || idx} className="flex items-center justify-between rounded-ft-sm px-3 py-2 bg-ft-surface-2/50 hover:bg-ft-surface-2 transition-colors">
             <div className="flex items-center gap-2.5">
-              <span className="text-xs font-bold text-slate-600 w-4">{idx + 1}</span>
-              <span className="text-sm text-white font-medium truncate">{ex.exerciseName}</span>
+              <span className="font-mono text-xs font-bold text-ft-faint w-4">{idx + 1}</span>
+              <span className="text-sm text-ft-text font-medium truncate">{ex.exerciseName}</span>
               {ex.visionSupported && (
-                <span className="inline-flex items-center rounded-md bg-neon-purple/20 px-1.5 py-0.5 text-[9px] font-bold text-neon-purple">👁</span>
+                <span className="inline-flex items-center rounded-md bg-ft-ember/15 px-1.5 py-0.5 text-[9px] font-bold text-ft-ember font-mono">AI</span>
               )}
             </div>
-            <span className="text-xs text-slate-500 flex-shrink-0">{ex.sets}×{ex.reps}</span>
+            <span className="font-mono text-xs text-ft-faint flex-shrink-0">{ex.sets}×{ex.reps}</span>
           </div>
         ))}
         {w.exercises.length > 5 && (
-          <div className="text-center text-xs text-slate-500 pt-1">+{w.exercises.length - 5} more</div>
+          <div className="text-center text-xs text-ft-faint pt-1">+{w.exercises.length - 5} more</div>
         )}
       </div>
-      <div className="px-5 pb-4">
-        <Link to="/plan" className="block w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-center text-xs font-bold text-white hover:bg-white/10 transition-all">
-          View Full Plan →
+      <AppCard.Footer>
+        <Link to="/plan" className="flex items-center justify-center gap-1.5 w-full text-xs font-semibold text-ft-ember hover:text-ft-gold transition-colors py-0.5">
+          View Full Plan
+          <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </Link>
-      </div>
-    </div>
+      </AppCard.Footer>
+    </AppCard>
   );
 }
 
 // ── Quick Action Button ──
 
-function QuickAction({ to, icon: Icon, label, sublabel, gradient, ring, glow }) {
+function QuickAction({ to, icon: Icon, label, sublabel }) {
   return (
-    <Link to={to} className={`group/btn relative overflow-hidden rounded-2xl bg-gradient-to-br ${gradient} p-4 ring-1 ring-inset ${ring} transition-all hover:-translate-y-1 ${glow}`}>
-      <div className="mb-3 inline-flex rounded-xl bg-white/10 p-2 group-hover/btn:scale-110 transition-transform"><Icon /></div>
-      <div className="text-sm font-bold text-white">{label}</div>
-      <div className="mt-1 text-xs text-slate-400">{sublabel}</div>
+    <Link to={to} className="group relative overflow-hidden rounded-ft-sm bg-ft-surface-2 border border-ft-line p-4 transition-all hover:-translate-y-0.5 hover:border-ft-ember/20 hover:shadow-ft-glow-ember">
+      <div className="mb-3 inline-flex rounded-ft-sm bg-ft-ember/10 border border-ft-ember/20 p-2 text-ft-ember group-hover:scale-105 transition-transform">
+        <Icon className="w-4 h-4" />
+      </div>
+      <div className="text-sm font-semibold text-ft-text">{label}</div>
+      <div className="mt-0.5 text-[11px] text-ft-faint">{sublabel}</div>
     </Link>
   );
 }
@@ -289,14 +283,34 @@ function QuickAction({ to, icon: Icon, label, sublabel, gradient, ring, glow }) 
 
 function StatCard({ label, value, sublabel, icon }) {
   return (
-    <div className="glass-strong rounded-2xl p-4 flex items-center gap-3">
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-lg flex-shrink-0">{icon}</div>
-      <div className="min-w-0">
-        <div className="text-lg font-extrabold text-white tracking-tight truncate">{value}</div>
-        <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{label}</div>
-        {sublabel && <div className="text-[10px] text-slate-600">{sublabel}</div>}
-      </div>
-    </div>
+    <AppCard>
+      <AppCard.Body className="flex items-center gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-ft-sm bg-ft-surface-2 border border-ft-line text-lg flex-shrink-0">{icon}</div>
+        <div className="min-w-0">
+          <div className="font-display text-lg font-bold text-ft-text tracking-tight truncate">{value}</div>
+          <div className="font-mono text-[10px] font-semibold text-ft-faint uppercase tracking-wider">{label}</div>
+          {sublabel && <div className="text-[10px] text-ft-faint">{sublabel}</div>}
+        </div>
+      </AppCard.Body>
+    </AppCard>
+  );
+}
+
+// ── Chart Container ──
+
+function DashboardChart({ title, subtitle, children }) {
+  return (
+    <AppCard>
+      <AppCard.Body>
+        <div className="flex justify-between items-center mb-4">
+          <div>
+            <div className="font-display text-sm font-bold text-ft-text">{title}</div>
+            {subtitle && <div className="font-mono text-[10px] text-ft-faint mt-0.5">{subtitle}</div>}
+          </div>
+        </div>
+        <div className="relative h-[200px] w-full">{children}</div>
+      </AppCard.Body>
+    </AppCard>
   );
 }
 
@@ -341,22 +355,24 @@ export default function Dashboard() {
     labels: weightData.map((d) => d.label),
     datasets: [{
       label: "Weight", data: weightData.map((d) => d.weight),
-      borderColor: "#FB7185", backgroundColor: ({ chart: { ctx } }) => {
+      borderColor: CHART_COLORS.ember.solid,
+      backgroundColor: ({ chart: { ctx } }) => {
         const g = ctx.createLinearGradient(0, 0, 0, 200);
-        g.addColorStop(0, "rgba(251,113,133,0.4)"); g.addColorStop(1, "rgba(251,113,133,0)");
+        g.addColorStop(0, CHART_COLORS.ember.fill0);
+        g.addColorStop(1, CHART_COLORS.ember.fill1);
         return g;
       },
-      fill: true, tension: 0.45, pointRadius: 3, pointBackgroundColor: "#0B0F1A",
-      pointBorderColor: "#FB7185", pointBorderWidth: 2,
+      fill: true, tension: 0.45, pointRadius: 3,
+      pointBackgroundColor: "var(--bg)",
+      pointBorderColor: CHART_COLORS.ember.solid, pointBorderWidth: 2,
     }],
   }), [weightData]);
 
-  // Separate consumed vs burned chart — NOT presented as a balance
   const caloriesChart = useMemo(() => ({
     labels: caloriesData.map((d) => d.label),
     datasets: [
-      { label: "Consumed", data: caloriesData.map((d) => d.consumed), backgroundColor: "#4FD1FF", borderRadius: 4, barPercentage: 0.6 },
-      { label: "Burned (informational)", data: caloriesData.map((d) => d.burned), backgroundColor: "rgba(34,197,94,0.5)", borderRadius: 4, barPercentage: 0.6 },
+      { label: "Consumed", data: caloriesData.map((d) => d.consumed), backgroundColor: CHART_COLORS.ember.solid, borderRadius: 4, barPercentage: 0.6 },
+      { label: "Burned (informational)", data: caloriesData.map((d) => d.burned), backgroundColor: CHART_COLORS.green.solid, borderRadius: 4, barPercentage: 0.6 },
     ],
   }), [caloriesData]);
 
@@ -364,12 +380,12 @@ export default function Dashboard() {
     responsive: true, maintainAspectRatio: false,
     interaction: { mode: "index", intersect: false },
     plugins: {
-      legend: { labels: { color: "rgba(148,163,184,0.8)", font: { family: "Inter", weight: 600, size: 11 }, usePointStyle: true, boxWidth: 6 } },
-      tooltip: { backgroundColor: "rgba(11,15,26,0.95)", titleColor: "#fff", bodyColor: "rgba(226,232,240,0.9)", borderColor: "rgba(255,255,255,0.1)", borderWidth: 1, padding: 10, cornerRadius: 10 },
+      legend: { labels: { color: "var(--muted)", font: { family: "IBM Plex Mono", weight: 500, size: 10 }, usePointStyle: true, boxWidth: 6 } },
+      tooltip: { backgroundColor: "var(--surface)", titleColor: "var(--text)", bodyColor: "var(--muted)", borderColor: "var(--line)", borderWidth: 1, padding: 10, cornerRadius: 8, titleFont: { family: "Inter" }, bodyFont: { family: "IBM Plex Mono", size: 12 } },
     },
     scales: {
-      x: { ticks: { color: "rgba(148,163,184,0.6)", font: { family: "Inter", size: 10 } }, grid: { display: false } },
-      y: { ticks: { color: "rgba(148,163,184,0.6)", font: { family: "Inter", size: 10 } }, grid: { color: "rgba(255,255,255,0.04)", drawBorder: false } },
+      x: { ticks: { color: "var(--faint)", font: { family: "IBM Plex Mono", size: 10 } }, grid: { display: false } },
+      y: { ticks: { color: "var(--faint)", font: { family: "IBM Plex Mono", size: 10 } }, grid: { color: "var(--line-soft)", drawBorder: false } },
     },
   }), []);
 
@@ -387,36 +403,36 @@ export default function Dashboard() {
     <div>
       {/* Header */}
       <motion.div
-        className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
       >
-        <div>
-          {stats?.streak > 0 && (
-            <div className="inline-flex items-center gap-2 rounded-full border border-neon-orange/30 bg-neon-orange/10 px-3 py-1 text-xs font-bold text-neon-orange mb-3">
-              <span className="text-sm">🔥</span> {stats.streak} Day Streak
+        <PageHeader
+          greeting={`${greeting}, ${displayName} 👋`}
+          subtitle={setup?.fullySetUp ? "Here's your daily coaching overview." : "Let's get your personalized plan set up."}
+          action={
+            <div className="flex items-center gap-3">
+              {stats?.streak > 0 && (
+                <div className="hidden sm:flex items-center gap-1.5 rounded-full border border-ft-ember/20 bg-ft-ember/10 px-3 py-1.5 font-mono text-[11px] font-semibold text-ft-ember">
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                  {stats.streak} day streak
+                </div>
+              )}
+              <Button variant="secondary" size="sm" onClick={load}>
+                Refresh
+              </Button>
             </div>
-          )}
-          <div className="text-3xl font-extrabold tracking-tight text-white mb-1">{greeting}, {displayName} 👋</div>
-          <div className="text-base font-medium text-slate-400">
-            {setup?.fullySetUp ? "Here's your daily coaching overview." : "Let's get your personalized plan set up."}
-          </div>
-        </div>
-        <button onClick={load}
-          className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-white/10">
-          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-          Refresh
-        </button>
+          }
+        />
       </motion.div>
 
       {error && (
-        <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">{error}</div>
+        <div className="mt-4 rounded-ft-sm border border-ft-red/20 bg-ft-red/10 px-3 py-2 text-sm text-ft-red">{error}</div>
       )}
 
       {loading ? (
         <div className="mt-12 flex items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-neon-blue border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-ft-ember border-t-transparent" />
         </div>
       ) : (
         <>
@@ -444,46 +460,48 @@ export default function Dashboard() {
               </motion.div>
 
               {/* Nutrition — intake vs target (NOT vs burned) */}
-              <motion.div className="glass-strong rounded-3xl p-6" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-                <div className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-4">Daily Nutrition</div>
-                {nutrition?.hasTarget ? (
-                  <div className="space-y-4">
-                    {nutrition.macros.map((m) => (
-                      <MacroBar key={m.key} macroKey={m.key} label={m.label} consumed={m.consumed} target={m.target} unit={m.unit} />
-                    ))}
-                    <div className="mt-2 text-[10px] text-slate-600">
-                      All values are estimates · Exercise calories are informational only — not added to allowance
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-3 py-2">
-                    <div className="text-2xl">🍎</div>
-                    <div>
-                      <div className="text-sm font-bold text-slate-400">Nutrition targets not set</div>
-                      <div className="text-xs text-slate-500">
-                        {setup?.checklist?.find(c => c.key === "onboarding")?.done ? (
-                          <span className="text-neon-blue">Use the setup checklist above to generate targets</span>
-                        ) : (
-                          <Link to="/onboarding" className="text-neon-blue hover:underline">Complete profile first →</Link>
-                        )}
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+                <AppCard>
+                  <AppCard.Body>
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-4">Daily Nutrition</div>
+                    {nutrition?.hasTarget ? (
+                      <div className="space-y-4">
+                        {nutrition.macros.map((m) => (
+                          <MacroBar key={m.key} macroKey={m.key} label={m.label} consumed={m.consumed} target={m.target} unit={m.unit} />
+                        ))}
+                        <div className="mt-2 text-[10px] text-ft-faint">
+                          All values are estimates · Exercise calories are informational only — not added to allowance
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                )}
+                    ) : (
+                      <div className="flex items-center gap-3 py-2">
+                        <div className="w-10 h-10 rounded-ft-sm bg-ft-surface-2 border border-ft-line flex items-center justify-center">
+                          <IconFood className="w-5 h-5 text-ft-faint" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-bold text-ft-muted">Nutrition targets not set</div>
+                          <div className="text-xs text-ft-faint">
+                            {setup?.checklist?.find(c => c.key === "onboarding")?.done ? (
+                              <span className="text-ft-ember">Use the setup checklist above to generate targets</span>
+                            ) : (
+                              <Link to="/onboarding" className="text-ft-ember hover:underline">Complete profile first →</Link>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </AppCard.Body>
+                </AppCard>
               </motion.div>
 
               {/* Quick Actions */}
-              <motion.div className="glass-strong rounded-3xl p-6" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-                <div className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-4">Quick Actions</div>
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+                <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-3">Quick Actions</div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <QuickAction to="/food" icon={IconFood} label="Log Food" sublabel="Track meals"
-                    gradient="from-cyan-900/40 to-ink-900" ring="ring-cyan-500/20" glow="hover:shadow-glowBlue" />
-                  <QuickAction to="/activity" icon={IconWorkout} label="Log Workout" sublabel="Track activity"
-                    gradient="from-emerald-900/40 to-ink-900" ring="ring-emerald-500/20" glow="hover:shadow-glowGreen" />
-                  <QuickAction to="/weight" icon={IconWeight} label="Log Weight" sublabel="Update body mass"
-                    gradient="from-rose-900/40 to-ink-900" ring="ring-rose-500/20" glow="hover:shadow-glowOrange" />
-                  <QuickAction to="/vision" icon={IconVision} label="AI Trainer" sublabel="Track with camera"
-                    gradient="from-purple-900/40 to-ink-900" ring="ring-purple-500/20" glow="hover:shadow-glowPurple" />
+                  <QuickAction to="/food" icon={IconFood} label="Log Food" sublabel="Track meals" />
+                  <QuickAction to="/activity" icon={IconWorkout} label="Log Workout" sublabel="Track activity" />
+                  <QuickAction to="/weight" icon={IconWeight} label="Log Weight" sublabel="Update body mass" />
+                  <QuickAction to="/vision" icon={IconVision} label="AI Trainer" sublabel="Camera coaching" />
                 </div>
               </motion.div>
             </div>
@@ -521,12 +539,12 @@ export default function Dashboard() {
 
           {/* Charts */}
           <motion.div className="mt-6 grid grid-cols-1 xl:grid-cols-2 gap-5" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-            <ChartContainer title="Weight progress" subtitle="Recent weigh-ins">
+            <DashboardChart title="Weight Progress" subtitle="Recent weigh-ins">
               <Line data={weightChart} options={{ ...chartOptions, plugins: { ...chartOptions.plugins, legend: { display: false } } }} />
-            </ChartContainer>
-            <ChartContainer title="Intake vs activity" subtitle="Last 7 days (burned is informational)">
+            </DashboardChart>
+            <DashboardChart title="Intake vs Activity" subtitle="Last 7 days (burned is informational)">
               <Bar data={caloriesChart} options={chartOptions} />
-            </ChartContainer>
+            </DashboardChart>
           </motion.div>
         </>
       )}

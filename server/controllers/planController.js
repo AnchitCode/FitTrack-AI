@@ -72,6 +72,85 @@ async function getActivePlan(req, res) {
 }
 
 /**
+ * Ensure a plan has a startDate. For legacy plans created before the startDate field
+ * was introduced, derive it from the earliest persisted WorkoutPlanWeek record.
+ * Never falls back to wall-clock new Date().
+ *
+ * @param {Object} plan - Mongoose WorkoutPlan document
+ * @returns {Object} plan (mutated in place if startDate was backfilled and saved)
+ */
+async function ensurePlanStartDate(plan) {
+  if (plan.startDate) return plan;
+
+  // Derive from the earliest persisted week schedule
+  const earliestWeek = await WorkoutPlanWeek.findOne(
+    { planId: plan._id },
+    { weekStartDate: 1 },
+    { sort: { weekStartDate: 1 } }
+  );
+
+  if (earliestWeek && earliestWeek.weekStartDate) {
+    plan.startDate = earliestWeek.weekStartDate;
+    try {
+      await plan.save();
+    } catch (_) {
+      // Non-fatal — the in-memory value is still usable for this request
+    }
+  }
+
+  return plan;
+}
+
+/**
+ * Compute the correct plan-anchored week number and week-start Monday
+ * for a given date.  This avoids the bug where startOfWeekMondayStr(now)
+ * returns a Monday *before* the plan's startDate, causing the DB lookup
+ * to miss the stored week and cascade into a wrong weekNum.
+ *
+ * If the plan has no startDate (legacy), falls back to the calendar-week
+ * lookup using startOfWeekMondayStr(now).
+ *
+ * @returns {{ weekStart: string, weekNum: number }}
+ */
+function computeCurrentPlanWeek(plan, now, timezone) {
+  if (!plan.startDate) {
+    // Legacy path — no startDate, use calendar week
+    return {
+      weekStart: startOfWeekMondayStr(now, timezone),
+      weekNum: null, // will be computed from DB count
+    };
+  }
+
+  // Parse plan startDate and today as local-noon dates to safely diff days
+  const [sy, sm, sd] = plan.startDate.split("-").map(Number);
+  const start = new Date(sy, sm - 1, sd, 12, 0, 0);
+
+  const todayStr = toLocalDateString(now, timezone);
+  const [ty, tm, td] = todayStr.split("-").map(Number);
+  const today = new Date(ty, tm - 1, td, 12, 0, 0);
+
+  const diffMs = today.getTime() - start.getTime();
+  const diffDays = Math.floor(diffMs / (24 * 60 * 60 * 1000));
+
+  if (diffDays < 0) {
+    // Today is before the plan starts — show week 1
+    return { weekStart: plan.startDate, weekNum: 1 };
+  }
+
+  const weekIndex = Math.floor(diffDays / 7); // 0-based
+  const weekNum = weekIndex + 1;
+
+  // Compute the Monday of this plan-week
+  const anchor = new Date(sy, sm - 1, sd, 12, 0, 0);
+  anchor.setDate(anchor.getDate() + weekIndex * 7);
+  const y = anchor.getFullYear();
+  const m = String(anchor.getMonth() + 1).padStart(2, "0");
+  const d = String(anchor.getDate()).padStart(2, "0");
+
+  return { weekStart: `${y}-${m}-${d}`, weekNum };
+}
+
+/**
  * GET /api/plan/today
  * Returns today's planned workout (if any) from the active plan.
  */
@@ -85,7 +164,11 @@ async function getTodayWorkout(req, res) {
     return res.json({ workout: null, isRestDay: false, todayDateLocal, message: "No active plan." });
   }
 
-  const weekStart = startOfWeekMondayStr(new Date(), timezone);
+  // Backfill startDate for legacy plans from persisted week data
+  await ensurePlanStartDate(plan);
+
+  // Compute plan-anchored week number and Monday for today
+  const { weekStart, weekNum: computedWeekNum } = computeCurrentPlanWeek(plan, new Date(), timezone);
 
   // Find or generate this week's schedule
   let week = await WorkoutPlanWeek.findOne({
@@ -95,11 +178,11 @@ async function getTodayWorkout(req, res) {
   });
 
   if (!week) {
-    // Auto-generate schedule for current week
-    const weekNum = await WorkoutPlanWeek.countDocuments({
+    // Determine week number: use plan-anchored value, or fall back to DB count for legacy plans
+    const weekNum = computedWeekNum || (await WorkoutPlanWeek.countDocuments({
       userId: req.user.id,
       planId: plan._id,
-    }) + 1;
+    }) + 1);
 
     const schedule = generateWeekSchedule(plan, weekNum, new Date(), timezone);
     week = await WorkoutPlanWeek.create({
@@ -151,7 +234,11 @@ async function getWeekSchedule(req, res) {
     return res.json({ week: null, plan: null, todayDateLocal, message: "No active plan." });
   }
 
-  const weekStart = startOfWeekMondayStr(new Date(), timezone);
+  // Backfill startDate for legacy plans from persisted week data
+  await ensurePlanStartDate(plan);
+
+  // Compute plan-anchored week number and Monday for today
+  const { weekStart, weekNum: computedWeekNum } = computeCurrentPlanWeek(plan, new Date(), timezone);
 
   let week = await WorkoutPlanWeek.findOne({
     userId: req.user.id,
@@ -160,10 +247,11 @@ async function getWeekSchedule(req, res) {
   });
 
   if (!week) {
-    const weekNum = await WorkoutPlanWeek.countDocuments({
+    // Determine week number: use plan-anchored value, or fall back to DB count for legacy plans
+    const weekNum = computedWeekNum || (await WorkoutPlanWeek.countDocuments({
       userId: req.user.id,
       planId: plan._id,
-    }) + 1;
+    }) + 1);
 
     const schedule = generateWeekSchedule(plan, weekNum, new Date(), timezone);
     week = await WorkoutPlanWeek.create({
@@ -247,6 +335,7 @@ async function generatePlan(req, res) {
   }
 
   // 3. Generate plan
+  const timezone = profile.timezone || "UTC";
   const result = generateWorkoutPlan({
     goal: profile.fitnessGoal,
     experienceLevel: "beginner", // fallback or derive
@@ -256,6 +345,7 @@ async function generatePlan(req, res) {
     workoutEnvironment: "gym",
     limitations: profile.healthConditions || [],
     healthNotes: profile.healthNotes || "",
+    timezone,
   });
 
   if (!result.success) {
@@ -296,7 +386,7 @@ async function generatePlan(req, res) {
         newPlanDoc,
         1,
         new Date(),
-        profile.timezone || "UTC"
+        timezone
       );
 
       const firstWeekDoc = new WorkoutPlanWeek({

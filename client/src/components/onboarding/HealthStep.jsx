@@ -40,8 +40,8 @@ export default function HealthStep({ data, onChange }) {
   return (
     <div>
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-extrabold text-white tracking-tight">Health information</h2>
-        <p className="mt-2 text-sm text-slate-400">
+        <h2 className="text-2xl font-display font-bold text-ft-text tracking-tight">Health information</h2>
+        <p className="mt-2 text-sm text-ft-muted">
           This helps us keep your plan safe. All information stays private.
         </p>
       </div>
@@ -49,7 +49,7 @@ export default function HealthStep({ data, onChange }) {
       <div className="max-w-md mx-auto space-y-6">
         {/* Health Conditions */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
-          <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3 block">
+          <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-3 block">
             Any health conditions?
           </label>
           <div className="flex flex-wrap gap-2">
@@ -64,9 +64,9 @@ export default function HealthStep({ data, onChange }) {
                   className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
                     selected
                       ? isNone
-                        ? "bg-neon-green/20 ring-2 ring-neon-green text-neon-green"
-                        : "bg-amber-500/20 ring-2 ring-amber-500 text-amber-300"
-                      : "bg-white/5 border border-white/10 text-slate-400 hover:text-white hover:bg-white/10"
+                        ? "bg-ft-green/20 ring-2 ring-ft-green text-ft-green"
+                        : "bg-ft-gold/20 ring-2 ring-amber-500 text-ft-gold"
+                      : "bg-ft-surface-2/50 border border-ft-line text-ft-muted hover:text-ft-text hover:bg-ft-surface-2"
                   }`}
                 >
                   {condition}
@@ -78,8 +78,8 @@ export default function HealthStep({ data, onChange }) {
 
         {/* Health Notes */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-          <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 block">
-            Additional notes <span className="text-slate-600">(optional)</span>
+          <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-2 block">
+            Additional notes <span className="text-ft-faint">(optional)</span>
           </label>
           <textarea
             value={data.healthNotes || ""}
@@ -87,18 +87,18 @@ export default function HealthStep({ data, onChange }) {
             maxLength={500}
             rows={3}
             placeholder="Any injuries, allergies, or conditions we should know about..."
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none focus:border-neon-blue/50 focus:ring-1 focus:ring-neon-blue/30 transition-all resize-none placeholder:text-slate-600"
+            className="w-full rounded-xl border border-ft-line bg-ft-surface-2/50 px-4 py-3 text-sm text-ft-text outline-none focus:border-ft-ember/50 focus:ring-1 focus:ring-ft-ember/30 transition-all resize-none placeholder:text-ft-faint"
           />
-          <div className="text-right text-[10px] text-slate-600 mt-1">
+          <div className="text-right text-[10px] text-ft-faint mt-1">
             {(data.healthNotes || "").length} / 500
           </div>
         </motion.div>
 
-        <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3">
+        <div className="rounded-xl border border-ft-gold/20 bg-ft-gold/5 px-4 py-3">
           <div className="flex items-start gap-2.5">
-            <span className="text-amber-400 text-sm mt-0.5">⚠️</span>
-            <div className="text-xs text-slate-400">
-              <span className="font-bold text-amber-300">Important:</span> FitTrackAI provides fitness guidance only.
+            <span className="text-ft-gold text-sm mt-0.5">⚠️</span>
+            <div className="text-xs text-ft-muted">
+              <span className="font-bold text-ft-gold">Important:</span> FitTrackAI provides fitness guidance only.
               Always consult a healthcare professional before starting any new exercise program,
               especially if you have any medical conditions.
             </div>

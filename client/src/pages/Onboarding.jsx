@@ -46,11 +46,7 @@ export default function Onboarding() {
         const { data: resp } = await api.get("/fitness-profile");
         const p = resp.profile;
         if (p) {
-          // If already completed, redirect to dashboard
-          if (p.onboarding?.status === "completed") {
-            navigate("/dashboard", { replace: true });
-            return;
-          }
+          // Load saved data for editing (works for both in-progress and completed profiles)
 
           // Restore saved data
           setData((prev) => ({
@@ -178,14 +174,14 @@ export default function Onboarding() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-ink-950 flex items-center justify-center">
-        <div className="text-slate-400 text-sm font-medium">Loading your profile...</div>
+      <div className="min-h-screen bg-ft-bg flex items-center justify-center">
+        <div className="text-ft-muted text-sm font-medium">Loading your profile...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-ink-950 text-slate-100">
+    <div className="min-h-screen bg-ft-bg text-ft-text">
       <div className="mx-auto max-w-2xl px-4 py-8">
         {/* Header */}
         <motion.div
@@ -193,13 +189,13 @@ export default function Onboarding() {
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-neon-blue/30 bg-neon-blue/10 px-3 py-1 text-xs font-bold text-neon-blue mb-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-ft-ember/30 bg-ft-ember/10 px-3 py-1 text-xs font-bold text-ft-ember mb-4">
             <span>✨</span> Let's personalize your experience
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">
+          <h1 className="text-3xl font-display font-bold tracking-tight text-ft-text">
             Set up your fitness profile
           </h1>
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="mt-2 text-sm text-ft-muted">
             Step {step + 1} of {STEP_KEYS.length}
           </p>
         </motion.div>
@@ -208,13 +204,13 @@ export default function Onboarding() {
 
         {/* Error banner */}
         {error && (
-          <div className="mb-6 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+          <div className="mb-6 rounded-xl border border-ft-red/30 bg-ft-red/10 px-4 py-3 text-sm text-ft-red">
             {error}
           </div>
         )}
 
         {/* Step content */}
-        <div className="glass-strong rounded-3xl p-6 sm:p-8">
+        <div className="rounded-ft-lg border border-ft-line bg-ft-surface p-6 sm:p-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={step}
@@ -240,7 +236,7 @@ export default function Onboarding() {
             type="button"
             onClick={handleBack}
             disabled={step === 0}
-            className="rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed"
+            className="rounded-xl border border-ft-line bg-ft-surface-2/50 px-5 py-3 text-sm font-semibold text-ft-text transition-all hover:bg-ft-surface-2 disabled:opacity-30 disabled:cursor-not-allowed"
           >
             ← Back
           </button>
@@ -251,7 +247,7 @@ export default function Onboarding() {
                 type="button"
                 onClick={handleNext}
                 disabled={!canProceed() || saving}
-                className="rounded-xl bg-gradient-to-r from-neon-blue to-neon-purple px-6 py-3 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:shadow-glowBlue disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                className="rounded-xl bg-gradient-to-r from-ft-ember to-ft-ember px-6 py-3 text-sm font-bold text-ft-text transition-all hover:-translate-y-0.5 hover:shadow-ft-glow-ember disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
               >
                 {saving ? "Saving..." : "Continue →"}
               </button>
@@ -260,7 +256,7 @@ export default function Onboarding() {
                 type="button"
                 onClick={handleComplete}
                 disabled={!canComplete() || completing}
-                className="rounded-xl bg-gradient-to-r from-neon-green to-emerald-500 px-6 py-3 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:shadow-glowGreen disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                className="rounded-xl bg-gradient-to-r from-ft-green to-emerald-500 px-6 py-3 text-sm font-bold text-ft-text transition-all hover:-translate-y-0.5 hover:shadow-ft-glow-green disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
               >
                 {completing ? "Completing..." : "Complete Setup ✓"}
               </button>
@@ -273,7 +269,7 @@ export default function Onboarding() {
           <button
             type="button"
             onClick={() => navigate("/dashboard")}
-            className="text-xs text-slate-500 hover:text-slate-300 transition-colors"
+            className="text-xs text-ft-faint hover:text-ft-muted transition-colors"
           >
             Skip for now — I'll set this up later
           </button>

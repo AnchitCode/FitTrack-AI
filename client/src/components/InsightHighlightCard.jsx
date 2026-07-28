@@ -4,11 +4,11 @@ import { IconWorkout, IconFood } from './Icons';
 export default function InsightHighlightCard({ title, message, type = "general" }) {
 
   let theme = {
-      color: "text-neon-blue",
-      bg: "bg-neon-blue/10",
-      border: "border-neon-blue/30",
-      shadow: "hover:shadow-[0_0_30px_rgba(79,209,255,0.2)]",
-      gradient: "from-neon-blue/20",
+      color: "text-ft-ember",
+      bg: "bg-ft-ember/10",
+      border: "border-ft-ember/30",
+      shadow: "hover:shadow-[0_0_30px_rgba(255,106,57,0.2)]",
+      gradient: "from-ft-ember/20",
       label: "Critical Insight",
   };
 
@@ -17,28 +17,28 @@ export default function InsightHighlightCard({ title, message, type = "general" 
   const isWeight = type.toLowerCase().includes("weight") || type.toLowerCase().includes("trend");
 
   if (isWorkout) {
-      theme = { color: "text-neon-blue", bg: "bg-neon-blue/10", border: "border-neon-blue/40", shadow: "hover:shadow-[0_0_30px_rgba(79,209,255,0.2)]", gradient: "from-neon-blue/20", label: "Workout Velocity" };
+      theme = { color: "text-ft-ember", bg: "bg-ft-ember/10", border: "border-ft-ember/40", shadow: "hover:shadow-[0_0_30px_rgba(255,106,57,0.2)]", gradient: "from-ft-ember/20", label: "Workout Velocity" };
   } else if (isNutrition) {
-      theme = { color: "text-neon-orange", bg: "bg-neon-orange/10", border: "border-neon-orange/40", shadow: "hover:shadow-[0_0_30px_rgba(249,115,22,0.2)]", gradient: "from-neon-orange/20", label: "Nutrition Trajectory" };
+      theme = { color: "text-ft-gold", bg: "bg-ft-gold/10", border: "border-ft-gold/40", shadow: "hover:shadow-[0_0_30px_rgba(245,166,35,0.2)]", gradient: "from-ft-gold/20", label: "Nutrition Trajectory" };
   } else if (isWeight) {
-      theme = { color: "text-neon-green", bg: "bg-neon-green/10", border: "border-neon-green/40", shadow: "hover:shadow-[0_0_30px_rgba(34,197,94,0.2)]", gradient: "from-neon-green/20", label: "Weight Shift" };
+      theme = { color: "text-ft-green", bg: "bg-ft-green/10", border: "border-ft-green/40", shadow: "hover:shadow-[0_0_30px_rgba(56,224,163,0.2)]", gradient: "from-ft-green/20", label: "Weight Shift" };
   }
 
   return (
-    <div className={`group relative glass-strong rounded-3xl p-8 transition-all duration-300 border ${theme.border} ${theme.shadow} col-span-1 lg:col-span-2 overflow-hidden flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 bg-gradient-to-br ${theme.gradient} to-transparent`}>
+    <div className={`group relative rounded-ft-lg border border-ft-line bg-ft-surface p-8 transition-all duration-300 border ${theme.border} ${theme.shadow} col-span-1 lg:col-span-2 overflow-hidden flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 bg-gradient-to-br ${theme.gradient} to-transparent`}>
        <div className="absolute top-1/2 right-1/4 w-64 h-64 rounded-full blur-[80px] -z-10 transition-colors duration-500 opacity-30 group-hover:opacity-50 mix-blend-screen bg-white" />
 
        <div className="flex-1">
           <div className="flex items-center gap-3 mb-4">
-             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700">
+             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ft-surface border border-ft-line">
                <span className="w-2 h-2 rounded-full bg-white shadow-[0_0_8px_white] animate-pulse" />
-               <span className="text-[10px] uppercase font-bold text-white tracking-widest">AI Top Highlight</span>
+               <span className="text-[10px] uppercase font-bold text-ft-text tracking-widest">AI Top Highlight</span>
              </div>
              <div className={`text-xs font-bold uppercase tracking-widest hidden sm:block ${theme.color}`}>{theme.label}</div>
           </div>
 
-          <h2 className="text-3xl font-extrabold text-white tracking-tight mb-3 leading-tight drop-shadow-md">{title}</h2>
-          <p className="text-base font-medium text-slate-300 leading-relaxed max-w-2xl">{message}</p>
+          <h2 className="text-3xl font-display font-bold text-ft-text tracking-tight mb-3 leading-tight drop-shadow-md">{title}</h2>
+          <p className="text-base font-medium text-ft-muted leading-relaxed max-w-2xl">{message}</p>
        </div>
 
        {/* Decorative Side Graphic */}
