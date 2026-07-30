@@ -146,3 +146,67 @@ export function IconCalendar(props) {
     </IconBase>
   );
 }
+
+export function IconClock(props) {
+  return (
+    <IconBase {...props}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 6v6l4 2" />
+    </IconBase>
+  );
+}
+
+export function IconTarget(props) {
+  return (
+    <IconBase {...props}>
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="12" r="6" />
+      <circle cx="12" cy="12" r="2" />
+    </IconBase>
+  );
+}
+
+export function IconTrendUp(props) {
+  return (
+    <IconBase {...props}>
+      <path d="M23 6l-9.5 9.5-5-5L1 18" />
+      <path d="M17 6h6v6" />
+    </IconBase>
+  );
+}
+
+export function IconTrendDown(props) {
+  return (
+    <IconBase {...props}>
+      <path d="M23 18l-9.5-9.5-5 5L1 6" />
+      <path d="M17 18h6v-6" />
+    </IconBase>
+  );
+}
+
+export function IconRefresh(props) {
+  return (
+    <IconBase {...props}>
+      <path d="M1 4v6h6" />
+      <path d="M23 20v-6h-6" />
+      <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15" />
+    </IconBase>
+  );
+}
+
+export function IconSearch(props) {
+  return (
+    <IconBase {...props}>
+      <circle cx="11" cy="11" r="8" />
+      <path d="M21 21l-4.35-4.35" />
+    </IconBase>
+  );
+}
+
+export function IconFire(props) {
+  return (
+    <IconBase {...props}>
+      <path d="M12 2c.5 3.5-1.5 6-1.5 6C12 10 14 9 14 9c0 3.5-2.5 6.5-6 6.5S2 15.5 2 12c0-4.5 4-8 4-8 0 3 1 5 2 6 1-2 3-5 4-8z" />
+    </IconBase>
+  );
+}

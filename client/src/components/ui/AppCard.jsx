@@ -4,7 +4,7 @@ import React from "react";
  * AppCard — primary card primitive for the design system.
  *
  * Variants:
- *   default     — --surface bg, --line border
+ *   default     — --surface bg, warm line border, subtle card shadow
  *   elevated    — --surface-2 bg (raised context)
  *   interactive — hover lift + ember glow
  *   success     — subtle --green left border accent
@@ -19,13 +19,13 @@ import React from "react";
  */
 
 const VARIANT_STYLES = {
-  default: "bg-ft-surface border-ft-line",
-  elevated: "bg-ft-surface-2 border-ft-line",
+  default: "bg-ft-surface border-ft-line shadow-ft-card",
+  elevated: "bg-ft-surface-2 border-ft-line shadow-ft-card",
   interactive:
-    "bg-ft-surface border-ft-line hover:-translate-y-0.5 hover:shadow-ft-glow-ember transition-all duration-200 cursor-pointer",
-  success: "bg-ft-surface border-l-2 border-l-ft-green border-t border-r border-b border-t-ft-line border-r-ft-line border-b-ft-line",
-  warning: "bg-ft-surface border-l-2 border-l-ft-gold border-t border-r border-b border-t-ft-line border-r-ft-line border-b-ft-line",
-  danger: "bg-ft-surface border-l-2 border-l-ft-red border-t border-r border-b border-t-ft-line border-r-ft-line border-b-ft-line",
+    "bg-ft-surface border-ft-line shadow-ft-card hover:-translate-y-0.5 hover:shadow-ft-glow-ember hover:border-ft-ember/20 transition-all duration-200 cursor-pointer",
+  success: "bg-ft-surface border-l-2 border-l-ft-green border-t border-r border-b border-t-ft-line border-r-ft-line border-b-ft-line shadow-ft-card",
+  warning: "bg-ft-surface border-l-2 border-l-ft-gold border-t border-r border-b border-t-ft-line border-r-ft-line border-b-ft-line shadow-ft-card",
+  danger: "bg-ft-surface border-l-2 border-l-ft-red border-t border-r border-b border-t-ft-line border-r-ft-line border-b-ft-line shadow-ft-card",
 };
 
 function AppCard({ variant = "default", hover = false, className = "", children, onClick, ...rest }) {
@@ -62,7 +62,7 @@ function Header({ title, subtitle, action, className = "", children }) {
           </h3>
         )}
         {subtitle && (
-          <p className="font-mono text-xs text-ft-faint mt-0.5 truncate">{subtitle}</p>
+          <p className="text-[13px] text-ft-muted mt-0.5 truncate">{subtitle}</p>
         )}
       </div>
       {action && <div className="flex-shrink-0">{action}</div>}

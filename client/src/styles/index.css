@@ -1,5 +1,5 @@
 /* ================================================================
-   FitTrackAI Design System
+   FitTrackAI Design System — Premium Warm Charcoal
    Shared tokens in :root, app defaults in .app-shell
    ================================================================ */
 
@@ -14,34 +14,51 @@
 :root {
   color-scheme: dark;
 
-  --bg: #090909;
-  --bg-soft: #0d0d0c;
-  --surface: #121210;
-  --surface-2: #191814;
-  --surface-3: #201e18;
-  --line: #2a2822;
-  --line-soft: rgba(255,255,255,.07);
+  /* ── Surface hierarchy (warm charcoal, NOT pure black) ── */
+  --bg:            #11100e;
+  --bg-soft:       #171512;
 
-  --text: #f6f3eb;
-  --muted: #aaa397;
-  --faint: #746e64;
+  --surface:       #1d1a16;
+  --surface-2:     #24201b;
+  --surface-3:     #2c2721;
+  --surface-hover: #342d26;
 
-  --ember: #ff6a39;
-  --gold: #f5a623;
-  --green: #38e0a3;
-  --red: #ff6577;
+  /* ── Lines / borders ── */
+  --line:        rgba(255, 239, 218, 0.10);
+  --line-strong: rgba(255, 239, 218, 0.18);
+  --line-soft:   rgba(255, 239, 218, 0.05);
 
-  --gradient: linear-gradient(120deg, var(--ember), var(--gold));
+  /* ── Typography ── */
+  --text:      #fffaf2;
+  --text-soft: #ded4c7;
+  --muted:     #a99e91;
+  --faint:     #7c7268;
 
-  --shadow: 0 30px 100px rgba(0,0,0,.45);
-  --shadow-sm: 0 4px 24px rgba(0,0,0,.3);
-  --shadow-glow-ember: 0 0 0 1px rgba(255,106,57,.12), 0 8px 40px rgba(255,106,57,.08);
-  --shadow-glow-green: 0 0 0 1px rgba(56,224,163,.10), 0 8px 40px rgba(56,224,163,.06);
-  --shadow-glow-gold: 0 0 0 1px rgba(245,166,35,.10), 0 8px 40px rgba(245,166,35,.06);
-  --shadow-glow-red: 0 0 0 1px rgba(255,101,119,.10), 0 8px 40px rgba(255,101,119,.06);
+  /* ── Accent palette ── */
+  --ember:  #ff6a39;
+  --orange: #ff8733;
+  --gold:   #f5b942;
+  --green:  #4ad9a4;
+  --red:    #ff6678;
 
+  /* ── Gradients ── */
+  --gradient:         linear-gradient(135deg, #ff6a39, #ff8733);
+  --gradient-primary: linear-gradient(135deg, #ff6338, #ff9f32);
+  --gradient-ember:   linear-gradient(135deg, rgba(255,106,57,0.17), rgba(245,185,66,0.05));
+
+  /* ── Shadows ── */
+  --shadow:    0 30px 100px rgba(0,0,0,.55);
+  --shadow-sm: 0 4px 24px rgba(0,0,0,.4);
+  --shadow-card: 0 2px 12px rgba(0,0,0,.25), 0 0 1px rgba(255,239,218,0.04);
+
+  --shadow-glow-ember: 0 0 0 1px rgba(255,106,57,.14), 0 8px 40px rgba(255,106,57,.10);
+  --shadow-glow-green: 0 0 0 1px rgba(74,217,164,.12), 0 8px 40px rgba(74,217,164,.08);
+  --shadow-glow-gold:  0 0 0 1px rgba(245,185,66,.12), 0 8px 40px rgba(245,185,66,.08);
+  --shadow-glow-red:   0 0 0 1px rgba(255,102,120,.12), 0 8px 40px rgba(255,102,120,.08);
+
+  /* ── Radii ── */
   --radius-sm: 12px;
-  --radius: 16px;
+  --radius:    16px;
   --radius-lg: 20px;
   --radius-xl: 24px;
 }
@@ -59,6 +76,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     line-height: 1.55;
+    font-size: 14px;
   }
 
   /* Accessible focus ring — warm gold */
@@ -71,7 +89,7 @@
   /* Selection colour */
   ::selection {
     background: var(--gold);
-    color: #090909;
+    color: #11100e;
   }
 
   /* Reduced motion preference */
@@ -85,27 +103,76 @@
   }
 }
 
-/* ── Authenticated app shell defaults ── */
+/* ── Authenticated app shell ── */
 .app-shell {
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
+  position: relative;
 }
 
-/* Subtle ambient glow for app shell */
+/* Warm ambient glow for app shell — more visible than before */
 .app-shell-ambient {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 800px 400px at 15% 0%, rgba(255,106,57,.04), transparent 60%),
-    radial-gradient(ellipse 600px 300px at 85% 5%, rgba(245,166,35,.03), transparent 50%);
+    radial-gradient(ellipse 900px 450px at 10% 0%, rgba(255,106,57,.06), transparent 55%),
+    radial-gradient(ellipse 600px 350px at 90% 0%, rgba(245,185,66,.04), transparent 50%),
+    radial-gradient(ellipse 500px 500px at 50% 100%, rgba(255,135,51,.02), transparent 60%);
+}
+
+/* ── Card inner highlight (subtle top edge glow) ── */
+.card-highlight {
+  position: relative;
+}
+.card-highlight::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,239,218,0.08), transparent);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+/* ── Warm glow accents ── */
+.glow-ember {
+  box-shadow: var(--shadow-glow-ember);
+}
+.glow-green {
+  box-shadow: var(--shadow-glow-green);
+}
+
+/* ── Active navigation styling (sidebar) ── */
+.nav-active {
+  background: linear-gradient(90deg, rgba(255,106,57,0.17), rgba(245,185,66,0.05));
+  border: 1px solid rgba(255,106,57,0.28);
+}
+
+/* ── Section label utility ── */
+.section-label {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+}
+
+/* ── Metric value utility ── */
+.metric-value {
+  font-family: 'Bricolage Grotesque', Inter, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
 }
 
 /* ── Component layer ── */
 @layer components {
-
   /* Scrollbar styling for app shell */
   .app-shell ::-webkit-scrollbar {
     width: 6px;
@@ -115,10 +182,30 @@
     background: transparent;
   }
   .app-shell ::-webkit-scrollbar-thumb {
-    background: var(--line);
+    background: var(--surface-3);
     border-radius: 3px;
   }
   .app-shell ::-webkit-scrollbar-thumb:hover {
     background: var(--faint);
+  }
+
+  /* Input fields — warm styling */
+  .input-warm {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input-warm::placeholder {
+    color: var(--faint);
+  }
+  .input-warm:focus {
+    outline: none;
+    border-color: rgba(255,106,57,0.4);
+    box-shadow: 0 0 0 3px rgba(255,106,57,0.08);
   }
 }

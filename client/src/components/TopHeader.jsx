@@ -39,19 +39,19 @@ function QuickAddDropdown() {
       <button
         onClick={() => setOpen(!open)}
         onKeyDown={handleKeyDown}
-        className="flex items-center gap-1.5 rounded-ft-sm px-3 py-2 text-xs font-semibold text-ft-text transition-all hover:bg-ft-surface-2 border border-ft-line"
+        className="flex items-center gap-1.5 rounded-ft-sm px-3 py-2 text-xs font-semibold text-ft-text transition-all hover:bg-ft-surface-hover border border-ft-line bg-ft-surface"
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="Quick add actions"
       >
         <IconPlus className="w-3.5 h-3.5 text-ft-ember" />
         <span className="hidden sm:inline">Quick Add</span>
-        <IconChevron className={`w-3 h-3 text-ft-faint transition-transform ${open ? "rotate-180" : ""}`} />
+        <IconChevron className={`w-3 h-3 text-ft-faint transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (
         <div
-          className="absolute right-0 top-full mt-2 w-48 rounded-ft border border-ft-line bg-ft-surface shadow-ft-lg py-1 z-50"
+          className="absolute right-0 top-full mt-2 w-52 rounded-ft-sm border border-ft-line bg-ft-surface-2 shadow-ft-lg py-1.5 z-50"
           role="menu"
           aria-label="Quick add options"
           onKeyDown={handleKeyDown}
@@ -60,14 +60,16 @@ function QuickAddDropdown() {
             <button
               key={action.to}
               role="menuitem"
-              className="flex items-center gap-3 w-full px-3 py-2.5 text-sm text-ft-muted hover:text-ft-text hover:bg-ft-surface-2 transition-colors"
+              className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-ft-muted hover:text-ft-text hover:bg-ft-surface-hover transition-colors"
               onClick={() => {
                 navigate(action.to);
                 setOpen(false);
               }}
             >
-              <action.Icon className="w-4 h-4 text-ft-faint" />
-              {action.label}
+              <div className="w-7 h-7 rounded-lg bg-ft-ember/10 flex items-center justify-center flex-shrink-0">
+                <action.Icon className="w-3.5 h-3.5 text-ft-ember" />
+              </div>
+              <span className="font-medium">{action.label}</span>
             </button>
           ))}
         </div>
@@ -80,8 +82,8 @@ export default function TopHeader() {
   const user = getUser();
 
   return (
-    <header className="flex items-center justify-between gap-4 px-5 py-3 sm:px-8 sm:py-4 border-b border-ft-line bg-ft-bg/80 backdrop-blur-md sticky top-0 z-30">
-      {/* Left: spacer or mobile branding (sidebar handles branding on desktop) */}
+    <header className="flex items-center justify-between gap-4 px-5 py-3 sm:px-8 sm:py-3.5 border-b border-ft-line bg-ft-bg-soft/80 backdrop-blur-md sticky top-0 z-30">
+      {/* Left: mobile branding (sidebar handles branding on desktop) */}
       <div className="lg:hidden flex items-center gap-2">
         <Link to="/dashboard" className="font-display text-base font-bold text-ft-text tracking-tight">
           FitTrack AI
@@ -97,13 +99,13 @@ export default function TopHeader() {
 
         <Link
           to="/profile"
-          className="group flex items-center gap-2.5 rounded-full border border-ft-line bg-ft-surface pl-1 pr-3 py-1 hover:bg-ft-surface-2 transition-colors"
+          className="group flex items-center gap-2.5 rounded-full border border-ft-line bg-ft-surface pl-1 pr-3 py-1 hover:bg-ft-surface-2 hover:border-ft-line-strong transition-all"
         >
-          <div className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold text-ft-bg flex-shrink-0"
+          <div className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0"
                style={{ background: "var(--gradient)" }}>
             {initials(user?.name)}
           </div>
-          <span className="hidden sm:inline text-sm font-medium text-ft-text group-hover:text-ft-ember transition-colors truncate max-w-[100px]">
+          <span className="hidden sm:inline text-sm font-medium text-ft-text-soft group-hover:text-ft-text transition-colors truncate max-w-[100px]">
             {user?.name || "User"}
           </span>
         </Link>

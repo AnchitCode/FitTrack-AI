@@ -103,10 +103,24 @@ export default function WeightTracker() {
           pointBorderWidth: 2,
           fill: true,
           backgroundColor: (context) => {
-            const ctx = context.chart.ctx;
-            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-            gradient.addColorStop(0, "rgba(79, 209, 255, 0.4)");
-            gradient.addColorStop(1, "rgba(79, 209, 255, 0.0)");
+            const chart = context.chart;
+            const { ctx, chartArea } = chart;
+
+            if (!chartArea) {
+              return "rgba(255, 106, 57, 0.18)";
+            }
+
+            const gradient = ctx.createLinearGradient(
+              0,
+              chartArea.top,
+              0,
+              chartArea.bottom
+            );
+
+            gradient.addColorStop(0, "rgba(255, 106, 57, 0.42)");
+            gradient.addColorStop(0.55, "rgba(255, 135, 51, 0.16)");
+            gradient.addColorStop(1, "rgba(255, 106, 57, 0.02)");
+
             return gradient;
           },
           tension: 0.4, // sleek curve

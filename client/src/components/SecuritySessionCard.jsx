@@ -1,23 +1,24 @@
 import React from 'react';
+import { Lock, LogOut } from 'lucide-react';
 
 export default function SecuritySessionCard({ logoutAction }) {
     return (
-        <div className="rounded-ft-lg border border-ft-line bg-ft-surface p-8 border border-ft-line bg-gradient-to-t from-ft-red950/20 to-transparent flex flex-col">
-            <h3 className="text-xl font-bold text-ft-text tracking-tight mb-2 flex items-center gap-2">
-                <svg className="w-5 h-5 text-ft-red" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+        <div className="rounded-[24px] border border-white/5 bg-[#1B1918] p-8 sm:p-10 flex flex-col shadow-sm hover:shadow-md transition-shadow duration-300">
+            <h3 className="text-[20px] font-display font-bold text-white tracking-tight mb-3 flex items-center gap-3">
+                <Lock className="w-5 h-5 text-red-400" strokeWidth={2} />
                 Security & Session
             </h3>
 
-            <p className="text-sm font-medium text-ft-muted leading-relaxed mb-8">
+            <p className="text-[14px] text-[#A39D99] leading-relaxed mb-8">
                 Logging out clears your active local session token. You will need to re-authenticate to safely resume tracking your fitness and weight metrics.
             </p>
 
             <button
                 onClick={logoutAction}
-                className="group relative mt-auto w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-ft-red/10 border border-ft-red/30 px-6 py-4 transition-all duration-300 hover:bg-ft-red hover:border-ft-red hover:shadow-ft-glow-gold"
+                className="group relative mt-auto w-full flex items-center justify-center gap-3 rounded-[16px] bg-transparent border border-[#FF8A2A]/40 px-6 py-4 transition-all duration-300 hover:bg-[#FF8A2A]/10 hover:border-[#FF8A2A]/70 hover:shadow-[0_0_20px_rgba(255,138,42,0.15)]"
             >
-                <span className="text-sm font-bold text-ft-red group-hover:text-ft-text transition-colors uppercase tracking-widest">Secure Logout</span>
-                <svg className="w-4 h-4 text-ft-red group-hover:text-ft-text transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+                <span className="text-[13px] font-bold text-[#FF8A2A] uppercase tracking-[0.15em]">Secure Logout</span>
+                <LogOut className="w-4 h-4 text-[#FF8A2A] group-hover:translate-x-1 transition-transform" strokeWidth={2} />
             </button>
         </div>
     );

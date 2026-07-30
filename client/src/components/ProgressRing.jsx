@@ -12,21 +12,21 @@ export default function ProgressRing({ value = 0, label, sublabel, tone = "emera
     tone === "ember"
       ? { stroke: "var(--ember)", shadow: "drop-shadow(0 0 8px rgba(255,106,57,0.4))", text: "text-ft-ember" }
       : tone === "gold"
-        ? { stroke: "var(--gold)", shadow: "drop-shadow(0 0 8px rgba(245,166,35,0.4))", text: "text-ft-gold" }
+        ? { stroke: "var(--gold)", shadow: "drop-shadow(0 0 8px rgba(245,185,66,0.4))", text: "text-ft-gold" }
         : tone === "red"
-          ? { stroke: "var(--red)", shadow: "drop-shadow(0 0 8px rgba(255,101,119,0.4))", text: "text-ft-red" }
-          : { stroke: "var(--green)", shadow: "drop-shadow(0 0 8px rgba(56,224,163,0.4))", text: "text-ft-green" };
+          ? { stroke: "var(--red)", shadow: "drop-shadow(0 0 8px rgba(255,102,120,0.4))", text: "text-ft-red" }
+          : { stroke: "var(--green)", shadow: "drop-shadow(0 0 8px rgba(74,217,164,0.4))", text: "text-ft-green" };
 
   const radius = 32;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (pct / 100) * circumference;
 
   return (
-    <div className="rounded-ft-lg border border-ft-line bg-ft-surface p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-ft flex flex-col items-center justify-center text-center h-full">
+    <div className="rounded-ft-lg border border-ft-line bg-ft-surface shadow-ft-card p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-ft flex flex-col items-center justify-center text-center h-full">
       <div className="relative mb-4">
         <svg className="h-24 w-24 -rotate-90 transform" viewBox="0 0 80 80" role="img" aria-label={`${label}: ${pct}%`}>
           <circle
-            stroke="var(--line)"
+            stroke="var(--surface-2)"
             strokeWidth="6"
             fill="transparent"
             r={radius}
@@ -56,8 +56,8 @@ export default function ProgressRing({ value = 0, label, sublabel, tone = "emera
         </div>
       </div>
 
-      <div className="font-mono text-[10px] font-semibold text-ft-muted uppercase tracking-wider mb-1">{label}</div>
-      {sublabel && <div className="text-xs text-ft-faint font-medium">{sublabel}</div>}
+      <div className="text-[11px] font-semibold text-ft-muted uppercase tracking-wider font-mono mb-1">{label}</div>
+      {sublabel && <div className="text-xs text-ft-muted font-medium">{sublabel}</div>}
     </div>
   );
 }

@@ -98,6 +98,35 @@ export default function Insights() {
           )}
       </div>
 
+      {/* Empty State */}
+      {!loading && insights.length === 0 && (
+         <div className="relative rounded-[24px] overflow-hidden border border-ft-line bg-ft-surface min-h-[300px] flex flex-col items-center justify-center p-8 mt-6 text-center shadow-ft-card group">
+            {/* Background Visual */}
+            <div className="absolute inset-0 z-0">
+               <img 
+                 src="/assets/workout-consistency-bg.png" 
+                 alt="Workout consistency" 
+                 className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-1000"
+                 style={{ objectPosition: "center center" }} 
+               />
+               <div className="absolute inset-0 bg-gradient-to-t from-ft-surface via-ft-surface/60 to-transparent pointer-events-none" />
+               <div className="absolute inset-0 bg-ft-surface/40 pointer-events-none" />
+               <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(26,26,26,0.6)_0%,transparent_60%)] pointer-events-none" />
+            </div>
+
+            {/* Content */}
+            <div className="relative z-10 flex flex-col items-center justify-center mt-4">
+               <div className="text-2xl font-display font-bold text-ft-text mb-2 tracking-tight">Workout Consistency</div>
+               <div className="text-sm text-ft-muted font-medium mb-6 max-w-md">
+                  Log more workouts to unlock deep AI insights about your consistency, calorie balance, and form patterns.
+               </div>
+               <button className="px-6 py-2.5 rounded-full bg-ft-text text-ft-bg text-xs font-bold tracking-wider uppercase hover:scale-105 transition-transform shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+                 Log a Session
+               </button>
+            </div>
+         </div>
+      )}
+
       {/* Actionable Coach Footer */}
       {!loading && insights.length > 0 && (
           <motion.div
