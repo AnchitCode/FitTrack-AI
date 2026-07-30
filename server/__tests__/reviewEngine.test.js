@@ -181,6 +181,7 @@ describe("reviewEngine", () => {
     });
 
     it("Nutrition recommendation without a workout plan", async () => {
+      jest.useFakeTimers().setSystemTime(new Date("2026-07-22T12:00:00Z"));
       // Workout is missing, Nutrition has >= 4 days
       WorkoutPlanWeek.findOne.mockResolvedValue(null);
       NutritionTarget.find.mockReturnValue({

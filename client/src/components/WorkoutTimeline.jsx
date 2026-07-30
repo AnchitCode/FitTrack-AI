@@ -5,12 +5,34 @@ export default function WorkoutTimeline({ logs }) {
 
   if (logs.length === 0) {
       return (
-        <div className="rounded-ft-lg border border-ft-line bg-ft-surface p-8 text-center border-dashed border-2 border-ft-line/50 mt-6">
-          <div className="w-16 h-16 bg-ft-surface-2 rounded-full flex items-center justify-center mx-auto mb-4 text-ft-faint">
-            <IconWorkout />
+        <div className="relative rounded-[24px] overflow-hidden border border-ft-line bg-ft-surface min-h-[280px] flex flex-col items-center justify-center p-8 mt-6 text-center shadow-ft-card group">
+          
+          {/* Background Visual */}
+          <div className="absolute inset-0 z-0">
+            <img 
+              src="/assets/runner-mountain-sunset.png" 
+              alt="Runner in the mountains at sunset" 
+              className="w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-1000"
+              style={{ objectPosition: "center 60%", filter: "saturate(.95) contrast(1.1)" }} 
+            />
+            {/* Gradients for readability: Dark lower gradient and radial text protector */}
+            <div className="absolute inset-0 bg-gradient-to-t from-ft-surface via-ft-surface/60 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-ft-surface/30 pointer-events-none" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(26,26,26,0.6)_0%,transparent_60%)] pointer-events-none" />
           </div>
-          <div className="text-lg font-bold text-ft-text mb-1">No workouts yet today</div>
-          <div className="text-sm text-ft-muted">Log a session to fuel your streak.</div>
+
+          {/* Content */}
+          <div className="relative z-10 flex flex-col items-center justify-center mt-2">
+            <div className="w-14 h-14 bg-ft-surface/80 backdrop-blur-sm rounded-full flex items-center justify-center mx-auto mb-4 text-ft-text border border-ft-line/50 shadow-lg shadow-black/20">
+              <IconWorkout />
+            </div>
+            <div className="text-xl font-display font-bold text-ft-text mb-1 tracking-tight">No workouts yet today</div>
+            <div className="text-sm text-ft-muted font-medium mb-6">Log a session to fuel your streak.</div>
+            
+            <button className="px-6 py-2.5 rounded-full bg-ft-text text-ft-bg text-xs font-bold tracking-wider uppercase hover:scale-105 transition-transform shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+              Log Your Workout
+            </button>
+          </div>
         </div>
       );
   }

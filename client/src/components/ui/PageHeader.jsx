@@ -2,7 +2,7 @@ import React from "react";
 
 /**
  * PageHeader — consistent page heading with font-display title,
- * optional font-mono subtitle, optional greeting, and optional action slot.
+ * optional Inter subtitle, optional greeting, and optional action slot.
  */
 export default function PageHeader({
   title,
@@ -29,7 +29,7 @@ export default function PageHeader({
             <h2 className="font-display text-lg font-bold text-ft-text">{title}</h2>
           )}
           {subtitle && (
-            <p className="font-mono text-xs text-ft-faint mt-0.5">{subtitle}</p>
+            <p className="text-sm text-ft-muted mt-0.5">{subtitle}</p>
           )}
         </div>
         {action && <div className="flex-shrink-0">{action}</div>}

@@ -2,84 +2,121 @@ import React from "react";
 import { motion } from "framer-motion";
 import { EXERCISE_LIST } from "../../lib/mediapipe/exercises";
 
-const TONE = {
+const CONFIG = {
   squat: {
-    border: "ring-emerald-500/20",
-    bg: "from-ft-green900/40 to-ink-900",
-    glow: "hover:shadow-ft-glow-green",
-    text: "text-ft-green",
-    pill: "bg-ft-green/20 text-ft-green",
-    blob: "bg-ft-green/10",
+    artwork: "/assets/squat-artwork.png",
+    objectPosition: "center bottom",
+    scale: 1.28,
+    translateY: "4%",
+    emoji: "🦵",
   },
   pushup: {
-    border: "ring-cyan-500/20",
-    bg: "from-ft-surface/40 to-ink-900",
-    glow: "hover:shadow-ft-glow-ember",
-    text: "text-ft-ember",
-    pill: "bg-ft-ember/20 text-ft-ember",
-    blob: "bg-ft-ember/10",
+    artwork: "/assets/pushup-artwork.png",
+    objectPosition: "center center",
+    scale: 1.06,
+    translateY: "0%",
+    emoji: "💪",
   },
   "bicep-curl": {
-    border: "ring-purple-500/20",
-    bg: "from-ft-surface/40 to-ink-900",
-    glow: "hover:shadow-ft-glow-ember",
-    text: "text-purple-400",
-    pill: "bg-ft-ember/20 text-ft-ember",
-    blob: "bg-ft-ember/10",
+    artwork: "/assets/bicep-curl-artwork.png",
+    objectPosition: "center bottom",
+    scale: 1.22,
+    translateY: "5%",
+    emoji: "🦾",
   },
   lunge: {
-    border: "ring-orange-500/20",
-    bg: "from-orange-900/40 to-ink-900",
-    glow: "hover:shadow-ft-glow-gold",
-    text: "text-ft-gold",
-    pill: "bg-ft-gold/20 text-orange-300",
-    blob: "bg-ft-gold/10",
+    artwork: "/assets/lunge-artwork.png",
+    objectPosition: "center bottom",
+    scale: 1.08,
+    translateY: "2%",
+    emoji: "🏃",
   },
 };
 
+const DIFFICULTY_COLOR = {
+  Beginner: "text-ft-green",
+  Intermediate: "text-ft-gold",
+  Advanced: "text-ft-red",
+};
+
 export default function VisionExerciseSelector({ onSelect }) {
+  // Only display the 4 supported exercises
+  const supportedIds = ["squat", "pushup", "bicep-curl", "lunge"];
+  const exercises = EXERCISE_LIST.filter(ex => supportedIds.includes(ex.id));
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-      {EXERCISE_LIST.map((ex, idx) => {
-        const t = TONE[ex.id] || TONE.squat;
+    <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      {exercises.map((ex, idx) => {
+        const conf = CONFIG[ex.id];
+
         return (
           <motion.button
             key={ex.id}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: idx * 0.08 }}
+            transition={{ duration: 0.5, delay: idx * 0.1 }}
             onClick={() => onSelect(ex.id)}
-            className={`group relative overflow-hidden rounded-3xl bg-gradient-to-br ${t.bg} p-6 ring-1 ring-inset ${t.border} text-left transition-all hover:-translate-y-1 ${t.glow} focus:outline-none focus:ring-2 focus:ring-ft-ember/50`}
+            className="group relative flex flex-col md:flex-row rounded-[24px] border border-ft-line text-left transition-all duration-300 focus:outline-none overflow-hidden min-h-[320px] hover:-translate-y-[2px] hover:border-[rgba(255,106,57,0.32)] hover:shadow-[0_18px_50px_rgba(0,0,0,0.28),0_0_32px_rgba(255,106,57,0.06)] focus:border-[rgba(255,106,57,0.55)] focus:shadow-[0_0_0_2px_rgba(255,106,57,0.12),0_20px_55px_rgba(0,0,0,0.30)]"
+            style={{
+              background: "radial-gradient(circle at 24% 48%, rgba(255, 106, 57, 0.09), transparent 40%), var(--surface)"
+            }}
           >
-            {/* Background glow blob */}
-            <div
-              className={`absolute -right-6 -top-6 h-32 w-32 rounded-full ${t.blob} blur-3xl opacity-30 group-hover:opacity-60 transition-opacity duration-500`}
-            />
+            {/* Artwork Side (Left on Desktop, Top on Mobile) */}
+            <div className="relative w-full md:w-[46%] min-h-[220px] md:min-h-[320px] flex items-end justify-center overflow-hidden shrink-0">
+              <img 
+                src={conf.artwork} 
+                alt={`${ex.name} artwork`}
+                className="w-full h-full object-contain pointer-events-none origin-bottom"
+                style={{
+                  objectPosition: conf.objectPosition,
+                  transform: `translateY(${conf.translateY}) scale(${conf.scale})`,
+                  filter: "saturate(.95) contrast(1.03)"
+                }}
+              />
+              {/* Soft blend around artwork */}
+              <div 
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: "radial-gradient(circle at 50% 52%, rgba(255, 106, 57, 0.13), rgba(255, 106, 57, 0.04) 38%, transparent 68%)"
+                }}
+              />
+              {/* Bottom fade */}
+              <div 
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: "linear-gradient(to top, var(--surface) 0%, transparent 28%)"
+                }}
+              />
+            </div>
 
-            <div className="relative z-10">
-              <div className="text-4xl mb-3">{ex.icon}</div>
-              <div className="text-lg font-bold text-ft-text mb-1">{ex.name}</div>
-              <div className="text-sm text-ft-muted mb-3 leading-snug">
+            {/* Content Side (Right on Desktop, Bottom on Mobile) */}
+            <div className="flex-1 w-full md:w-[54%] flex flex-col p-6 md:p-8 relative z-10 md:pl-2">
+              <div className="text-xl mb-1">{conf.emoji}</div>
+              <h3 className="font-display text-2xl font-bold text-ft-text mb-2 tracking-tight">
+                {ex.name}
+              </h3>
+              <p className="text-sm text-ft-muted mb-6 leading-relaxed flex-1">
                 {ex.description}
-              </div>
+              </p>
 
-              {/* Muscle group pills */}
-              <div className="flex flex-wrap gap-1.5 mb-4">
+              {/* Muscle Tags */}
+              <div className="flex flex-wrap gap-2 mb-6">
                 {ex.muscleGroups.map((mg) => (
                   <span
                     key={mg}
-                    className={`text-[10px] font-bold uppercase tracking-wider rounded-full px-2.5 py-0.5 ${t.pill}`}
+                    className="px-2.5 py-1 rounded-full border border-ft-ember/20 bg-ft-ember/5 text-[10px] font-bold text-ft-ember uppercase tracking-wider font-mono shadow-sm"
                   >
                     {mg}
                   </span>
                 ))}
               </div>
 
-              <div className="flex items-center justify-between">
-                <span className={`text-xs font-semibold ${t.text}`}>
+              {/* Footer */}
+              <div className="flex items-center justify-between pt-4 border-t border-ft-line/50 mt-auto">
+                <span className={`text-[12px] font-bold font-mono uppercase tracking-wider ${DIFFICULTY_COLOR[ex.difficulty] || "text-ft-muted"}`}>
                   {ex.difficulty}
                 </span>
-                <span className="text-xs text-ft-faint">
+                <span className="font-mono text-[11px] font-semibold text-ft-faint">
                   ~{ex.caloriesPerRep} kcal / rep
                 </span>
               </div>

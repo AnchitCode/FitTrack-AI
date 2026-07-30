@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { NavLink, Link } from "react-router-dom";
+import { NavLink, Link, useLocation } from "react-router-dom";
 import { api } from "../services/api";
 import {
   IconDashboard, IconFood, IconProfile, IconVision,
@@ -14,7 +14,7 @@ const nav = [
   { to: "/food", label: "Food Tracker", Icon: IconFood },
   { to: "/weight", label: "Weight Progress", Icon: IconWeight },
   { to: "/insights", label: "Insights", Icon: IconInsights },
-  { to: "/review", label: "Weekly Review", Icon: IconDashboard },
+  { to: "/review", label: "Weekly Review", Icon: IconCalendar },
   { to: "/fitness-profile", label: "Fitness Profile", Icon: IconProfile },
   { to: "/profile", label: "Account", Icon: IconProfile },
 ];
@@ -24,6 +24,7 @@ export default function Sidebar() {
   const [loading, setLoading] = useState(true);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
     let mounted = true;
@@ -44,12 +45,12 @@ export default function Sidebar() {
   // Close mobile nav on route change
   useEffect(() => {
     setMobileOpen(false);
-  }, []);
+  }, [location.pathname]);
 
   const sidebarContent = (
     <>
       {/* Logo + collapse toggle */}
-      <div className="flex items-center justify-between px-4 pt-5 pb-4">
+      <div className="flex items-center justify-between px-4 pt-5 pb-5">
         <Link to="/dashboard" className="flex items-center gap-2.5 group min-w-0">
           <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
                style={{ background: "var(--gradient)" }}>
@@ -65,17 +66,17 @@ export default function Sidebar() {
         </Link>
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="hidden lg:flex w-7 h-7 items-center justify-center rounded-md text-ft-faint hover:text-ft-text hover:bg-ft-surface-2 transition-colors"
+          className="hidden lg:flex w-7 h-7 items-center justify-center rounded-lg text-ft-faint hover:text-ft-text hover:bg-ft-surface-2 transition-colors"
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
-          <svg className={`w-4 h-4 transition-transform ${collapsed ? "rotate-180" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg className={`w-4 h-4 transition-transform duration-200 ${collapsed ? "rotate-180" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M15 18l-6-6 6-6" />
           </svg>
         </button>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-2 space-y-0.5 overflow-y-auto" aria-label="Main navigation">
+      <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto" aria-label="Main navigation">
         {nav.map((item) => (
           <NavLink
             key={item.to}
@@ -83,21 +84,22 @@ export default function Sidebar() {
             title={collapsed ? item.label : undefined}
             className={({ isActive }) =>
               [
-                "group relative flex items-center gap-3 rounded-ft-sm px-3 py-2.5 text-[13px] font-medium transition-all",
+                "group relative flex items-center gap-3 rounded-ft-sm px-3 py-2.5 text-[13.5px] font-medium transition-all duration-150",
                 isActive
-                  ? "bg-ft-ember/10 text-ft-text border border-ft-ember/20"
-                  : "text-ft-muted hover:text-ft-text hover:bg-ft-surface-2 border border-transparent",
+                  ? "nav-active text-ft-text"
+                  : "text-ft-muted hover:text-ft-text hover:bg-ft-surface-2/60 border border-transparent",
                 collapsed ? "justify-center px-2.5" : "",
               ].join(" ")
             }
           >
             {({ isActive }) => (
               <>
-                {/* Subtle left indicator for active */}
+                {/* Small orange left indicator for active */}
                 {isActive && (
                   <div
                     className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full"
                     style={{ background: "var(--ember)" }}
+                    aria-hidden="true"
                   />
                 )}
                 <item.Icon
@@ -115,27 +117,29 @@ export default function Sidebar() {
       </nav>
 
       {/* Bottom streak section — uses real data from /auth/me */}
-      <div className="px-3 pb-4 mt-auto">
-        <div className="rounded-ft-sm border border-ft-line bg-ft-surface-2 p-3.5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-ft-ember/10 border border-ft-ember/20 flex items-center justify-center flex-shrink-0">
-              <svg className="w-4 h-4 text-ft-ember" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-              </svg>
-            </div>
-            {!collapsed && (
-              <div className="min-w-0">
-                <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint">
-                  Workout Streak
-                </div>
-                <div className="font-display text-sm font-bold text-ft-text">
-                  {loading ? "…" : `${streak} ${streak === 1 ? "day" : "days"}`}
-                </div>
+      {streak > 0 && (
+        <div className="px-3 pb-4 mt-auto">
+          <div className="rounded-ft-sm bg-ft-surface-2 border border-ft-line p-3.5">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-ft-ember/12 flex items-center justify-center flex-shrink-0">
+                <svg className="w-4 h-4 text-ft-ember" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                </svg>
               </div>
-            )}
+              {!collapsed && (
+                <div className="min-w-0">
+                  <div className="text-[11px] font-semibold text-ft-faint uppercase tracking-wider font-mono">
+                    Workout Streak
+                  </div>
+                  <div className="font-display text-sm font-bold text-ft-text">
+                    {loading ? "…" : `${streak} ${streak === 1 ? "day" : "days"}`}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </>
   );
 

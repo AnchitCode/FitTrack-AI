@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../services/api';
+import { Zap, Flame, Trophy, TrendingDown } from "lucide-react";
 
 export default function FitnessSummaryWidget() {
     const [stats, setStats] = useState(null);
@@ -38,54 +39,65 @@ export default function FitnessSummaryWidget() {
     const weightProgress = stats?.weightProgress ?? 0;
 
     return (
-        <div className="rounded-ft-lg border border-ft-line bg-ft-surface p-6 border border-ft-line bg-gradient-to-br from-slate-900 to-[#121a28]">
-            <div className="flex items-center mb-6">
-                <div className="w-10 h-10 rounded-xl bg-ft-gold/10 border border-ft-gold/20 flex items-center justify-center text-ft-gold mr-3">
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+        <div className="relative rounded-[24px] border border-white/5 bg-[#1B1918] p-8 shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden group">
+            {/* Top Ambient Glow Pattern */}
+            <div 
+                className="absolute top-0 left-0 right-0 h-40 pointer-events-none opacity-40 group-hover:opacity-60 transition-opacity duration-500 mix-blend-screen"
+                style={{
+                    backgroundImage: 'radial-gradient(circle at center top, rgba(255,138,42,0.15) 0%, transparent 70%), radial-gradient(rgba(255,138,42,0.1) 1px, transparent 1px)',
+                    backgroundSize: '100% 100%, 8px 8px',
+                    backgroundPosition: '0 0, center top'
+                }}
+            />
+
+            <div className="relative z-10 flex items-center mb-8">
+                <div className="w-[42px] h-[42px] shrink-0 rounded-full flex items-center justify-center bg-[#151312] border border-[#FF8A2A]/30 shadow-[inset_0_2px_4px_rgba(0,0,0,0.5)] mr-4">
+                    <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_center,rgba(255,138,42,0.15)_0%,transparent_70%)]" />
+                    <Zap className="w-4 h-4 text-[#FF8A2A] relative z-10" strokeWidth={2.5} />
                 </div>
                 <div>
-                   <h3 className="text-base font-bold text-ft-text tracking-tight">Fitness Summary</h3>
-                   <div className="text-[10px] uppercase font-bold tracking-widest text-ft-muted">Your Progression</div>
+                   <h3 className="text-[20px] font-display font-bold text-white tracking-tight mb-0.5">Fitness Summary</h3>
+                   <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#FF8A2A]">Your Progression</div>
                 </div>
             </div>
 
             {error && (
-                <div className="mb-4 rounded-xl bg-ft-red/10 border border-ft-red/20 px-3 py-2 text-xs text-ft-red">
+                <div className="relative z-10 mb-6 rounded-[12px] bg-red-500/10 border border-red-500/20 px-4 py-3 text-[13px] text-red-400">
                     {error}
                 </div>
             )}
 
-            <div className="space-y-3">
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-ft-surface-2/50 border border-ft-line/50 hover:bg-ft-surface-2 transition-colors">
+            <div className="relative z-10 space-y-3.5">
+                <div className="flex items-center justify-between px-4 py-3.5 rounded-[16px] bg-[#151312]/50 border border-white/5 hover:bg-[#151312] hover:border-white/10 transition-colors">
                     <div className="flex items-center gap-3">
-                        <span className="text-lg">🔥</span>
-                        <span className="text-sm font-semibold text-ft-muted">Workout Streak</span>
+                        <Flame className="w-4 h-4 text-[#FF8A2A]" strokeWidth={2} />
+                        <span className="text-[14px] font-medium text-[#A39D99]">Workout Streak</span>
                     </div>
-                    <div className="text-sm font-bold text-ft-text">
+                    <div className="text-[15px] font-semibold text-[#FF8A2A]">
                         {loading ? "…" : workoutStreak}
-                        <span className="text-xs text-ft-faint"> {workoutStreak === 1 ? "day" : "days"}</span>
+                        <span className="text-[12px] opacity-70 ml-1"> {workoutStreak === 1 ? "day" : "days"}</span>
                     </div>
                 </div>
 
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-ft-surface-2/50 border border-ft-line/50 hover:bg-ft-surface-2 transition-colors">
+                <div className="flex items-center justify-between px-4 py-3.5 rounded-[16px] bg-[#151312]/50 border border-white/5 hover:bg-[#151312] hover:border-white/10 transition-colors">
                     <div className="flex items-center gap-3">
-                        <span className="text-lg">🏋️</span>
-                        <span className="text-sm font-semibold text-ft-muted">Sessions Logged</span>
+                        <Trophy className="w-4 h-4 text-[#FF8A2A]" strokeWidth={2} />
+                        <span className="text-[14px] font-medium text-[#A39D99]">Sessions Logged</span>
                     </div>
-                    <div className="text-sm font-bold text-ft-text">
+                    <div className="text-[15px] font-semibold text-[#FF8A2A]">
                         {loading ? "…" : totalSessions}
-                        <span className="text-xs text-ft-faint"> {totalSessions === 1 ? "session" : "sessions"}</span>
+                        <span className="text-[12px] opacity-70 ml-1"> {totalSessions === 1 ? "session" : "sessions"}</span>
                     </div>
                 </div>
 
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-ft-surface-2/50 border border-ft-line/50 hover:bg-ft-surface-2 transition-colors">
+                <div className="flex items-center justify-between px-4 py-3.5 rounded-[16px] bg-[#151312]/50 border border-white/5 hover:bg-[#151312] hover:border-white/10 transition-colors">
                     <div className="flex items-center gap-3">
-                        <span className="text-lg">📉</span>
-                        <span className="text-sm font-semibold text-ft-muted">Weight Progress</span>
+                        <TrendingDown className="w-4 h-4 text-[#A39D99]" strokeWidth={2} />
+                        <span className="text-[14px] font-medium text-[#A39D99]">Weight Progress</span>
                     </div>
-                    <div className={`text-sm font-bold ${weightProgress < 0 ? 'text-ft-green' : weightProgress > 0 ? 'text-ft-red' : 'text-ft-muted'}`}>
+                    <div className={`text-[15px] font-semibold ${weightProgress < 0 ? 'text-green-500' : weightProgress > 0 ? 'text-red-400' : 'text-[#A39D99]'}`}>
                         {loading ? "…" : weightProgress === 0 ? "—" : `${weightProgress > 0 ? "+" : ""}${weightProgress}`}
-                        {!loading && weightProgress !== 0 && <span className="text-xs opacity-60"> kg (30d)</span>}
+                        {!loading && weightProgress !== 0 && <span className="text-[12px] opacity-60 ml-1"> kg (30d)</span>}
                     </div>
                 </div>
             </div>

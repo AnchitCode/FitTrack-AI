@@ -394,24 +394,52 @@ export default function VisionTrainer() {
   // ── Render ────────────────────────────────────────
 
   return (
-    <div className="max-w-5xl mx-auto pb-12">
+    <div className="max-w-[1400px] mx-auto pb-12">
       {/* ── Header ── */}
       <motion.div
-        className="mb-8"
+        className="relative w-full rounded-[24px] overflow-hidden mb-12 border border-ft-line bg-ft-surface min-h-[240px] flex items-center p-8 lg:p-12 shadow-ft-card"
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
       >
-        <div className="flex items-center gap-3 mb-2">
-          <div className="text-3xl font-display font-bold tracking-tight text-ft-text">
-            AI Vision Trainer
+        {/* Background Atmosphere */}
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+          <div className="absolute inset-0 bg-gradient-to-r from-ft-surface via-ft-surface/80 to-transparent z-10" />
+          <div className="absolute top-1/2 right-[15%] -translate-y-1/2 w-64 h-64 rounded-full bg-ft-ember/20 blur-[80px] opacity-80" />
+          
+          {/* Cinematic Athlete Hero Visual (Squat Artwork) */}
+          <div className="absolute inset-y-0 right-0 w-[55%] hidden md:flex items-center justify-end opacity-90 z-0 overflow-hidden">
+            <img 
+              src="/assets/squat-artwork.png" 
+              alt="" 
+              aria-hidden="true"
+              className="w-[120%] h-[120%] object-cover opacity-80"
+              style={{
+                objectPosition: "50% 25%",
+                maskImage: "linear-gradient(to right, transparent 0%, black 30%, black 90%, transparent 100%), linear-gradient(to top, transparent 0%, black 15%, black 85%, transparent 100%)",
+                WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 30%, black 90%, transparent 100%), linear-gradient(to top, transparent 0%, black 15%, black 85%, transparent 100%)",
+                WebkitMaskComposite: "source-in",
+                maskComposite: "intersect",
+                filter: "saturate(.85) contrast(1.1) brightness(0.7)"
+              }}
+            />
+            {/* Dark blend overlay to ensure text readability */}
+            <div className="absolute inset-0 bg-gradient-to-r from-ft-surface via-ft-surface/40 to-transparent pointer-events-none" />
           </div>
-          <span className="rounded-full bg-gradient-to-r from-ft-ember to-ft-ember px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-ft-text shadow-ft-glow-ember">
-            AI Powered
-          </span>
         </div>
-        <div className="text-base font-medium text-ft-muted">
-          Real-time pose detection, automatic rep counting, and live form feedback.
+
+        <div className="relative z-20 max-w-xl">
+          <div className="flex items-center gap-4 mb-4">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold tracking-tight text-ft-text">
+              AI Vision Trainer
+            </h1>
+            <span className="rounded-full bg-ft-ember/15 border border-ft-ember/30 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-ft-ember shadow-[0_0_15px_rgba(255,106,57,0.3)]">
+              AI Powered
+            </span>
+          </div>
+          <p className="text-base sm:text-lg text-ft-muted leading-relaxed">
+            Real-time pose detection, automatic rep counting, and live form feedback.
+          </p>
         </div>
       </motion.div>
 

@@ -2,9 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { api } from "../services/api";
-import { PageHeader, AppCard, Button, EmptyState, StatusBadge } from "../components/ui";
-import { TodayWorkoutCard, WeekDayCard } from "../components/WorkoutPlanCards";
-import PlannedExerciseRow from "../components/WorkoutPlanCards";
+import { PageHeader, AppCard, Button, EmptyState } from "../components/ui";
+import { TodayWorkoutCard, WeekDayCard, DayAccordion } from "../components/WorkoutPlanCards";
 
 export default function WeeklyPlan() {
   const [loading, setLoading] = useState(true);
@@ -14,6 +13,7 @@ export default function WeeklyPlan() {
   const [todayDateLocal, setTodayDateLocal] = useState("");
   const [todayScheduled, setTodayScheduled] = useState(null);
   const [generating, setGenerating] = useState(false);
+  const [selectedDayId, setSelectedDayId] = useState("");
 
   async function loadWeek() {
     setLoading(true);
@@ -24,6 +24,13 @@ export default function WeeklyPlan() {
       setPlan(data.plan);
       setTodayDateLocal(data.todayDateLocal);
       setTodayScheduled(data.todayScheduled);
+      
+      // Default select today if it exists, otherwise first day
+      if (data.todayDateLocal && data.week?.scheduledDays?.some(d => d.scheduledDateLocal === data.todayDateLocal)) {
+        setSelectedDayId(data.todayDateLocal);
+      } else if (data.week?.scheduledDays?.length > 0) {
+        setSelectedDayId(data.week.scheduledDays[0].scheduledDateLocal);
+      }
     } catch (err) {
       setError(err?.response?.data?.message || "Failed to load workout plan.");
     } finally {
@@ -51,9 +58,9 @@ export default function WeeklyPlan() {
   if (loading) {
     return (
       <div className="min-h-[400px] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 rounded-full border-2 border-ft-ember/30 border-t-ft-ember animate-spin" />
-          <div className="font-mono text-xs text-ft-faint">Loading workout plan...</div>
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-10 h-10 border-4 border-ft-ember/20 border-t-ft-ember rounded-full animate-spin" />
+          <div className="text-sm font-semibold text-ft-muted">Loading your plan...</div>
         </div>
       </div>
     );
@@ -62,26 +69,26 @@ export default function WeeklyPlan() {
   // No active plan — show setup prompt
   if (!week || !plan) {
     return (
-      <div className="space-y-6">
+      <div className="max-w-[1400px] mx-auto pb-12">
         <PageHeader title="Weekly Plan" subtitle="Your personalized workout schedule" />
 
         {error && (
-          <div className="rounded-ft-sm border border-ft-red/20 bg-ft-red/10 px-4 py-3 text-sm text-ft-red">{error}</div>
+          <div className="rounded-xl border border-ft-red/20 bg-ft-red/10 px-4 py-3 text-sm text-ft-red mb-6">{error}</div>
         )}
 
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
           <AppCard>
             <AppCard.Body>
               <EmptyState
                 icon="workout"
-                title="No workout plan yet"
-                description="Generate a personalized plan based on your fitness profile, goals, and available training days."
+                title="No workout plan active"
+                description="Generate a personalized weekly program based on your fitness profile, goals, and schedule."
                 action={
-                  <div className="flex flex-col items-center gap-3">
-                    <Button variant="primary" loading={generating} onClick={handleGenerate}>
+                  <div className="flex flex-col items-center gap-4 mt-2">
+                    <Button variant="primary" loading={generating} onClick={handleGenerate} className="px-8">
                       Generate My Plan
                     </Button>
-                    <Link to="/fitness-profile" className="text-xs text-ft-faint hover:text-ft-ember transition-colors">
+                    <Link to="/fitness-profile" className="text-sm font-medium text-ft-ember hover:text-ft-orange transition-colors">
                       Update your fitness profile first →
                     </Link>
                   </div>
@@ -103,80 +110,80 @@ export default function WeeklyPlan() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-[1400px] mx-auto pb-12">
       {/* Header */}
-      <PageHeader
-        title="Weekly Plan"
-        subtitle={`${TEMPLATE_LABELS[plan.templateId] || plan.templateId} · Week ${week.planWeekNumber}`}
-        action={
-          <Button variant="secondary" size="sm" loading={generating} onClick={handleGenerate}>
-            {generating ? "Regenerating..." : "Regenerate"}
-          </Button>
-        }
-      />
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <PageHeader
+          title="Weekly Plan"
+          subtitle={`${TEMPLATE_LABELS[plan.templateId] || plan.templateId} · Week ${week.planWeekNumber}`}
+          className="mb-0"
+        />
+        <Button variant="secondary" size="md" loading={generating} onClick={handleGenerate} className="shrink-0 flex items-center gap-2">
+           <svg className={`w-4 h-4 ${generating ? "animate-spin" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M1 4v6h6"/><path d="M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+           {generating ? "Regenerating..." : "Regenerate"}
+        </Button>
+      </div>
 
       {error && (
-        <div className="rounded-ft-sm border border-ft-red/20 bg-ft-red/10 px-4 py-3 text-sm text-ft-red">{error}</div>
+        <div className="rounded-xl border border-ft-red/20 bg-ft-red/10 px-4 py-3 text-sm font-medium text-ft-red mb-6">{error}</div>
       )}
 
-      {/* Today's Workout */}
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-        <TodayWorkoutCard
-          workout={todayScheduled}
-          isRestDay={!todayScheduled}
-        />
-      </motion.div>
+      {/* Top Section: Today Summary + Weekly Carousel */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_2.5fr] gap-6 mb-10">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="h-full">
+          <TodayWorkoutCard
+            workout={todayScheduled}
+            isRestDay={!todayScheduled}
+          />
+        </motion.div>
 
-      {/* Weekly Overview */}
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-        <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-3">This Week</div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="flex flex-col overflow-hidden">
+          <div className="flex items-end justify-between mb-4">
+             <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ft-faint">This Week</div>
+             <div className="flex items-center gap-4">
+                <div className="flex items-center gap-1.5"><div className="w-1.5 h-1.5 rounded-full bg-ft-green" /><span className="text-[10px] font-bold text-ft-muted uppercase tracking-wider font-mono">Completed</span></div>
+                <div className="flex items-center gap-1.5"><div className="w-1.5 h-1.5 rounded-full bg-ft-gold" /><span className="text-[10px] font-bold text-ft-muted uppercase tracking-wider font-mono">Scheduled</span></div>
+                <div className="flex items-center gap-1.5"><div className="w-1.5 h-1.5 rounded-full bg-ft-faint" /><span className="text-[10px] font-bold text-ft-muted uppercase tracking-wider font-mono">Rest</span></div>
+             </div>
+          </div>
+          <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide snap-x">
+            {week.scheduledDays.map((day) => (
+              <div key={day.scheduledDateLocal} className="snap-start">
+                <WeekDayCard
+                  day={day}
+                  isSelected={day.scheduledDateLocal === selectedDayId}
+                  onClick={() => setSelectedDayId(day.scheduledDateLocal)}
+                />
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Bottom Section: Full Plan Details Accordion */}
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+        <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ft-faint mb-5">Full Plan Details</div>
+        <div className="space-y-4">
           {week.scheduledDays.map((day) => (
-            <WeekDayCard
+            <DayAccordion 
               key={day.scheduledDateLocal}
               day={day}
-              isToday={day.scheduledDateLocal === todayDateLocal}
+              isExpanded={day.scheduledDateLocal === selectedDayId}
+              onToggle={() => setSelectedDayId(day.scheduledDateLocal === selectedDayId ? "" : day.scheduledDateLocal)}
+              planMetadata={{
+                planId: plan._id,
+                planVersion: plan.version,
+                planDayId: day.planDayId,
+                scheduledDateLocal: day.scheduledDateLocal,
+              }}
             />
           ))}
         </div>
       </motion.div>
-
-      {/* All Exercises (expandable) */}
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-        <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-3">Full Plan Details</div>
-        <div className="space-y-4">
-          {week.scheduledDays.map((day) => (
-            <AppCard key={day.scheduledDateLocal}>
-              <div className="px-5 py-3 border-b border-ft-line">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint">
-                      {day.dayLabel}
-                    </span>
-                    <span className="font-display text-sm font-bold text-ft-text">{day.title}</span>
-                  </div>
-                  <span className="font-mono text-[11px] text-ft-faint">{day.scheduledDateLocal}</span>
-                </div>
-              </div>
-              <div className="p-3 space-y-1.5">
-                {(day.exercises || []).map((ex, idx) => (
-                  <PlannedExerciseRow key={ex._id || idx} exercise={ex} index={idx} />
-                ))}
-              </div>
-            </AppCard>
-          ))}
-        </div>
-      </motion.div>
-
-      {/* Disclaimer */}
-      <AppCard variant="warning">
-        <AppCard.Body className="py-3">
-          <div className="text-xs text-ft-muted">
-            <span className="font-bold text-ft-gold">Note:</span> This is an estimated starting plan.
-            Adjust sets, reps, and weights based on how you feel. Always prioritize good form over volume.
-          </div>
-        </AppCard.Body>
-      </AppCard>
+      
+      <div className="mt-8 text-center text-xs font-medium text-ft-faint">
+        <span className="text-ft-gold font-bold">Note:</span> This is an estimated starting plan. Always prioritize good form over volume.
+      </div>
     </div>
   );
 }
