@@ -1,88 +1,108 @@
-# FitTrack AI — Complete Technical Documentation
+<div align="center">
 
-> **Version:** 0.1.0
-> **Last Updated:** July 16, 2026
-> **Status:** Phase 1 & 2 Complete ·
+# 🏋️ FitTrack AI — Full Technical Documentation
+
+### Version 0.1.0 | Last Updated: August 2026
+
+**Author: Anchit Gupta**
+
+</div>
 
 ---
 
 ## Table of Contents
 
 1. [Project Overview](#1-project-overview)
-2. [Tech Stack](#2-tech-stack)
+2. [Tech Stack & Dependencies](#2-tech-stack--dependencies)
 3. [Project Structure](#3-project-structure)
-4. [Getting Started](#4-getting-started)
-5. [Architecture Overview](#5-architecture-overview)
-6. [Backend (Server)](#6-backend-server)
-   - 6.1 [Entry Point & Configuration](#61-entry-point--configuration)
-   - 6.2 [Database](#62-database)
-   - 6.3 [Data Models (Mongoose Schemas)](#63-data-models-mongoose-schemas)
-   - 6.4 [Middleware](#64-middleware)
-   - 6.5 [API Routes & Controllers](#65-api-routes--controllers)
-   - 6.6 [Vision Insight Engine](#66-vision-insight-engine)
-   - 6.7 [Seed Data](#67-seed-data)
-7. [Frontend (Client)](#7-frontend-client)
-   - 7.1 [Build System & Configuration](#71-build-system--configuration)
-   - 7.2 [Routing & App Shell](#72-routing--app-shell)
-   - 7.3 [API Service Layer](#73-api-service-layer)
-   - 7.4 [Pages](#74-pages)
-   - 7.5 [Components](#75-components)
-   - 7.6 [Design System](#76-design-system)
-8. [AI Vision Trainer System](#8-ai-vision-trainer-system)
-   - 8.1 [Architecture Overview](#81-architecture-overview)
-   - 8.2 [Pose Detection (MediaPipe)](#82-pose-detection-mediapipe)
-   - 8.3 [Angle Calculator](#83-angle-calculator)
-   - 8.4 [Exercise Validators](#84-exercise-validators)
-   - 8.5 [Rep Counter (FSM)](#85-rep-counter-fsm)
-   - 8.6 [Skeleton Renderer](#86-skeleton-renderer)
-   - 8.7 [Voice Coach](#87-voice-coach)
-   - 8.8 [Vision Trainer Page (FSM)](#88-vision-trainer-page-fsm)
+4. [Architecture & Design Principles](#4-architecture--design-principles)
+5. [Getting Started](#5-getting-started)
+6. [Environment Variables](#6-environment-variables)
+7. [Database Schema Reference](#7-database-schema-reference)
+8. [Server-Side Services & Engines](#8-server-side-services--engines)
 9. [API Reference](#9-api-reference)
-10. [Deployment](#10-deployment)
-11. [Development Phase History](#11-development-phase-history)
+10. [Middleware Layer](#10-middleware-layer)
+11. [Client Application](#11-client-application)
+12. [AI Vision Trainer System](#12-ai-vision-trainer-system)
+13. [AI Coach & Proposal System](#13-ai-coach--proposal-system)
+14. [Safety & Compliance Policies](#14-safety--compliance-policies)
+15. [Testing](#15-testing)
+16. [Deployment](#16-deployment)
+17. [Available Scripts](#17-available-scripts)
+18. [Design System](#18-design-system)
+19. [Contributing](#19-contributing)
 
 ---
 
 ## 1. Project Overview
 
-**FitTrack AI** is a full-stack fitness tracking web application that combines traditional fitness logging with an AI-powered computer vision workout trainer. The application enables users to:
+FitTrack AI is a **full-stack, AI-powered fitness coaching platform** that unifies nutrition tracking, workout planning, body weight monitoring, AI-vision-based exercise form analysis, weekly progress reviews, and adaptive coaching — all within a single connected application.
 
-- **Log food intake** with calorie and macronutrient tracking from a searchable food database
-- **Log workouts** with calorie burn calculations using MET (Metabolic Equivalent of Task) values
-- **Track body weight** over time with trend analysis
-- **Perform AI-guided workouts** using real-time pose detection via a webcam
-- **Receive intelligent insights** generated from all logged data (calorie balance, workout consistency, weight trends, form accuracy trends, etc.)
+### Core Philosophy
 
-The application is a monorepo with a **React + Vite** frontend and a **Node.js / Express** backend, connected to **MongoDB**.
+> *"Most apps make you juggle one for food, one for workouts, one for weight, one for coaching. FitTrack AI is all of it — finally connected."*
+
+### Key Differentiators
+
+| Principle | Description |
+|---|---|
+| **Deterministic Core, AI at the Edges** | All calorie, macro, and workout-volume calculations use validated formulas (Mifflin-St Jeor, MET). AI is *only* used to explain or summarize already-correct numbers, with template-based fallback. |
+| **Client-Side Pose Detection** | All Vision AI runs in-browser via MediaPipe WASM/GPU. No video data ever leaves the client. |
+| **Idempotency by Design** | Vision session saves, workout contributions, and weekly reviews are all idempotent — retries never create duplicates. |
+| **One Source of Truth per Concept** | Current weight = latest WeightLog. Only one active nutrition target and one active workout plan per user (DB-enforced). |
+| **Safety-First Automated Generation** | Age gating (18+), BMI checks, pregnancy/breastfeeding blocking, calorie floors, and conservative defaults. |
 
 ---
 
-## 2. Tech Stack
+## 2. Tech Stack & Dependencies
 
-### Backend
-| Technology | Version | Purpose |
-|---|---|---|
-| Node.js | — | Runtime |
-| Express | 4.19.x | HTTP framework |
-| MongoDB + Mongoose | 8.8.x | Database + ODM |
-| bcryptjs | 2.4.x | Password hashing |
-| jsonwebtoken | 9.0.x | JWT authentication |
-| express-validator | 7.1.x | Request validation |
-| morgan | 1.10.x | HTTP request logging |
-| dotenv | 16.4.x | Environment variable management |
-| nodemon | 3.1.x | Dev server hot-reload |
+### 2.1 Frontend
 
-### Frontend
-| Technology | Version | Purpose |
+| Category | Technology | Version |
 |---|---|---|
-| React | 18.3.x | UI framework |
-| Vite | 5.4.x | Build tool & dev server |
-| React Router DOM | 6.26.x | Client-side routing |
-| Axios | 1.7.x | HTTP client |
-| TailwindCSS | 3.4.x | Utility-first CSS |
-| Framer Motion | 11.x | Animations & transitions |
-| Chart.js + react-chartjs-2 | 4.5.x / 5.3.x | Data visualization |
-| @mediapipe/tasks-vision | 0.10.x | AI pose detection |
+| UI Framework | React | 18.3 |
+| Build Tool | Vite | 5.4 |
+| CSS Framework | TailwindCSS | 3.4 |
+| Animations | Framer Motion | 11.x |
+| Charts | Chart.js + react-chartjs-2 | 4.5 / 5.3 |
+| Icons | Lucide React | 1.27 |
+| Routing | React Router DOM | 6.26 |
+| HTTP Client | Axios | 1.7 |
+| AI Vision | @mediapipe/tasks-vision | 0.10.35 |
+| Markdown | marked + DOMPurify | 18.x / 3.4 |
+| Dev Types | @types/react, @types/react-dom | 18.3 |
+| PostCSS | autoprefixer + postcss | 10.4 / 8.4 |
+
+### 2.2 Backend
+
+| Category | Technology | Version |
+|---|---|---|
+| Runtime | Node.js | ≥ 18 |
+| Web Framework | Express | 4.19 |
+| Database ORM | Mongoose | 8.8 |
+| Authentication | jsonwebtoken (JWT) + bcryptjs | 9.0 / 2.4 |
+| Validation | express-validator | 7.1 |
+| AI Provider | @google/generative-ai (Gemini) | 0.24 |
+| Cache/Rate Limiting | ioredis (Redis) | 5.11 |
+| Sanitization | DOMPurify + jsdom | 3.4 / 29.1 |
+| Logging | Morgan | 1.10 |
+| Environment | dotenv | 16.4 |
+| CORS | cors | 2.8 |
+
+### 2.3 Database
+
+| Technology | Details |
+|---|---|
+| MongoDB | Primary data store — local or Atlas (cloud) |
+| Redis | Optional — used for AI rate limiting in production; in-memory fallback for dev |
+
+### 2.4 Dev Dependencies
+
+| Tool | Purpose |
+|---|---|
+| Jest 30.x | Unit & integration testing (server) |
+| Nodemon 3.x | Auto-restart server on file changes |
+| Concurrently 9.x | Run server + client dev servers simultaneously |
 
 ---
 
@@ -90,1063 +110,1762 @@ The application is a monorepo with a **React + Vite** frontend and a **Node.js /
 
 ```
 fittrack-ai/
-├── package.json                    # Root monorepo (concurrently runs both)
-├── setup.sh / setup.bat            # One-command setup scripts
-├── test-auth.js                    # Auth integration test script
+├── package.json                          # Monorepo root (concurrently)
+├── .env.example                          # Environment variable template
+├── .gitignore
+├── setup.sh / setup.bat                  # One-command setup scripts
+├── test-auth.js                          # Auth integration test script
 │
-├── server/                         # ── Backend ──
-│   ├── server.js                   # Express entry point
-│   ├── package.json
-│   ├── .env / .env.example         # Environment config
+├── server/                               # ═══ Express Backend ═══
+│   ├── server.js                         # Entry point — mounts all routes
+│   ├── package.json                      # Server dependencies & scripts
+│   ├── .env                              # Server environment config (gitignored)
 │   │
 │   ├── config/
-│   │   └── db.js                   # MongoDB connection
+│   │   └── db.js                         # MongoDB connection (Mongoose)
 │   │
 │   ├── middleware/
-│   │   ├── authMiddleware.js       # JWT verification middleware
-│   │   └── asyncHandler.js         # Async error wrapper
+│   │   ├── authMiddleware.js             # JWT Bearer token verification
+│   │   ├── asyncHandler.js              # Async error forwarding wrapper
+│   │   ├── aiAccessMiddleware.js        # AI feature access control
+│   │   └── aiRateLimiter.js             # Rate limiting (Redis/in-memory)
 │   │
-│   ├── models/
-│   │   ├── User.js                 # User schema
-│   │   ├── Food.js                 # Food item schema (reference data)
-│   │   ├── FoodLog.js              # User food intake log
-│   │   ├── Exercise.js             # Exercise schema (reference data)
-│   │   ├── ActivityLog.js          # User workout log
-│   │   ├── WeightLog.js            # User weight entries
-│   │   └── VisionSession.js        # AI vision workout session
+│   ├── models/                           # ═══ Mongoose Schemas ═══
+│   │   ├── User.js                       # Auth account
+│   │   ├── UserFitnessProfile.js        # Onboarding data & plan readiness
+│   │   ├── NutritionTarget.js           # Personalized calorie/macro targets
+│   │   ├── WorkoutPlan.js               # Workout plan template + exercises
+│   │   ├── WorkoutPlanWeek.js           # Concrete weekly calendar schedules
+│   │   ├── PlanContribution.js          # Exercise completion records
+│   │   ├── PlanProgress.js              # Derived exercise-level aggregates
+│   │   ├── WeeklyReview.js             # Weekly performance summaries
+│   │   ├── VisionSession.js             # AI Vision workout sessions
+│   │   ├── ActivityLog.js               # Manual + AI workout logs
+│   │   ├── FoodLog.js                   # Daily food intake records
+│   │   ├── WeightLog.js                 # Body weight measurements
+│   │   ├── Food.js                      # Reference food database
+│   │   ├── Exercise.js                  # Reference exercise database
+│   │   ├── AIProposal.js               # AI-generated plan change proposals
+│   │   └── AIProposalEvent.js           # Audit trail for AI proposals
 │   │
-│   ├── controllers/
-│   │   ├── authController.js       # Register, login, profile
-│   │   ├── foodController.js       # Food CRUD + search
-│   │   ├── activityController.js   # Activity CRUD + search
-│   │   ├── weightController.js     # Weight CRUD
-│   │   ├── insightController.js    # Dashboard insights engine
-│   │   ├── visionController.js     # Vision session CRUD + stats
-│   │   └── visionInsightEngine.js  # Pure-function vision insights
+│   ├── controllers/                      # ═══ Business Logic ═══
+│   │   ├── authController.js            # Register, Login, Get Profile
+│   │   ├── fitnessProfileController.js  # Onboarding CRUD
+│   │   ├── nutritionController.js       # Nutrition target operations
+│   │   ├── planController.js            # Workout plan CRUD & scheduling
+│   │   ├── coachController.js           # Daily coach dashboard aggregation
+│   │   ├── reviewController.js          # Weekly review generation
+│   │   ├── visionController.js          # Vision session save & stats
+│   │   ├── visionInsightEngine.js       # Vision performance analysis
+│   │   ├── aiCoachController.js         # AI explanations & proposals
+│   │   ├── foodController.js            # Food logging & search
+│   │   ├── activityController.js        # Activity logging & search
+│   │   ├── weightController.js          # Weight logging
+│   │   └── insightController.js         # Dashboard insights/analytics
 │   │
-│   ├── routes/
-│   │   ├── authRoutes.js
-│   │   ├── foodRoutes.js
-│   │   ├── activityRoutes.js
-│   │   ├── weightRoutes.js
-│   │   ├── insightRoutes.js
-│   │   └── visionRoutes.js
+│   ├── services/                         # ═══ Deterministic Engines ═══
+│   │   ├── nutritionEngine.js           # BMR → TDEE → calories → macros
+│   │   ├── planEngine.js                # Template selection & plan generation
+│   │   ├── planContributionService.js   # Idempotent exercise completion
+│   │   ├── progressService.js           # Current weight & nutrition totals
+│   │   ├── reviewEngine.js             # Weekly review computation
+│   │   ├── safetyChecks.js              # Pre-generation safety validation
+│   │   ├── dateUtils.js                 # Timezone-aware date utilities
+│   │   ├── safeMath.js                  # NaN/Infinity-safe math helpers
+│   │   ├── unitConversion.js            # Metric ↔ Imperial conversions
+│   │   ├── aiProvider.js               # AI text generation abstraction
+│   │   ├── aiCoachEngine.js            # AI proposal generation engine
+│   │   ├── aiAccessService.js          # AI feature gating service
+│   │   ├── aiResponseSchemas.js        # AI output validation schemas
+│   │   └── proposalValidator.js        # AI proposal safety validation
+│   │
+│   ├── routes/                           # ═══ API Route Definitions ═══
+│   │   ├── authRoutes.js                # /api/auth/*
+│   │   ├── fitnessProfileRoutes.js      # /api/fitness-profile/*
+│   │   ├── nutritionRoutes.js           # /api/nutrition/*
+│   │   ├── planRoutes.js                # /api/plan/*
+│   │   ├── coachRoutes.js               # /api/coach/*
+│   │   ├── reviewRoutes.js              # /api/review/*
+│   │   ├── visionRoutes.js              # /api/vision/*
+│   │   ├── aiCoachRoutes.js             # /api/coach/ai/*
+│   │   ├── foodRoutes.js                # /api/food/*
+│   │   ├── activityRoutes.js            # /api/activity/*
+│   │   ├── weightRoutes.js              # /api/weight/*
+│   │   └── insightRoutes.js             # /api/insights/*
+│   │
+│   ├── data/                             # ═══ Reference Data ═══
+│   │   ├── foods.json                   # 60+ food items (cal/protein/carbs/fat per 100g)
+│   │   ├── exercises.json               # 60+ exercises (MET values, categories)
+│   │   └── exerciseLibrary.json         # Extended exercise library for plan generation
 │   │
 │   ├── scripts/
-│   │   └── seed.js                 # Database seeder
+│   │   ├── seed.js                      # Database seeder
+│   │   └── verify_real_gemini.js        # AI provider verification script
 │   │
-│   └── data/
-│       ├── foods.json              # 60+ food items with macros
-│       └── exercises.json          # 30+ exercises with MET values
+│   └── __tests__/                        # ═══ Jest Test Suite ═══
+│       ├── setup.js                     # Test configuration
+│       ├── nutritionEngine.test.js      # Nutrition calculation tests
+│       ├── planEngine.test.js           # Plan generation tests
+│       ├── planContribution.test.js     # Contribution idempotency tests
+│       ├── safetyChecks.test.js         # Safety validation tests
+│       ├── safeMath.test.js             # Math utility tests
+│       ├── dateUtils.test.js            # Date utility tests
+│       ├── dynamicDates.test.js         # Dynamic scheduling tests
+│       ├── unitConversion.test.js       # Unit conversion tests
+│       ├── reviewEngine.test.js         # Review computation tests
+│       ├── reviewController.test.js     # Review endpoint tests
+│       ├── visionIdempotency.test.js    # Vision save idempotency tests
+│       ├── coachEndpoint.test.js        # Coach dashboard endpoint tests
+│       ├── fitnessProfile.test.js       # Fitness profile tests
+│       ├── migration.test.js            # Data migration tests
+│       ├── aiAccessControl.test.js      # AI access control tests
+│       ├── aiCoachController.test.js    # AI coach endpoint tests
+│       ├── aiCoachEngine.test.js        # AI engine tests
+│       ├── aiRateLimiter.test.js        # Rate limiter tests
+│       ├── aiProposalSchema.test.js     # Proposal validation tests
+│       ├── aiProposalIdempotencyClient.test.js  # Client-side idempotency
+│       ├── aiProposalModalRendering.test.js     # UI rendering tests
+│       ├── proposalValidator.test.js    # Proposal safety tests
+│       └── geminiLiveDev.test.js        # Live Gemini integration tests
 │
-├── client/                         # ── Frontend ──
-│   ├── index.html                  # SPA entry HTML
-│   ├── package.json
-│   ├── vite.config.js              # Vite + proxy config
-│   ├── tailwind.config.js          # Design system tokens
-│   ├── postcss.config.js
-│   ├── vercel.json                 # Vercel deployment config
+├── client/                               # ═══ React Frontend ═══
+│   ├── package.json                      # Client dependencies & scripts
+│   ├── index.html                        # HTML entry point
+│   ├── vite.config.js                   # Vite + API proxy configuration
+│   ├── tailwind.config.js               # TailwindCSS design tokens
+│   ├── postcss.config.js               # PostCSS plugins
+│   ├── vercel.json                      # Vercel deployment config
+│   │
+│   ├── public/                           # Static assets
 │   │
 │   └── src/
-│       ├── main.jsx                # React DOM mount
-│       ├── App.jsx                 # Router + App Shell
+│       ├── main.jsx                     # React entry point (BrowserRouter)
+│       ├── App.jsx                      # Router + App Shell + Route guards
+│       │
+│       ├── pages/                        # ═══ Page Components ═══
+│       │   ├── LandingPage.jsx          # Public marketing landing page
+│       │   ├── Login.jsx                # Login form
+│       │   ├── Signup.jsx               # Registration form
+│       │   ├── Dashboard.jsx            # Daily Coach Dashboard
+│       │   ├── Onboarding.jsx           # Multi-step onboarding wizard
+│       │   ├── FitnessProfile.jsx       # Profile editing page
+│       │   ├── WeeklyPlan.jsx           # Workout plan & schedule view
+│       │   ├── WeeklyReview.jsx         # Weekly performance review
+│       │   ├── VisionTrainer.jsx        # AI Vision Trainer interface
+│       │   ├── FoodLog.jsx              # Nutrition tracking page
+│       │   ├── ActivityLog.jsx          # Workout logging page
+│       │   ├── WeightTracker.jsx        # Weight tracking page
+│       │   ├── Profile.jsx             # User account profile page
+│       │   └── Insights.jsx             # Analytics & insights page
+│       │
+│       ├── components/                   # ═══ Reusable Components ═══
+│       │   ├── Navbar.jsx               # Top navigation bar
+│       │   ├── Sidebar.jsx              # Side navigation with status indicators
+│       │   ├── TopHeader.jsx            # Header bar with user info
+│       │   ├── DashboardCard.jsx        # Dashboard summary cards
+│       │   ├── WorkoutPlanCards.jsx      # Plan display components
+│       │   ├── WeeklyReviewCard.jsx     # Review display component
+│       │   ├── AIProposalModal.jsx      # AI proposal review modal
+│       │   ├── AICoachCard.jsx          # AI coach widget
+│       │   ├── ... (39 total)
+│       │   │
+│       │   ├── onboarding/              # Onboarding step components
+│       │   │   ├── GoalStep.jsx         # Step 1: Fitness goal selection
+│       │   │   ├── BasicInfoStep.jsx    # Step 2: Body measurements
+│       │   │   ├── LifestyleStep.jsx    # Step 3: Activity + schedule
+│       │   │   ├── HealthStep.jsx       # Step 4: Health screening
+│       │   │   ├── ReviewStep.jsx       # Step 5: Confirmation review
+│       │   │   └── StepIndicator.jsx    # Progress indicator
+│       │   │
+│       │   ├── ui/                      # Base UI primitives
+│       │   │   ├── AppCard.jsx          # Card container
+│       │   │   ├── Button.jsx           # Button variants
+│       │   │   ├── EmptyState.jsx       # Empty state placeholder
+│       │   │   ├── FormField.jsx        # Form field wrapper
+│       │   │   ├── PageHeader.jsx       # Page title header
+│       │   │   ├── StatValue.jsx        # Stat display
+│       │   │   ├── StatusBadge.jsx      # Status indicator badges
+│       │   │   └── index.js             # Barrel export
+│       │   │
+│       │   └── vision/                  # Vision-specific UI
+│       │       ├── VisionCountdown.jsx  # 3-2-1 countdown overlay
+│       │       ├── VisionExerciseSelector.jsx # Exercise picker
+│       │       └── VisionSessionSummary.jsx   # Post-workout summary
+│       │
+│       ├── hooks/
+│       │   └── useOnboardingStatus.js   # Onboarding status hook
 │       │
 │       ├── services/
-│       │   └── api.js              # Axios instance + auth helpers
+│       │   └── api.js                   # Axios instance + auth helpers
 │       │
-│       ├── styles/
-│       │   └── index.css           # Global styles + Tailwind imports
+│       ├── lib/
+│       │   ├── unitConversion.js        # Client-side unit conversion
+│       │   └── mediapipe/               # ═══ AI Vision System ═══
+│       │       ├── poseDetector.js      # MediaPipe PoseLandmarker wrapper
+│       │       ├── angleCalculator.js   # 3D joint angle computation
+│       │       ├── repCounter.js        # FSM-based rep counting
+│       │       ├── skeletonRenderer.js  # Canvas skeleton overlay
+│       │       ├── voiceCoach.js        # Web Speech API coaching
+│       │       └── exercises/           # Exercise-specific validators
+│       │           ├── index.js         # Exercise registry
+│       │           ├── squat.js         # Squat form validator
+│       │           ├── pushup.js        # Push-up form validator
+│       │           ├── bicepCurl.js     # Bicep curl form validator
+│       │           └── lunge.js         # Lunge form validator
 │       │
-│       ├── pages/
-│       │   ├── Login.jsx           # Login page
-│       │   ├── Signup.jsx          # Registration page
-│       │   ├── Dashboard.jsx       # Main dashboard
-│       │   ├── FoodLog.jsx         # Food logging page
-│       │   ├── ActivityLog.jsx     # Workout logging page
-│       │   ├── WeightTracker.jsx   # Weight tracking page
-│       │   ├── VisionTrainer.jsx   # AI Vision Trainer page
-│       │   ├── Insights.jsx        # Insights & analytics page
-│       │   └── Profile.jsx         # User profile page
-│       │
-│       ├── components/
-│       │   ├── TopHeader.jsx       # Global header bar
-│       │   ├── Sidebar.jsx         # Navigation sidebar
-│       │   ├── Navbar.jsx          # Mobile navigation
-│       │   ├── Icons.jsx           # SVG icon components
-│       │   │
-│       │   ├── DashboardCard.jsx           # Metric stat card
-│       │   ├── ChartContainer.jsx          # Chart wrapper component
-│       │   ├── ProgressRing.jsx            # Circular progress indicator
-│       │   ├── ProgressBar.jsx             # Linear progress bar
-│       │   ├── StreakBar.jsx               # 7-day streak visualizer
-│       │   │
-│       │   ├── InsightCard.jsx             # Insight display card
-│       │   ├── InsightHighlightCard.jsx    # Featured insight hero
-│       │   ├── InsightsHeroBanner.jsx      # Insights page header
-│       │   ├── AICoachCard.jsx             # AI coach CTA card
-│       │   │
-│       │   ├── SmartFoodSearch.jsx         # Food search with autocomplete
-│       │   ├── SmartExerciseSearch.jsx      # Exercise search with autocomplete
-│       │   ├── NutritionCalculatorCard.jsx # Macro calculator
-│       │   ├── NutritionOverviewCard.jsx   # Daily nutrition summary
-│       │   ├── MealTimeline.jsx            # Chronological meal display
-│       │   ├── DailyCalorieProgress.jsx    # Calorie goal progress
-│       │   │
-│       │   ├── WorkoutBuilderCard.jsx      # Workout logging form
-│       │   ├── WorkoutTimeline.jsx         # Chronological workout display
-│       │   ├── WorkoutStreakCard.jsx        # Workout streak display
-│       │   ├── WorkoutPerformanceOverview.jsx # Weekly workout stats
-│       │   ├── WeeklyActivityChart.jsx     # Activity bar chart
-│       │   │
-│       │   ├── WeightLoggingCard.jsx       # Weight entry form
-│       │   ├── BodyProgressMetrics.jsx     # Body metrics dashboard
-│       │   ├── GoalProgressCard.jsx        # Goal tracking display
-│       │   ├── MilestoneTracker.jsx        # Achievement milestones
-│       │   ├── FitnessSummaryWidget.jsx    # Compact fitness summary
-│       │   ├── CheckInStreakWidget.jsx     # Check-in streak display
-│       │   │
-│       │   ├── VisionQuickStats.jsx        # Dashboard AI stats summary
-│       │   ├── VisionStatsCard.jsx         # Detailed vision statistics
-│       │   │
-│       │   ├── ProfileHeroSection.jsx      # Profile header
-│       │   ├── ProfileIdentityCard.jsx     # User identity card
-│       │   ├── AccountInfoCard.jsx         # Account details card
-│       │   └── SecuritySessionCard.jsx     # Security & session card
-│       │
-│       ├── components/vision/
-│       │   ├── VisionExerciseSelector.jsx  # Exercise picker grid
-│       │   ├── VisionCountdown.jsx         # 3-2-1 countdown overlay
-│       │   └── VisionSessionSummary.jsx    # Post-workout summary
-│       │
-│       └── lib/mediapipe/
-│           ├── poseDetector.js             # MediaPipe PoseLandmarker wrapper
-│           ├── angleCalculator.js          # 3D angle computation
-│           ├── repCounter.js               # FSM-based rep counter
-│           ├── skeletonRenderer.js         # Canvas skeleton overlay
-│           ├── voiceCoach.js               # Web Speech API coaching
-│           │
-│           └── exercises/
-│               ├── index.js                # Exercise registry
-│               ├── squat.js                # Squat config + form validator
-│               ├── pushup.js               # Push-up config + form validator
-│               ├── bicepCurl.js            # Bicep curl config + form validator
-│               └── lunge.js                # Lunge config + form validator
+│       └── styles/
+│           ├── index.css                # Global CSS variables & base styles
+│           └── landing.css              # Landing page-specific styles
 │
 └── documentation/
-    └── FitTrackAI_Documentation.md         # ← You are here
+    └── FitTrackAI_Documentation.md      # 📖 This file
 ```
 
 ---
 
-## 4. Getting Started
+## 4. Architecture & Design Principles
 
-### Prerequisites
+### 4.1 High-Level Architecture
 
-- **Node.js** ≥ 18
-- **MongoDB** (local or Atlas cloud)
-- A **webcam** (for AI Vision Trainer)
+```
+┌──────────────────────────────────────────────────────────────────┐
+│                    React + Vite (Port 3000)                      │
+│                                                                  │
+│  Landing ── Auth ── Onboarding ── Daily Coach ── Plan/Review    │
+│  Page       Pages   Wizard        Dashboard     Pages           │
+│                                                                  │
+│  Food/Activity/Weight Logs ── Vision Trainer ── Insights        │
+│                                    │  (MediaPipe — 100% local)  │
+│                                    │                             │
+│                        Vite Proxy  │  /api → :5200               │
+└────────────────────────────────────┼─────────────────────────────┘
+                                     │
+┌────────────────────────────────────┼─────────────────────────────┐
+│                    Express (Port 5200)                           │
+│                                    │                             │
+│  Auth Middleware ── Routes ── Controllers ── Service Layer       │
+│  (JWT Bearer)                                   │               │
+│                          ┌──────────────────────┼──────────┐    │
+│                          │  nutritionEngine                 │    │
+│                          │  planEngine                      │    │
+│                          │  planContributionService          │    │
+│                          │  reviewEngine                    │    │
+│                          │  safetyChecks                    │    │
+│                          │  dateUtils (timezone-aware)       │    │
+│                          │  safeMath                         │    │
+│                          │  unitConversion                   │    │
+│                          │  aiProvider (fallback-safe)       │    │
+│                          │  aiCoachEngine                    │    │
+│                          └──────────────────────┬──────────┘    │
+│                                    │            │                │
+│                                    ▼            ▼                │
+│                              Mongoose ODM   aiProvider           │
+│                                    │       (timeout-safe,        │
+│                                    ▼        deterministic        │
+│                               MongoDB       fallback)            │
+│   Collections: users, userfitness profiles, nutritiontargets,   │
+│   workoutplans, workoutplanweeks, plancontributions,             │
+│   planprogresses, weeklyreviews, visionsessions, activitylogs,  │
+│   foodlogs, weightlogs, foods, exercises, aiproposals,          │
+│   aiproposalevents                                               │
+└──────────────────────────────────────────────────────────────────┘
+```
 
-### Quick Setup
+### 4.2 Core Design Principles
+
+#### Deterministic Core, AI at the Edges
+Every number — calories, macros, workout volume, weekly adherence percentages — is computed by deterministic, unit-tested formulas. AI (Google Gemini) is only invoked to:
+- Generate natural-language explanations of already-calculated targets
+- Create narrative summaries of deterministic weekly reviews
+- Propose plan adjustments (which are always presented for user approval, never auto-applied)
+
+Every AI call has a **template-based fallback** if the provider times out, fails, or is rate-limited.
+
+#### Stable IDs, Not Array Positions
+Planned exercises, plan days, and contributions are referenced by immutable MongoDB `ObjectId`s, not array indices. This means rescheduling, exercise substitution, and multi-session progress tracking never silently corrupt historical data.
+
+#### Idempotency by Design
+- **Vision Sessions**: A client-generated `sessionRequestId` (UUID) ensures that retries, double-taps, and flaky connections never create duplicate sessions.
+- **Plan Contributions**: Deduplicated by `(userId, sourceType, sourceId)` compound unique index.
+- **Activity Log Bridge**: A sparse unique index on `(userId, visionSessionId)` prevents duplicate ActivityLog entries from Vision sessions.
+- **Weekly Reviews**: A unique index on `(userId, planId, weekStart)` ensures one review per week.
+
+#### One Source of Truth Per Concept
+| Concept | Source of Truth |
+|---|---|
+| Current weight | Latest `WeightLog` entry (not `UserFitnessProfile.baselineWeightKg`) |
+| Onboarding status | `UserFitnessProfile.onboarding.status` |
+| Active nutrition target | `NutritionTarget` with `isActive: true` (DB-enforced unique per user) |
+| Active workout plan | `WorkoutPlan` with `status: "active"` (DB-enforced unique per user) |
+| Exercise completion | `PlanContribution` records (server-derived status, never client-trusted) |
+
+---
+
+## 5. Getting Started
+
+### 5.1 Prerequisites
+
+| Requirement | Details |
+|---|---|
+| **Node.js** | ≥ 18 |
+| **MongoDB** | Local install or MongoDB Atlas (free tier) |
+| **Webcam** | Required for AI Vision Trainer |
+| **Browser** | Chrome or Edge recommended (MediaPipe WASM support) |
+| **Redis** | Optional — only needed for production AI rate limiting |
+
+### 5.2 Installation
 
 ```bash
-# 1. Clone and enter the project
+# 1. Clone the repository
+git clone https://github.com/yourusername/fittrack-ai.git
 cd fittrack-ai
 
 # 2. Install all dependencies (root + server + client)
-npm install        # triggers postinstall for server & client
+npm install
 
 # 3. Configure environment variables
 cp .env.example server/.env
-# Edit server/.env with your MONGO_URI and JWT_SECRET
+# Edit server/.env with your settings (see Section 6)
 
 # 4. Seed the database with food & exercise reference data
 cd server && npm run seed && cd ..
 
-# 5. Start both server and client
+# 5. Start the application
 npm run dev
 ```
 
-### Environment Variables (`server/.env`)
-
-| Variable | Description | Example |
-|---|---|---|
-| `MONGO_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/fittrack_ai` |
-| `JWT_SECRET` | Secret key for JWT signing | `replace_me_with_a_long_random_string` |
-| `CLIENT_ORIGIN` | Allowed CORS origin | `http://localhost:3000` |
-| `PORT` | Server port | `5200` |
-
-### Running in Development
-
-| Command | What it does |
-|---|---|
-| `npm run dev` | Starts both server (port 5200) and client (port 3000) concurrently |
-| `npm run server` | Starts only the backend (nodemon hot-reload) |
-| `npm run client` | Starts only the Vite dev server |
-| `cd server && npm run seed` | Seeds Food and Exercise reference data |
-
----
-
-## 5. Architecture Overview
-
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                          CLIENT (React + Vite)                      │
-│                                                                     │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────────────────┐│
-│  │  Pages   │  │Components│  │ Services │  │   MediaPipe (AI)     ││
-│  │Dashboard │  │ 36+ UI   │  │  api.js  │  │ poseDetector         ││
-│  │FoodLog   │  │components│  │  (axios) │  │ angleCalculator      ││
-│  │Activity  │  │          │  │          │  │ repCounter (FSM)     ││
-│  │Weight    │  │          │  │          │  │ skeletonRenderer     ││
-│  │Vision    │  │          │  │          │  │ voiceCoach           ││
-│  │Insights  │  │          │  │          │  │ exercises/ (4 types) ││
-│  │Profile   │  │          │  │          │  │                      ││
-│  └──────────┘  └──────────┘  └──────────┘  └──────────────────────┘│
-│                              │                                      │
-│                    Vite Proxy │ /api → localhost:5200                │
-└──────────────────────────────┼──────────────────────────────────────┘
-                               │  HTTP (REST JSON)
-┌──────────────────────────────┼──────────────────────────────────────┐
-│                          SERVER (Express)                           │
-│                              │                                      │
-│  ┌───────────┐  ┌────────────┴────────────┐  ┌──────────────────┐  │
-│  │Middleware  │  │       Routes            │  │   Controllers    │  │
-│  │ auth (JWT) │  │ /api/auth               │  │ authController   │  │
-│  │ asyncHndlr │  │ /api/food               │  │ foodController   │  │
-│  │ cors       │  │ /api/activity           │  │ activityCtrl     │  │
-│  │ morgan     │  │ /api/weight             │  │ weightController │  │
-│  │            │  │ /api/insights           │  │ insightCtrl      │  │
-│  │            │  │ /api/vision             │  │ visionController │  │
-│  └───────────┘  └─────────────────────────┘  │ visionInsight    │  │
-│                                               │   Engine         │  │
-│                                               └──────────────────┘  │
-│                              │                                      │
-│                    Mongoose  │                                      │
-│                              ▼                                      │
-│  ┌──────────────────────────────────────────────────────────────┐   │
-│  │                      MongoDB                                 │   │
-│  │  Collections: users, foods, foodlogs, exercises,             │   │
-│  │               activitylogs, weightlogs, visionsessions       │   │
-│  └──────────────────────────────────────────────────────────────┘   │
-└────────────────────────────────────────────────────────────────────-┘
-```
-
-### Key Architectural Decisions
-
-1. **Monorepo with Concurrently** — A single `npm run dev` starts both server and client
-2. **Vite Dev Proxy** — Client requests to `/api` are proxied to the Express server, avoiding CORS issues in development
-3. **JWT Authentication** — Stateless auth with 7-day token expiry, stored in `localStorage`
-4. **Client-Side AI Processing** — Pose detection runs entirely in the browser (MediaPipe WASM/GPU), no video streaming to server
-5. **Vision-Activity Bridge** — Each AI workout automatically creates an `ActivityLog` entry, unifying manual and AI-tracked workouts
-6. **Pure Function Insight Engine** — `visionInsightEngine.js` is separated from Express for testability
-
----
-
-## 6. Backend (Server)
-
-### 6.1 Entry Point & Configuration
-
-**File:** `server/server.js`
-
-The Express server initialises with:
-- `express.json()` with 1 MB body limit
-- **CORS** configured to allow any `localhost` port and the configured `CLIENT_ORIGIN`
-- **Morgan** for HTTP request logging in `dev` format
-- **Health check** endpoint at `GET /api/health`
-- **Global error handler** that returns `500` with a generic message
-- Graceful startup with clear error messages for `EADDRINUSE` (port conflicts) and MongoDB connection failures
-
-### 6.2 Database
-
-**File:** `server/config/db.js`
-
-- Uses **Mongoose** with `strictQuery: true`
-- Requires `MONGO_URI` environment variable
-- Called before the Express server starts listening
-
-### 6.3 Data Models (Mongoose Schemas)
-
-#### User (`models/User.js`)
-| Field | Type | Constraints |
-|---|---|---|
-| `name` | String | required, trimmed, max 80 chars |
-| `email` | String | required, unique, lowercase, trimmed, max 200 |
-| `password` | String | required (bcrypt hash) |
-| `createdAt` | Date | auto (timestamps) |
-| `updatedAt` | Date | auto (timestamps) |
-
-#### Food (`models/Food.js`) — Reference Data
-| Field | Type | Description |
-|---|---|---|
-| `foodName` | String | Name with text index for search |
-| `caloriesPer100g` | Number | Calories per 100 grams |
-| `protein` | Number | Protein per 100g |
-| `carbs` | Number | Carbs per 100g |
-| `fat` | Number | Fat per 100g |
-
-#### FoodLog (`models/FoodLog.js`)
-| Field | Type | Description |
-|---|---|---|
-| `userId` | ObjectId → User | Owner (indexed) |
-| `foodId` | ObjectId → Food | Optional reference to food item |
-| `foodName` | String | Resolved food name |
-| `quantity` | Number | Grams consumed |
-| `calories` | Number | Computed calories |
-| `macros.protein` | Number | Computed protein |
-| `macros.carbs` | Number | Computed carbs |
-| `macros.fat` | Number | Computed fat |
-| `date` | Date | Meal date (indexed) |
-
-#### Exercise (`models/Exercise.js`) — Reference Data
-| Field | Type | Description |
-|---|---|---|
-| `activityName` | String | Name with text index |
-| `met` | Number | MET (Metabolic Equivalent) value |
-| `category` | String | Enum: `cardio`, `strength`, `sports`, `mobility`, `other` |
-
-#### ActivityLog (`models/ActivityLog.js`)
-| Field | Type | Description |
-|---|---|---|
-| `userId` | ObjectId → User | Owner (indexed) |
-| `exerciseId` | ObjectId → Exercise | Optional reference |
-| `activityType` | String | Resolved exercise name |
-| `met` | Number | MET value |
-| `duration` | Number | Minutes |
-| `caloriesBurned` | Number | Computed: `MET × weight × duration × 0.0175` |
-| `date` | Date | Workout date (indexed) |
-| `source` | String | `"manual"` or `"ai-vision"` |
-| `visionSessionId` | ObjectId → VisionSession | Links to AI session |
-| `reps` | Number | Rep count (AI workouts) |
-| `formAccuracy` | Number | 0–100 (AI workouts) |
-
-#### WeightLog (`models/WeightLog.js`)
-| Field | Type | Description |
-|---|---|---|
-| `userId` | ObjectId → User | Owner (indexed) |
-| `weight` | Number | Weight in kg |
-| `date` | Date | Weigh-in date (indexed) |
-
-#### VisionSession (`models/VisionSession.js`)
-| Field | Type | Description |
-|---|---|---|
-| `userId` | ObjectId → User | Owner (indexed) |
-| `exerciseType` | String | Enum: `squat`, `pushup`, `bicep-curl`, `lunge` |
-| `totalReps` | Number | Total repetitions |
-| `goodFormReps` | Number | Reps with ≥ 60% good form frames |
-| `badFormReps` | Number | Reps with < 60% good form frames |
-| `formAccuracy` | Number | 0–100 percentage |
-| `durationSeconds` | Number | Workout duration |
-| `caloriesBurned` | Number | Computed calories (capped at 2 kcal/rep) |
-| `completedAt` | Date | Workout completion timestamp |
-
-**Compound indexes:**
-- `(userId, completedAt: -1)` — Efficient history queries
-- `(userId, exerciseType, completedAt: -1)` — Per-exercise filtering
-
-### 6.4 Middleware
-
-#### Auth Middleware (`middleware/authMiddleware.js`)
-- Extracts `Bearer <token>` from `Authorization` header
-- Verifies JWT using `JWT_SECRET`
-- Attaches `req.user = { id, email }` for downstream handlers
-- Returns `401` for missing, invalid, or expired tokens
-
-#### Async Handler (`middleware/asyncHandler.js`)
-- Wraps async route handlers to forward rejected promises to Express's error middleware
-- Prevents unhandled promise rejections from crashing the server
-
-### 6.5 API Routes & Controllers
-
-> See [Section 9: API Reference](#9-api-reference) for the full endpoint table.
-
-#### Auth (`authController.js`)
-- **Register** — Validates input, checks for duplicate email, hashes password with bcrypt (12 rounds), creates user, returns JWT + user
-- **Login** — Validates input, finds user by email, compares password hash, returns JWT + user
-- **Get Profile** — Returns user info + computed stats:
-  - `workoutStreak` — Consecutive days with ≥ 1 activity from today backwards
-  - `totalSessions` — Lifetime activity count
-  - `weightProgress` — Weight delta over last 30 days
-  - `currentWeight` — Latest weight entry
-
-#### Food (`foodController.js`)
-- **Add Food** — Accepts `foodId` (reference) or raw `foodName/calories`. When using `foodId`, computes calories and macros from grams: `quantity / 100 × per100g`
-- **Get Today's Food** — Returns today's food logs with total calorie sum
-- **Get History** — Returns food logs for configurable date range (1–365 days)
-- **Search Foods** — MongoDB text search on food names, returns top 12 matches
-
-#### Activity (`activityController.js`)
-- **Add Activity** — Accepts `exerciseId` (reference) or raw `activityType/caloriesBurned`. When using `exerciseId`, computes calories using the MET formula:
-  ```
-  Calories = MET × weightKg × durationMinutes × 0.0175
-  ```
-  Uses user's latest weight entry (fallback: 70 kg)
-- **Get Today's Activity** — Returns today's activity logs with total burn
-- **Get History** — Configurable date range (1–365 days)
-- **Search Exercises** — Text search + optional category filter
-
-#### Weight (`weightController.js`)
-- **Update Weight** — Creates a new weight log entry
-- **Get History** — Returns weight entries for configurable date range (1–3650 days, default 180)
-
-#### Insights (`insightController.js`)
-The central intelligence engine. A single `GET /api/insights/summary` call returns:
-
-**Cards** (numeric summaries):
-- `caloriesConsumedToday`, `caloriesBurnedToday`
-- `currentWeight`, `workoutSessionsThisWeek`
-- `distinctWorkoutDays`, `weightTrendKg`
-- `aiWorkoutsThisWeek`, `avgFormAccuracy`, `totalAiReps`
-
-**Charts** (time series data):
-- `weightSeries` — Last 12 weight entries
-- `caloriesSeries` — 7-day consumed vs burned
-- `workoutSeries` — 7-day session counts
-
-**Insights** (AI-generated text insights):
-- Workout consistency (days exercised this week)
-- Calorie balance (consumed vs burned today)
-- Weight trend (linear regression: stable / increasing / decreasing)
-- Weekly calorie surplus/deficit
-- Monthly weight change
-- Most active workout day
-- Vision Trainer insights (form trends, exercise breakdown, etc.)
-
-**Progress** (goal tracking):
-- `dailyCalorieBalance`, `weeklyBalance`, `workoutConsistencyPct`
-
-#### Vision (`visionController.js`)
-- **Save Session** — Creates `VisionSession` + auto-bridges to `ActivityLog` with:
-  - Exercise-specific MET values: Squats (5.0), Push-ups (3.8), Bicep Curls (3.0), Lunges (4.0)
-  - Calorie sanity cap: max 2 kcal per rep
-  - Source tagged as `"ai-vision"`
-- **Get History** — Paginated session list with optional exercise type filter
-- **Get Stats** — MongoDB aggregation pipeline for lifetime totals + per-exercise breakdown
-- **Get Insights** — Vision-specific insights from the insight engine
-
-### 6.6 Vision Insight Engine
-
-**File:** `server/controllers/visionInsightEngine.js`
-
-A **pure function module** (no Express dependency) that generates vision-specific insights. Separated for testability. All calculations guard against empty data, zero counts, NaN, and Infinity.
-
-**Safe math helpers:**
-- `safeDivide(a, b)` — Returns null on division by zero/NaN/Infinity
-- `safeRound(value, decimals)` — Returns null on NaN/Infinity
-- `safeAvg(arr)` — Safe average of array, filters invalid values
-
-**Insight Types Generated:**
-
-| # | Insight | Minimum Data Required |
-|---|---|---|
-| 1 | **Form Accuracy Trend** | ≥ 2 sessions in both current and previous week |
-| 2 | **Exercise Breakdown** | ≥ 1 session of any exercise type |
-| 3 | **AI Workout Frequency** | ≥ 1 session this week |
-| 4 | **Personal Best This Week** | ≥ 1 session this week with reps > 0 |
-| 5 | **AI vs Manual Tracking** | ≥ 2 total activity logs + ≥ 1 AI log |
-| 6 | **Per-Exercise Form Progress** | ≥ 3 sessions of the same exercise |
-| 7 | **Focus Area (Weakest Form)** | ≥ 2 different exercises, each with ≥ 2 sessions, weakest < 80% |
-
-### 6.7 Seed Data
-
-**Script:** `server/scripts/seed.js`
-
-Populates the database with reference data from JSON files:
-- **`data/foods.json`** — 60+ food items with per-100g nutritional values (calories, protein, carbs, fat)
-- **`data/exercises.json`** — 30+ exercises with MET values and categories
+### 5.3 Quick Setup (Alternative)
 
 ```bash
-cd server && npm run seed
+# macOS/Linux — one-command setup
+chmod +x setup.sh && ./setup.sh
+
+# Windows
+setup.bat
+```
+
+### 5.4 Access Points
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:3000 |
+| Backend API | http://localhost:5200 |
+| Health Check | http://localhost:5200/api/health |
+
+### 5.5 First-Time User Flow
+
+1. Register an account on the signup page
+2. Guided multi-step onboarding wizard:
+   - **Step 1**: Select fitness goal (lose weight, build muscle, etc.)
+   - **Step 2**: Enter body basics (age, gender, height, weight)
+   - **Step 3**: Set lifestyle & schedule (activity level, workout days)
+   - **Step 4**: Health screening (conditions, pregnancy, injuries)
+   - **Step 5**: Review & confirm
+3. Nutrition targets are automatically calculated
+4. Workout plan is automatically generated
+5. Daily Coach Dashboard becomes fully operational
+
+---
+
+## 6. Environment Variables
+
+### 6.1 Server Environment (`server/.env`)
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `MONGO_URI` | ✅ | — | MongoDB connection string |
+| `JWT_SECRET` | ✅ | — | Secret key for JWT token signing |
+| `CLIENT_ORIGIN` | ❌ | `http://localhost:3000` | Allowed CORS origin |
+| `PORT` | ❌ | `5200` | Express server port |
+| `AI_PROVIDER_API_KEY` | ❌ | — | Google Gemini API key (enables AI Coach) |
+| `REDIS_URL` | ❌ | — | Redis connection URL (production rate limiting) |
+| `NODE_ENV` | ❌ | `development` | Environment mode |
+
+### 6.2 AI Rate Limiting Configuration
+
+| Variable | Default | Description |
+|---|---|---|
+| `AI_RATE_LIMIT_EXPLAIN` | `10` | Max explain requests per user per window |
+| `AI_RATE_LIMIT_GENERATE` | `5` | Max proposal generation requests per user per window |
+| `AI_GLOBAL_CONCURRENCY` | `3` | Max concurrent AI provider calls globally |
+| `AI_SEMAPHORE_TTL` | `60` | Global lock TTL in seconds |
+| `AI_RATE_LIMIT_WINDOW` | `3600` | Rate limit window in seconds (1 hour) |
+| `AI_TIMEOUT_MS` | `10000` | AI provider timeout in milliseconds |
+| `AI_LEASE_MINS` | `5` | Proposal lease duration in minutes |
+| `AI_MAX_INPUT_CHARS` | `10000` | Max input characters to AI provider |
+| `AI_MAX_OUTPUT_TOKENS` | `800` | Max output tokens from AI provider |
+
+### 6.3 Client Environment (`client/.env`)
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `VITE_API_URL` | ❌ | `/api` | API base URL (overrides Vite proxy) |
+
+---
+
+## 7. Database Schema Reference
+
+### 7.1 User (Authentication)
+
+```javascript
+{
+  name:      String,   // required, max 80 chars
+  email:     String,   // required, unique, lowercase
+  password:  String,   // required, bcrypt-hashed
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+
+### 7.2 UserFitnessProfile
+
+One-per-user document storing all onboarding questionnaire data.
+
+```javascript
+{
+  userId:     ObjectId,  // ref: User, unique
+
+  // Timezone
+  timezone:   String,    // IANA timezone, default "UTC"
+
+  // Step 1: Goal
+  fitnessGoal: String,   // enum: lose_weight | build_muscle | improve_endurance |
+                         //       maintain_fitness | general_health
+
+  // Step 2: Basic Info
+  dateOfBirth:      Date,
+  gender:           String,   // enum: male | female | other | prefer_not_to_say
+  heightCm:         Number,   // 50–300
+  baselineWeightKg: Number,   // 20–500 (snapshot at onboarding)
+  targetWeightKg:   Number,   // 20–500 (optional)
+
+  // Step 3: Lifestyle
+  activityLevel: String,      // enum: sedentary | lightly_active | moderately_active |
+                               //       very_active | extremely_active
+  availableWorkoutDays: [String], // enum: monday–sunday
+
+  // Step 4: Health
+  healthConditions: [String],
+  healthNotes:      String,   // max 500 chars
+
+  // Onboarding Tracking
+  onboarding: {
+    status:      String,  // enum: not_started | in_progress | completed
+    currentStep: String,  // enum: goal | basic_info | lifestyle | health | review | null
+    completedAt: Date
+  },
+
+  // Plan Readiness Flags
+  planSetup: {
+    nutritionTargetReady: Boolean,
+    workoutPlanReady:     Boolean
+  },
+
+  // Virtuals (computed, not stored)
+  age:     Number,  // calculated from dateOfBirth
+  isAdult: Boolean  // age >= 18
+}
+```
+
+### 7.3 NutritionTarget
+
+```javascript
+{
+  userId:           ObjectId,  // ref: User
+  isActive:         Boolean,   // only one active per user (DB-enforced)
+
+  // Calculated Values (all are estimates)
+  estimatedBmr:     Number,    // Mifflin-St Jeor BMR
+  estimatedTdee:    Number,    // BMR × activity multiplier
+  targetCalories:   Number,    // TDEE ± goal adjustment
+  proteinG:         Number,
+  carbsG:           Number,
+  fatG:             Number,
+
+  // Metadata
+  goal:                String,
+  calculationMethod:   String,  // "mifflin_st_jeor"
+  formulaVersion:      String,  // "1.0"
+  activityMultiplier:  Number,
+  calorieAdjustment:   Number,
+
+  // Input Snapshot (audit trail)
+  inputSnapshot: {
+    age, sex, heightCm, weightKg, activityLevel, goal
+  },
+
+  activatedAt:   Date,
+  deactivatedAt: Date
+}
+// Unique Index: { userId: 1 } WHERE { isActive: true }
+```
+
+### 7.4 WorkoutPlan
+
+```javascript
+{
+  userId:     ObjectId,  // ref: User
+  templateId: String,    // which template was used
+  planVersion: Number,   // default 1
+  status:     String,    // enum: active | superseded | completed
+  generationFingerprint: String,
+  goal:       String,
+  experience: String,
+  startDate:  String,    // "YYYY-MM-DD" — Monday of week 1
+
+  days: [{
+    // _id = planDayId (stable ObjectId)
+    dayLabel:   String,  // "monday", "tuesday", etc.
+    title:      String,  // "Full Body A", "Upper Body", etc.
+    focus:      String,  // "full_body", "upper", "lower"
+    isRestDay:  Boolean,
+    exercises: [{
+      // _id = plannedExerciseId (stable ObjectId)
+      exerciseId:        String,   // exerciseLibrary.json ID
+      exerciseName:      String,
+      sets:              Number,
+      reps:              Number,
+      restSeconds:       Number,   // default 60
+      order:             Number,
+      visionSupported:   Boolean,
+      visionExerciseId:  String,   // maps to MediaPipe exercise
+      notes:             String
+    }]
+  }],
+
+  generatedFrom: {
+    availableDaysPerWeek: Number,
+    availableWorkoutDays: [String]
+  },
+
+  activatedAt:   Date,
+  deactivatedAt: Date
+}
+// Unique Index: { userId: 1 } WHERE { status: "active" }
+```
+
+### 7.5 WorkoutPlanWeek
+
+Concrete weekly schedule mapping plan days to calendar dates.
+
+```javascript
+{
+  userId:          ObjectId,
+  planId:          ObjectId,  // ref: WorkoutPlan
+  planVersion:     Number,
+  weekStartDate:   String,   // "YYYY-MM-DD" (Monday)
+  planWeekNumber:  Number,
+
+  scheduledDays: [{
+    planDayId:           ObjectId,
+    scheduledDateLocal:  String,   // "YYYY-MM-DD"
+    dayLabel:            String,
+    title:               String,
+    status:              String,   // enum: scheduled | partial | completed | missed | skipped
+    completedExerciseIds: [String]
+  }]
+}
+// Unique Index: { userId: 1, planId: 1, weekStartDate: 1 }
+```
+
+### 7.6 PlanContribution
+
+Authoritative record of completed exercise volume.
+
+```javascript
+{
+  userId:             ObjectId,
+  planId:             ObjectId,
+  planVersion:        Number,
+  planDayId:          ObjectId,
+  scheduledDateLocal: String,     // "YYYY-MM-DD"
+  plannedExerciseId:  String,
+  exerciseId:         String,     // exerciseLibrary.json ID
+  sourceType:         String,     // enum: vision_verified | self_reported
+  sourceId:           String,     // VisionSession._id or UUID
+  sessionRequestId:   String,     // HTTP idempotency key (sparse unique)
+  completedReps:      Number,     // min: 1
+  completedSets:      Number,     // min: 1
+  formAccuracy:       Number,     // advisory only, null allowed
+  date:               Date
+}
+// Unique Index: { userId: 1, sourceType: 1, sourceId: 1 }
+// Query Index: { userId: 1, scheduledDateLocal: 1, plannedExerciseId: 1 }
+```
+
+### 7.7 PlanProgress (Derived)
+
+Recomputed idempotently from PlanContribution records.
+
+```javascript
+{
+  userId:             ObjectId,
+  planId:             ObjectId,
+  planDayId:          ObjectId,
+  scheduledDateLocal: String,
+  plannedExerciseId:  String,
+  exerciseId:         String,
+  targetSets:         Number,
+  targetReps:         Number,
+  completedSets:      Number,
+  completedReps:      Number,
+  isCompleted:        Boolean,  // completedReps >= targetReps
+  sources:            [String]
+}
+// Unique Index: { userId: 1, scheduledDateLocal: 1, plannedExerciseId: 1 }
+```
+
+### 7.8 WeeklyReview
+
+```javascript
+{
+  userId:      ObjectId,
+  planId:      ObjectId,
+  planVersion: Number,
+  weekStart:   String,  // "YYYY-MM-DD"
+  weekEnd:     String,
+
+  nutrition: {
+    avgDailyCalories, loggedDays, daysWithinTargetRange,
+    calorieAdherencePct, proteinAdherencePct, proteinLoggedDays,
+    daysReachingProteinTarget, missedLoggingDays,
+    dataAvailable: Boolean, sufficientForRecommendation: Boolean
+  },
+
+  workouts: {
+    plannedDays, eligibleDays, completedDays, partialDays,
+    skippedDays, missedDays, pendingDays,
+    strictAdherencePct, executionScorePct,
+    dataAvailable: Boolean, sufficientForRecommendation: Boolean
+  },
+
+  weight: {
+    weeklyAverage, previousWeeklyAverage, deltaFromPreviousWeek,
+    trend: String,  // increasing | decreasing | stable | insufficient_data
+    loggedDays,
+    dataAvailable: Boolean, sufficientForRecommendation: Boolean
+  },
+
+  vision: {
+    totalSessions, totalReps, avgFormAccuracy,
+    strongestExercise, needsAttentionExercise,
+    dataAvailable: Boolean, sufficientForRecommendation: Boolean
+  },
+
+  recommendation: {
+    type: String,    // enum: insufficient_data | repeat_week | reduce_workout_days |
+                     //       focus_protein | improve_nutrition_consistency |
+                     //       consider_target_recalculation | focus_form | keep_plan
+    message: String,
+    reasonCodes: [String]
+  },
+
+  calculationMetadata: {
+    calculationVersion, calorieToleranceLowerPct, calorieToleranceUpperPct,
+    weightStabilityToleranceKg, partialWorkoutWeight,
+    visionMinSessions, visionMinReps, visionFormIssueThreshold
+  },
+
+  generatedAt: Date
+}
+// Unique Index: { userId: 1, planId: 1, weekStart: 1 }
+```
+
+### 7.9 VisionSession
+
+```javascript
+{
+  userId:           ObjectId,
+  exerciseType:     String,   // enum: squat | pushup | bicep-curl | lunge
+  totalReps:        Number,
+  goodFormReps:     Number,
+  badFormReps:      Number,
+  formAccuracy:     Number,   // 0–100
+  sets: [{
+    reps, goodFormReps, badFormReps, formAccuracy
+  }],
+  durationSeconds:  Number,
+  caloriesBurned:   Number,
+  completedAt:      Date,
+  sessionRequestId: String    // client-generated UUID for idempotency
+}
+// Idempotency Index: { userId: 1, sessionRequestId: 1 } (unique, sparse)
+```
+
+### 7.10 ActivityLog
+
+```javascript
+{
+  userId:          ObjectId,
+  exerciseId:      ObjectId,   // ref: Exercise (optional)
+  activityType:    String,
+  met:             Number,
+  duration:        Number,     // minutes
+  caloriesBurned:  Number,
+  date:            Date,
+  source:          String,     // enum: manual | ai-vision
+  visionSessionId: ObjectId,   // ref: VisionSession (optional)
+  reps:            Number,
+  formAccuracy:    Number      // 0–100
+}
+// Sparse Unique: { userId: 1, visionSessionId: 1 } (prevents duplicate bridge entries)
+```
+
+### 7.11 FoodLog
+
+```javascript
+{
+  userId:   ObjectId,
+  foodId:   ObjectId,  // ref: Food
+  foodName: String,
+  quantity: Number,    // grams
+  calories: Number,
+  macros: {
+    protein: Number,
+    carbs:   Number,
+    fat:     Number
+  },
+  date: Date
+}
+```
+
+### 7.12 WeightLog
+
+```javascript
+{
+  userId: ObjectId,
+  weight: Number,  // kg
+  date:   Date
+}
+```
+
+### 7.13 Food (Reference Data)
+
+```javascript
+{
+  foodName:       String,  // text-indexed
+  caloriesPer100g: Number,
+  protein:         Number,
+  carbs:           Number,
+  fat:             Number
+}
+```
+
+### 7.14 Exercise (Reference Data)
+
+```javascript
+{
+  activityName: String,  // text-indexed
+  met:          Number,
+  category:     String   // enum: cardio | strength | sports | mobility | other
+}
+```
+
+### 7.15 AIProposal
+
+```javascript
+{
+  userId:                  ObjectId,
+  reviewId:                ObjectId,
+  reviewCalculationVersion: String,
+  reviewGeneratedAt:       Date,
+  workoutPlanId:           ObjectId,
+  workoutPlanVersion:      Number,
+  nutritionTargetId:       ObjectId,
+  nutritionTargetVersion:  Number,
+  profileUpdatedAt:        Date,
+  generationRequestId:     String,    // idempotency key
+  approvalRequestId:       String,
+  activeGenerationKey:     String,    // lock for single active generation
+  ownerRequestId:          String,    // lease ownership
+  leaseExpiresAt:          Date,
+  appliedResourceType:     String,    // enum: workoutPlan | nutritionTarget
+  appliedResourceId:       ObjectId,
+  appliedVersion:          Number,
+  expiresAt:               Date,
+
+  proposalType: String,  // enum: workout_adjustment | nutrition_recalculation
+
+  explanation: {
+    summary:    String,  // max 500 chars
+    positives:  [String], // max 3 items, each max 250 chars
+    concerns:   [String], // max 3 items, each max 250 chars
+    nextStep:   String,  // max 300 chars
+    disclaimer: String   // max 250 chars
+  },
+
+  proposedChanges: [{
+    operation: String,  // enum: REPLACE_EXERCISE | ADJUST_SETS | ADJUST_REPS |
+                        //       MOVE_WORKOUT_DAY | REPEAT_PLAN_WEEK |
+                        //       TRIGGER_NUTRITION_RECALCULATION
+    payload: Mixed
+  }],
+
+  status: String,  // enum: generating | pending | approved | rejected |
+                   //       failed_generation | failed_validation | stale |
+                   //       expired | superseded
+
+  providerMetadata: {
+    requestId, responseHash, latencyMs, tokenUsage, resultStatus
+  }
+}
+// Unique: { userId: 1, generationRequestId: 1 }
+// Active Lock: { activeGenerationKey: 1 } WHERE activeGenerationKey is string
+```
+
+### 7.16 AIProposalEvent (Audit Trail)
+
+```javascript
+{
+  proposalId: ObjectId,  // ref: AIProposal (optional for pre-insert failures)
+  userId:     ObjectId,
+  eventType:  String,    // enum: GENERATION_STARTED | GENERATION_COMPLETED |
+                         //       GENERATION_FAILED | VALIDATION_FAILED |
+                         //       APPROVED | REJECTED | EXPIRED | STALE | RESTORED
+  details:    Mixed,
+  createdAt:  Date       // TTL: auto-deleted after 180 days
+}
 ```
 
 ---
 
-## 7. Frontend (Client)
+## 8. Server-Side Services & Engines
 
-### 7.1 Build System & Configuration
+### 8.1 Nutrition Engine (`services/nutritionEngine.js`)
 
-**Build Tool:** Vite 5.4.x with `@vitejs/plugin-react`
+Pure, deterministic functions with zero database calls.
 
-**`vite.config.js` key settings:**
-- JSX support in `.js` files via esbuild loader
-- Dev server on port **3000**
-- **API proxy:** `/api` → `http://localhost:5200` (avoids CORS in development)
+#### BMR Calculation (Mifflin-St Jeor)
+```
+Male:   10 × weight(kg) + 6.25 × height(cm) − 5 × age + 5
+Female: 10 × weight(kg) + 6.25 × height(cm) − 5 × age − 161
+Other:  Average of male and female formulas
+```
 
-**`tailwind.config.js`** — Custom design system (see [Section 7.6](#76-design-system))
+#### TDEE Calculation
+```
+TDEE = BMR × Activity Multiplier
+```
 
-**`vercel.json`** — SPA routing rewrites + asset caching headers for production deployment
+| Activity Level | Multiplier |
+|---|---|
+| Sedentary | 1.2 |
+| Lightly Active | 1.375 |
+| Moderately Active | 1.55 |
+| Very Active | 1.725 |
+| Extremely Active | 1.9 |
 
-### 7.2 Routing & App Shell
+#### Goal-Based Calorie Adjustment
 
-**File:** `src/App.jsx`
-
-| Route | Page | Auth Required |
+| Goal | Type | Range (kcal) |
 |---|---|---|
-| `/` | Redirects to `/dashboard` | — |
-| `/login` | Login | No |
-| `/signup` | Signup | No |
-| `/dashboard` | Dashboard | Yes |
-| `/food` | Food Log | Yes |
-| `/activity` | Activity Log | Yes |
-| `/vision` | AI Vision Trainer | Yes |
-| `/weight` | Weight Tracker | Yes |
-| `/profile` | User Profile | Yes |
-| `/insights` | Insights & Analytics | Yes |
-| `*` | Redirects to `/dashboard` | — |
+| Lose Weight | Deficit | 300–500 |
+| Build Muscle | Surplus | 200–400 |
+| Improve Endurance | Surplus | 100–200 |
+| Maintain Fitness | None | 0 |
+| General Health | None | 0 |
 
-**`RequireAuth` wrapper** — Checks for JWT token in localStorage. If missing, redirects to `/login` with the intended path saved in state.
+The engine uses the **midpoint** of the adjustment range as the initial target.
 
-**`AppShell` layout** — Provides the consistent app chrome:
-- `TopHeader` — Global header with user info and navigation
-- `Sidebar` — Left navigation (280px wide on desktop, hidden on mobile)
-- `<main>` — Content area with glassmorphism styling and rounded corners
+#### Macro Calculation Order
+1. **Protein first**: Goal-based g/kg body weight (1.4–2.2 g/kg)
+2. **Fat second**: Goal-based g/kg body weight (0.8 g/kg, absolute minimum 0.5 g/kg)
+3. **Carbs last**: Remaining calories ÷ 4 (minimum 50g for brain function)
 
-### 7.3 API Service Layer
+If carbs fall below 50g, discretionary fat is reduced first. If still below 50g after fat reduction, an error is returned.
 
-**File:** `src/services/api.js`
+#### Exported Functions
+| Function | Purpose |
+|---|---|
+| `calculateBmr(weightKg, heightCm, age, sex)` | Mifflin-St Jeor BMR |
+| `calculateTdee(bmr, activityLevel)` | TDEE from BMR |
+| `calculateTargetCalories(tdee, goal, sex)` | Goal-adjusted calories with safety checks |
+| `calculateMacros(targetCalories, weightKg, goal)` | Protein → fat → carbs split |
+| `generateNutritionTarget({...})` | Full pipeline: BMR → TDEE → calories → macros |
 
-- **Axios instance** with base URL from `VITE_API_URL` env var (falls back to `/api` for proxy)
-- **Token management** via `localStorage` (`ft_token` key):
-  - `getToken()` / `setToken(token)` — Read/write JWT
-  - `getUser()` / `setUser(user)` — Read/write user object (`ft_user` key)
-- **Request interceptor** — Auto-attaches `Authorization: Bearer <token>` header
-- **Response interceptor** — On `401` response, clears auth state and redirects to `/login` (unless already on auth pages)
+### 8.2 Plan Engine (`services/planEngine.js`)
 
-### 7.4 Pages
+Deterministic workout plan generation. No generative AI.
 
-#### Dashboard (`pages/Dashboard.jsx`)
-The main landing page after login. Fetches data from `GET /api/insights/summary` and displays:
-- **Greeting** with user's name and current workout streak badge
-- **4 metric cards** — Calories consumed, calories burned, current weight, weekly workouts (with day-over-day trends)
-- **Quick action grid** — Links to Food Log, Activity Log, Weight Tracker, AI Trainer
-- **Progress ring** — Weekly workout consistency percentage
-- **AI Vision stats** — Quick stats for AI workouts this week
-- **Streak bars** — 7-day calorie tracking and workout consistency streaks
-- **Charts** (Chart.js):
-  - Weight progress (line chart, last 12 entries)
-  - Calories consumed vs burned (grouped bar chart, 7 days)
-  - Workout sessions per day (bar chart, 7 days)
-- **Insight cards** — Behavioral insights with type-based icons and colors
+#### Template Selection
+Templates are selected based on experience level and number of available workout days:
 
-#### Food Log (`pages/FoodLog.jsx`)
-- Smart food search with autocomplete from the database
-- Log food entries with quantity in grams
-- Auto-calculates calories and macros from food reference data
-- Today's food timeline with running calorie total
-- Nutrition overview card
+| Template ID | Experience | Days | Description |
+|---|---|---|---|
+| `beginner_2day_fullbody` | Beginner | 2 | Full Body × 2 |
+| `beginner_3day_fullbody` | Beginner | 3 | Full Body × 3 |
+| `intermediate_3day_ppl` | Intermediate | 3 | Push/Pull/Legs split |
+| `intermediate_4day_upper_lower` | Intermediate | 4 | Upper/Lower × 2 |
 
-#### Activity Log (`pages/ActivityLog.jsx`)
-- Smart exercise search with category filtering
-- Log workout sessions with duration
-- Auto-calculates calories burned using MET formula + user's weight
-- Today's workout timeline with running burn total
-- Weekly activity chart
+#### Exercise Assignment
+- Each template day specifies exercises by `exerciseLibrary.json` ID
+- Exercises reference name, sets, reps, rest time, and order
+- Vision-supported exercises (squat, pushup, bicep-curl, lunge) are flagged with `visionSupported: true`
+- Exercises requiring equipment the user doesn't have are filtered out
 
-#### Weight Tracker (`pages/WeightTracker.jsx`)
-- Weight entry form with date picker
-- Weight history chart (line chart)
-- Body progress metrics (weight delta, trend)
-- Goal progress tracking
-- Milestone tracker
+#### Weekly Scheduling
+- Plan days are mapped to the user's chosen weekday names
+- Each day gets a concrete `YYYY-MM-DD` date in the user's timezone
+- Rest days are explicitly protected and visible
+- Plans always start on the next Monday (or today if Monday)
 
-#### Vision Trainer (`pages/VisionTrainer.jsx`)
-Full AI-powered workout page. See [Section 8](#8-ai-vision-trainer-system) for detailed breakdown.
+### 8.3 Plan Contribution Service (`services/planContributionService.js`)
 
-#### Insights (`pages/Insights.jsx`)
-- Hero banner with key stats (workout days, calorie balance, weight trend)
-- Featured highlight insight card
-- Grid of insight cards with staggered animations
-- AI Coach card with actionable recommendations
+Handles recording exercise completions against planned exercises.
 
-#### Profile (`pages/Profile.jsx`)
-- Profile hero section with user avatar
-- Account information card (name, email, join date)
-- Security & session management card
-- Fitness summary with key stats
+#### Key Rules
+- **100% target requirement**: An exercise is marked complete only when `completedReps >= targetReps`
+- **Server-derived status**: Status (`scheduled`, `partial`, `completed`, `missed`, `skipped`) is never trusted from the client
+- **Multiple contributions**: Multiple Vision sessions can contribute to one planned exercise
+- **Idempotency**: Duplicate `sessionRequestId` returns existing contribution
+- **Zero-rep guard**: Zero-rep sessions create no contribution
 
-#### Login / Signup (`pages/Login.jsx`, `pages/Signup.jsx`)
-- Clean, centered form with dark theme
-- Descriptive error messages for all failure modes
-- Redirect to intended page after successful auth
-- Cross-linking between login and signup
+### 8.4 Review Engine (`services/reviewEngine.js`)
 
-### 7.5 Components
+Computes deterministic weekly performance reviews covering:
+- **Nutrition adherence**: Average daily calories vs. target, protein adherence
+- **Workout completion**: Planned vs. completed days, execution score
+- **Weight trends**: Weekly average comparison, trend classification
+- **Vision performance**: Session count, form accuracy, strongest/weakest exercise
 
-The application uses **36+ reusable React components** organized by feature area. Key categories:
+#### Recommendation Types
+| Type | When Triggered |
+|---|---|
+| `insufficient_data` | Not enough data for any meaningful recommendation |
+| `repeat_week` | Very low workout adherence (< 50%) |
+| `reduce_workout_days` | Low adherence suggesting schedule is too aggressive |
+| `focus_protein` | Protein intake consistently below target |
+| `improve_nutrition_consistency` | Calorie adherence inconsistent |
+| `consider_target_recalculation` | Weight significantly different from target |
+| `focus_form` | Vision form accuracy below threshold |
+| `keep_plan` | Everything is going well — keep going |
 
-**Dashboard Components:**
-- `DashboardCard` — Stat card with title, value, subtitle, trend, and tone-based coloring
-- `ChartContainer` — Glassmorphism wrapper for Chart.js instances
-- `ProgressRing` — SVG circular progress indicator with animated fill
-- `StreakBar` — 7-day dot-based streak visualization
-- `InsightCard` — Type-colored insight card with icon mapping
-- `VisionQuickStats` — Compact AI workout summary for dashboard
+### 8.5 Safety Checks (`services/safetyChecks.js`)
 
-**Food & Nutrition:**
-- `SmartFoodSearch` — Debounced search with dropdown autocomplete
-- `NutritionCalculatorCard` — Interactive macro calculator
-- `MealTimeline` — Chronological food log display
+Pre-generation safety validation rules:
 
-**Activity & Workout:**
-- `SmartExerciseSearch` — Debounced search with category filter
-- `WorkoutBuilderCard` — Workout entry form
-- `WorkoutTimeline` — Chronological activity display
-- `WeeklyActivityChart` — 7-day activity bar chart
-
-**Weight & Progress:**
-- `WeightLoggingCard` — Weight entry form
-- `BodyProgressMetrics` — Multi-metric body stats dashboard
-- `GoalProgressCard` — Goal tracking with progress bars
-- `MilestoneTracker` — Achievement milestone display
-
-**Vision Components:**
-- `VisionExerciseSelector` — Exercise picker grid with cards
-- `VisionCountdown` — 3-2-1 countdown overlay
-- `VisionSessionSummary` — Post-workout stats + auto-save to server
-- `VisionStatsCard` — Detailed vision statistics
-
-**Profile:**
-- `ProfileHeroSection`, `ProfileIdentityCard`, `AccountInfoCard`, `SecuritySessionCard`
-
-**Layout:**
-- `TopHeader` — App-wide header
-- `Sidebar` — Navigation sidebar with active state highlighting
-- `Icons` — SVG icon components (`IconFood`, `IconWorkout`, `IconWeight`, `IconDashboard`, `IconVision`)
-
-### 7.6 Design System
-
-**Theme:** Dark mode with neon accent colors and glassmorphism
-
-**Color Palette** (defined in `tailwind.config.js`):
-
-| Token | Hex | Usage |
+| Check | Condition | Action |
 |---|---|---|
-| `ink-950` | `#0B0F1A` | Page background |
-| `ink-900` | `#111827` | Card backgrounds |
-| `ink-850` | `#1A233A` | Active states |
-| `ink-800` | `#24314A` | Borders, secondary backgrounds |
-| `neon-blue` | `#4FD1FF` | Primary accent (Electric Blue) |
-| `neon-green` | `#22C55E` | Fitness / success (Green) |
-| `neon-orange` | `#F97316` | Energy / warnings (Orange) |
-| `neon-purple` | `#A855F7` | AI features accent |
-| `neon-pink` | `#FB7185` | Alerts / weight |
+| Age | < 18 | **Block** automated plan generation |
+| BMI | < 16 with weight loss goal | **Block** — severely underweight |
+| BMI | > 40 | **Warn** — conservative defaults applied |
+| Health | Pregnancy / Breastfeeding | **Block** — require professional guidance |
+| Calorie floor | Female < 1200 kcal, Male < 1500 kcal | **Adjust** to floor |
+| Max deficit | > 25% of TDEE | **Adjust** to safe level |
 
-**Typography:** Inter font family (loaded from Google Fonts)
+### 8.6 Date Utilities (`services/dateUtils.js`)
 
-**Effects:**
-- `shadow-soft` — Deep box shadow for depth
-- `shadow-glowBlue/Purple/Green/Orange` — Neon glow effects for hover states
-- `bg-hero-radial` — Multi-color radial gradient for hero sections
-- `bg-card-glow` — Subtle card glow gradient
+Timezone-aware date manipulation using `Intl.DateTimeFormat`.
 
-**Animations:**
-- `floaty` — 6s gentle float up/down (infinite)
-- `shimmer` — Loading shimmer effect
-- `pop` — Scale-in entrance animation
-- `fillRing` — SVG stroke animation for progress rings
-
----
-
-## 8. AI Vision Trainer System
-
-### 8.1 Architecture Overview
-
-The AI Vision Trainer is a **client-side computer vision system** that uses the webcam to:
-1. **Detect body pose** using MediaPipe's PoseLandmarker (33 landmarks)
-2. **Compute joint angles** from 3D landmark positions
-3. **Count repetitions** using a finite state machine (FSM) tracking angle thresholds
-4. **Evaluate form quality** with exercise-specific biomechanical rules
-5. **Render skeleton overlay** on the camera feed with color-coded form feedback
-6. **Provide voice coaching** using the Web Speech API
-7. **Save results** to the server as VisionSession + ActivityLog entries
-
-```
-Camera Feed → MediaPipe WASM (GPU) → 33 Landmarks
-    │
-    ├─→ Angle Calculator → Rep Counter FSM → Rep Count + Form Stats
-    │                           │
-    │                    Exercise Validator → Form Feedback
-    │                           │
-    ├─→ Skeleton Renderer → Canvas Overlay (color-coded)
-    │
-    └─→ Voice Coach → Speech Synthesis API
-```
-
-**Key design decision:** All AI processing happens **client-side** in the browser. No video data is ever sent to the server — only the final session summary (reps, accuracy, duration, calories) is saved.
-
-### 8.2 Pose Detection (MediaPipe)
-
-**File:** `src/lib/mediapipe/poseDetector.js`
-
-- Uses `@mediapipe/tasks-vision` Tasks API
-- **Model:** `pose_landmarker_lite` (float16, ~3 MB)
-- **WASM runtime:** Loaded from CDN (`cdn.jsdelivr.net`)
-- **Running mode:** `VIDEO` (continuous frame processing)
-- **Delegate:** `GPU` (falls back to CPU)
-- **Detection:** Single person (`numPoses: 1`)
-- **Output:** 33 normalized landmarks per frame, each with `{x, y, z, visibility}`
-
-**Functions:**
-| Function | Description |
+| Function | Purpose |
 |---|---|
-| `initPoseDetector()` | Downloads WASM runtime + model weights, returns `PoseLandmarker` instance |
-| `detectPose(detector, video, timestamp)` | Processes a video frame, returns 33 landmarks or null |
-| `disposePoseDetector(detector)` | Releases GPU/WASM resources |
+| `toLocalDateString(date, timezone)` | Date → `"YYYY-MM-DD"` in specified timezone |
+| `startOfWeekMondayStr(date, timezone)` | Get Monday of ISO week |
+| `nextMondayStr(date, timezone)` | Next upcoming Monday |
+| `getDayRange(localDateStr)` | UTC day boundaries for MongoDB queries |
+| `startOfDay(date)` / `endOfDay(date)` | Day boundaries |
 
-### 8.3 Angle Calculator
+### 8.7 Safe Math (`services/safeMath.js`)
 
-**File:** `src/lib/mediapipe/angleCalculator.js`
+Guards against NaN, Infinity, null, and zero division everywhere.
 
-Computes joint angles using the **3D vector dot product formula**:
-
-```
-cos(θ) = (BA · BC) / (|BA| × |BC|)
-```
-
-Where B is the joint vertex, and A/C are the adjacent landmarks.
-
-**Functions:**
-| Function | Description |
+| Function | Purpose |
 |---|---|
-| `computeAngle(a, b, c)` | Raw 3D angle at vertex B (degrees, 0–180) |
-| `computeAngleFromLandmarks(landmarks, iA, iB, iC)` | Angle from landmark array by index |
-| `averageAngles(left, right)` | Average bilateral angles, handling invalid sides |
-| `landmarksVisible(landmarks, indices, threshold)` | Check landmark visibility confidence |
+| `safeDivide(a, b)` | Division with zero/NaN guard |
+| `safeRound(value, decimals)` | Rounding with null guard |
+| `safeAvg(arr)` | Average with empty/invalid array guard |
+| `safeClamp(value, min, max)` | Clamping with null guard |
 
-### 8.4 Exercise Validators
+### 8.8 Unit Conversion (`services/unitConversion.js`)
 
-**Directory:** `src/lib/mediapipe/exercises/`
-
-Each exercise defines a **configuration** and a **form checker**:
-
-#### Squat (`squat.js`)
-| Property | Value |
+| Function | Purpose |
 |---|---|
-| Primary Angle | Hip → Knee → Ankle |
-| Down Threshold | ≤ 100° |
-| Up Threshold | ≥ 155° |
-| Direction | Standard (angle decreases on descent) |
-| Calories/Rep | 0.32 |
-| MET | 5.0 |
+| `lbsToKg(lbs)` / `kgToLbs(kg)` | Weight conversion |
+| `feetInchesToCm(feet, inches)` / `cmToFeetInches(cm)` | Height conversion |
+| `inchesToCm(inches)` / `cmToInches(cm)` | Length conversion |
 
-**Form Checks:**
-- **Back angle** (shoulder → hip → knee): Warns "Keep your chest up" if < 35°
-- **Knee cave** (knee drifting inward past ankle): Warns "Push your knees outward" when knee angle < 130° and lateral drift > 5%
+### 8.9 AI Provider (`services/aiProvider.js`)
 
-#### Push-up (`pushup.js`)
-| Property | Value |
+Abstracted text generation service:
+- Wraps Google Generative AI (@google/generative-ai)
+- Configurable timeout (`AI_TIMEOUT_MS`, default 10s)
+- Input sanitization (DOMPurify + jsdom)
+- Token/character limits enforced
+- Returns structured responses with metadata (latency, token usage)
+- Every call has a deterministic template-based fallback
+
+### 8.10 Progress Service (`services/progressService.js`)
+
+| Function | Purpose |
 |---|---|
-| Primary Angle | Shoulder → Elbow → Wrist |
-| Down Threshold | ≤ 90° |
-| Up Threshold | ≥ 155° |
-| Direction | Standard |
-| Calories/Rep | 0.36 |
-| MET | 3.8 |
-
-**Form Checks:**
-- **Body alignment** (shoulder → hip → ankle): Warns if body angle < 155°
-- Distinguishes between **hip sag** ("Don't let your hips sag") and **pike** ("Keep your body straight") by comparing hip Y-position to shoulder-ankle midpoint
-
-#### Bicep Curl (`bicepCurl.js`)
-| Property | Value |
-|---|---|
-| Primary Angle | Shoulder → Elbow → Wrist |
-| Down Threshold | ≥ 155° (arm extended = start) |
-| Up Threshold | ≤ 50° (arm curled = peak) |
-| Direction | **Inverted** (angle is HIGH at rest, LOW at contraction) |
-| Calories/Rep | 0.15 |
-| MET | 3.0 |
-
-**Form Checks:**
-- **Upper arm stability** (hip → shoulder → elbow angle): Warns "Keep your upper arms still" if swing > 45°
-- **Body sway** (shoulder-hip lateral drift): Warns "Avoid swinging your body" if sway > 25% of torso height
-
-#### Lunge (`lunge.js`)
-| Property | Value |
-|---|---|
-| Primary Angle | Hip → Knee → Ankle (auto-detects front leg) |
-| Down Threshold | ≤ 105° |
-| Up Threshold | ≥ 150° |
-| Direction | Standard |
-| Calories/Rep | 0.28 |
-| MET | 4.0 |
-
-**Form Checks:**
-- **Torso uprightness**: Warns "Keep your torso upright" if shoulder-hip lateral lean > 30% of torso height
-- **Knee past toes**: Warns "Don't let your knee pass your toes" when in deep lunge (< 110°) and knee-ankle horizontal offset > 60% of leg length
-
-**Front leg detection:** The leg with the smaller knee angle is automatically identified as the front (working) leg.
-
-### 8.5 Rep Counter (FSM)
-
-**File:** `src/lib/mediapipe/repCounter.js`
-
-A **Finite State Machine** that counts repetitions by tracking angle threshold crossings:
-
-```
-Standard Exercises (squat, pushup, lunge):
-  IDLE ──(angle ≤ downThreshold)──→ DOWN
-  DOWN ──(angle ≥ upThreshold)────→ IDLE  [+1 rep]
-
-Inverted Exercises (bicep curl):
-  IDLE ──(angle ≥ downThreshold)──→ DOWN
-  DOWN ──(angle ≤ upThreshold)────→ IDLE  [+1 rep]
-```
-
-**Per-rep form quality:** During the `DOWN` phase, each frame's form check result is recorded. If ≥ 60% of frames had good form, the rep counts as "good"; otherwise "bad".
-
-**API:**
-| Method | Returns |
-|---|---|
-| `update(angle, formResult)` | Current state (reps, goodFormReps, badFormReps, formAccuracy, phase) |
-| `getState()` | Snapshot of counters |
-| `reset()` | Reset all counters |
-| `getStats()` | Extended stats including average rep duration |
-
-### 8.6 Skeleton Renderer
-
-**File:** `src/lib/mediapipe/skeletonRenderer.js`
-
-Draws the pose skeleton on a Canvas 2D overlay:
-- **12 connections** (torso, arms, legs)
-- **12 key joints** (shoulders, elbows, wrists, hips, knees, ankles)
-- **Color-coded by form quality:**
-  - Good form: `neon-blue` lines + `neon-green` glow
-  - Bad form: `neon-pink` lines + `neon-pink` glow
-- **Mirrored X-axis** for selfie/front-camera view
-- **Visibility filtering:** Landmarks below 45% confidence are not drawn
-
-### 8.7 Voice Coach
-
-**File:** `src/lib/mediapipe/voiceCoach.js`
-
-Uses the **Web Speech API** (`window.speechSynthesis`) for real-time audio feedback:
-
-**Features:**
-| Feature | Details |
-|---|---|
-| Rep announcements | Every 5th rep (configurable) |
-| Form correction cues | Debounced with 5-second cooldown per feedback string |
-| Milestone celebrations | At 10, 25, 50, 100 reps with random motivational phrases |
-| Workout start/complete | Exercise name + completion summary |
-| Priority queue | HIGH (interrupts) and MEDIUM (queued) priorities |
-| Silent degradation | No-ops on unsupported browsers |
-
-**Configuration:**
-- Volume: 0.8, Rate: 1.1, Language: en-US
-- Milestones: `[10, 25, 50, 100]`
-- Rep announcement interval: every 5 reps
-
-### 8.8 Vision Trainer Page (FSM)
-
-**File:** `src/pages/VisionTrainer.jsx`
-
-The page itself is a **Finite State Machine** with 7 states:
-
-```
-IDLE → CAMERA_SETUP → MODEL_LOADING → COUNTDOWN → ACTIVE ⇄ PAUSED → COMPLETED
-                                                                ↑        ↓
-                                                               ERROR  (save to server)
-```
-
-| State | UI | Description |
-|---|---|---|
-| `IDLE` | Exercise selector grid | User picks an exercise |
-| `CAMERA_SETUP` | Spinner | Requesting camera permission |
-| `MODEL_LOADING` | Spinner | Downloading MediaPipe model (~3 MB) |
-| `COUNTDOWN` | 3-2-1 overlay | Pre-workout countdown |
-| `ACTIVE` | Camera + HUD | Real-time pose detection loop running |
-| `PAUSED` | Frosted overlay | Timer/detection stopped, resume available |
-| `COMPLETED` | Session summary | Stats displayed, auto-saved to server |
-| `ERROR` | Error message | Camera/model failure with retry option |
-
-**Active HUD elements:**
-- Top center: Exercise name + timer
-- Top left: Rep counter (large text)
-- Top right: Form indicator (✓ green / ✗ red)
-- Bottom center: Form correction banner (only shown on bad form)
-- Bottom controls: Voice toggle, Pause, Stop
-
-**Detection Loop (`tick` function):**
-Runs at `requestAnimationFrame` rate (~60 FPS):
-1. Detect pose landmarks
-2. Compute primary joint angles
-3. Check exercise form
-4. Update rep counter FSM
-5. Trigger voice announcements
-6. Calculate calories
-7. Update React state
-8. Draw skeleton overlay
+| `getCurrentWeight(userId)` | Latest weight from WeightLog (authoritative source) |
+| `getDailyNutritionTotals(userId)` | Today's calorie + macro totals from FoodLog |
 
 ---
 
 ## 9. API Reference
 
-All endpoints are prefixed with `/api`. Protected routes require `Authorization: Bearer <token>` header.
+All endpoints are prefixed with `/api`. Protected routes require `Authorization: Bearer <token>`.
 
-### Authentication
+### 9.1 Authentication (`/api/auth`)
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `POST` | `/api/auth/register` | No | Create new account |
-| `POST` | `/api/auth/login` | No | Sign in |
-| `GET` | `/api/auth/me` | Yes | Get profile + stats |
+| `POST` | `/register` | ❌ | Register a new user |
+| `POST` | `/login` | ❌ | Login and receive JWT token |
+| `GET` | `/me` | ✅ | Get current user profile |
 
-**POST /api/auth/register**
+**POST /register**
 ```json
 // Request
-{ "name": "Anchit", "email": "anchit@example.com", "password": "secret123" }
+{ "name": "John Doe", "email": "john@example.com", "password": "securepass123" }
 
-// Response 201
-{ "token": "eyJ...", "user": { "id": "...", "name": "Anchit", "email": "...", "createdAt": "..." } }
+// Response (201)
+{ "token": "eyJ...", "user": { "id": "...", "name": "John Doe", "email": "john@example.com" } }
 ```
 
-**POST /api/auth/login**
+**POST /login**
 ```json
 // Request
-{ "email": "anchit@example.com", "password": "secret123" }
+{ "email": "john@example.com", "password": "securepass123" }
 
-// Response 200
-{ "token": "eyJ...", "user": { "id": "...", "name": "Anchit", "email": "...", "createdAt": "..." } }
+// Response (200)
+{ "token": "eyJ...", "user": { "id": "...", "name": "John Doe", "email": "john@example.com" } }
 ```
 
----
-
-### Food
+### 9.2 Fitness Profile (`/api/fitness-profile`)
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `POST` | `/api/food/add` | Yes | Log a food entry |
-| `GET` | `/api/food/search?q=` | Yes | Search food database |
-| `GET` | `/api/food/today` | Yes | Today's food logs |
-| `GET` | `/api/food/history?days=30` | Yes | Food log history |
+| `GET` | `/` | ✅ | Get or auto-create fitness profile |
+| `PATCH` | `/` | ✅ | Partial save (any onboarding step) |
+| `POST` | `/complete` | ✅ | Finalize onboarding |
 
-**POST /api/food/add**
+### 9.3 Nutrition (`/api/nutrition`)
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/targets` | ✅ | Get active nutrition target |
+| `POST` | `/recalculate` | ✅ | Generate or regenerate target |
+| `GET` | `/today-progress` | ✅ | Today's intake vs. target |
+
+### 9.4 Workout Plan (`/api/plan`)
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/active` | ✅ | Get active workout plan |
+| `GET` | `/today` | ✅ | Get today's scheduled workout |
+| `GET` | `/week` | ✅ | Get current week's full schedule |
+| `POST` | `/generate` | ✅ | Generate a new workout plan |
+| `POST` | `/update-day-status` | ✅ | Update scheduled day status |
+| `POST` | `/log-exercise` | ✅ | Log completion of a planned exercise |
+| `POST` | `/restore/:historicalPlanId` | ✅ | Restore a historical plan |
+
+### 9.5 Daily Coach (`/api/coach`)
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/today` | ✅ | Aggregated dashboard payload |
+
+Returns a single payload containing: today's plan, nutrition progress, workout completion status, weekly adherence, weight trend, and a prioritized "next best action".
+
+### 9.6 Weekly Review (`/api/review`)
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/latest` | ✅ | Get or lazily generate latest review |
+| `GET` | `/history` | ✅ | Get all past reviews |
+
+### 9.7 Food Tracking (`/api/food`)
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `POST` | `/add` | ✅ | Log a food entry |
+| `GET` | `/search` | ✅ | Search food database |
+| `GET` | `/today` | ✅ | Get today's food logs |
+| `GET` | `/history` | ✅ | Get historical food logs |
+
+**POST /add**
 ```json
-// Using food reference
-{ "foodId": "65abc...", "quantity": 250, "date": "2026-07-16T00:00:00Z" }
-
-// Manual entry
-{ "foodName": "Custom Meal", "quantity": 1, "calories": 500 }
+// Request
+{
+  "foodId": "optional_mongo_id",
+  "foodName": "Chicken Breast",
+  "quantity": 200,
+  "calories": 330,
+  "date": "2026-08-06T12:00:00Z"
+}
 ```
 
----
-
-### Activity
+### 9.8 Activity Tracking (`/api/activity`)
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `POST` | `/api/activity/add` | Yes | Log a workout |
-| `GET` | `/api/activity/search?q=&category=` | Yes | Search exercise database |
-| `GET` | `/api/activity/today` | Yes | Today's activity logs |
-| `GET` | `/api/activity/history?days=30` | Yes | Activity log history |
+| `POST` | `/add` | ✅ | Log a workout activity |
+| `GET` | `/search` | ✅ | Search exercise database |
+| `GET` | `/today` | ✅ | Get today's activities |
+| `GET` | `/history` | ✅ | Get historical activities |
 
-**POST /api/activity/add**
-```json
-// Using exercise reference (auto-computes calories)
-{ "exerciseId": "65abc...", "duration": 30 }
+Calorie calculation: `MET × weight(kg) × duration(hours) × 0.0175 × 60`
 
-// Manual entry
-{ "activityType": "Swimming", "duration": 45, "caloriesBurned": 300 }
-```
-
----
-
-### Weight
+### 9.9 Weight Tracking (`/api/weight`)
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `POST` | `/api/weight/update` | Yes | Log a weight entry |
-| `GET` | `/api/weight/history?days=180` | Yes | Weight history |
+| `POST` | `/update` | ✅ | Log a weight entry |
+| `GET` | `/history` | ✅ | Get weight history |
 
----
-
-### Insights
+### 9.10 AI Vision (`/api/vision`)
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `GET` | `/api/insights/summary` | Yes | Full dashboard summary with cards, charts, insights, progress |
+| `POST` | `/session` | ✅ | Save vision workout session (idempotent) |
+| `GET` | `/history` | ✅ | Get vision session history |
+| `GET` | `/stats` | ✅ | Get aggregated vision stats |
+| `GET` | `/insights` | ✅ | Get vision-specific insights |
 
----
-
-### Vision (AI Trainer)
-
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `POST` | `/api/vision/session` | Yes | Save completed AI workout |
-| `GET` | `/api/vision/history?exerciseType=&days=` | Yes | AI session history |
-| `GET` | `/api/vision/stats` | Yes | Lifetime AI stats (aggregated) |
-| `GET` | `/api/vision/insights` | Yes | Vision-specific insights |
-
-**POST /api/vision/session**
+**POST /session**
 ```json
 // Request
 {
   "exerciseType": "squat",
-  "totalReps": 25,
-  "goodFormReps": 22,
-  "badFormReps": 3,
-  "formAccuracy": 88,
+  "totalReps": 30,
+  "goodFormReps": 25,
+  "badFormReps": 5,
+  "formAccuracy": 83.3,
+  "sets": [
+    { "reps": 10, "goodFormReps": 9, "badFormReps": 1 },
+    { "reps": 10, "goodFormReps": 8, "badFormReps": 2 },
+    { "reps": 10, "goodFormReps": 8, "badFormReps": 2 }
+  ],
   "durationSeconds": 180,
-  "caloriesBurned": 8.0
+  "caloriesBurned": 45.2,
+  "sessionRequestId": "uuid-v4-here"
 }
+```
 
-// Response 201 — Returns VisionSession + auto-created ActivityLog
+### 9.11 Insights (`/api/insights`)
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/summary` | ✅ | Dashboard analytics (cards, charts, insights) |
+
+### 9.12 AI Coach (`/api/coach/ai`)
+
+All endpoints require AI access (feature gating) and rate limiting.
+
+| Method | Endpoint | Auth | AI Access | Rate Limit | Description |
+|---|---|---|---|---|---|
+| `GET` | `/status` | ✅ | ❌ | ❌ | Check AI availability |
+| `POST` | `/explain` | ✅ | ✅ | explain | Generate review explanation |
+| `POST` | `/proposals/generate` | ✅ | ✅ | generate | Generate plan adjustment proposal |
+| `GET` | `/proposals` | ✅ | ✅ | ❌ | List proposals |
+| `GET` | `/proposals/:id` | ✅ | ✅ | ❌ | Get specific proposal |
+| `POST` | `/proposals/:id/preview` | ✅ | ✅ | ❌ | Preview proposal changes |
+| `POST` | `/proposals/:id/approve` | ✅ | ✅ | ❌ | Approve and apply proposal |
+| `POST` | `/proposals/:id/reject` | ✅ | ✅ | ❌ | Reject proposal |
+
+### 9.13 Health Check
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/health` | ❌ | Server health check |
+
+```json
+// Response
+{ "ok": true, "service": "fittrack-ai-server" }
+```
+
+---
+
+## 10. Middleware Layer
+
+### 10.1 Auth Middleware (`middleware/authMiddleware.js`)
+
+JWT Bearer token verification:
+1. Extracts `Authorization: Bearer <token>` from request headers
+2. Verifies token using `JWT_SECRET`
+3. Attaches `req.user = { id, email }` on success
+4. Returns 401 on missing/invalid/expired tokens
+
+### 10.2 Async Handler (`middleware/asyncHandler.js`)
+
+Wraps async Express handlers so rejected promises are forwarded to the Express error middleware instead of crashing the process:
+
+```javascript
+asyncHandler(fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next)
+```
+
+### 10.3 AI Access Middleware (`middleware/aiAccessMiddleware.js`)
+
+Feature gate for AI Coach endpoints:
+- Calls `canUseAI(req.user)` from `aiAccessService`
+- Returns `403 { status: "unavailable", reason: "coming_soon" }` for non-authorized users
+- Allows AI endpoints to be gradually rolled out
+
+### 10.4 AI Rate Limiter (`middleware/aiRateLimiter.js`)
+
+Two-tier rate limiting with Redis (production) or in-memory (development) backing:
+
+#### Per-User Rate Limits
+| Action | Default Limit | Window |
+|---|---|---|
+| `explain` | 10 requests | 1 hour |
+| `generate` | 5 requests | 1 hour |
+
+#### Global Concurrency Control
+- Atomic semaphore (Redis sorted set) limits concurrent AI provider calls
+- Default: 3 concurrent calls globally
+- Each lock has a TTL to prevent deadlocks
+- Lock ownership tracked by token for safe release
+
+#### Architecture
+- **Production**: Requires `REDIS_URL`; Redis-backed sorted set semaphore
+- **Development**: In-memory `Map` fallback if no Redis configured
+- **Fail-open in dev, fail-closed in prod**: Development skips rate limiting on adapter errors; production returns 503
+
+---
+
+## 11. Client Application
+
+### 11.1 Application Shell (`App.jsx`)
+
+The React app uses a dual-layout approach:
+- **Full-screen pages**: Landing, Login, Signup, Onboarding — no sidebar/header
+- **App Shell pages**: All authenticated pages — wrapped in `<AppShell>` with sidebar + top header
+
+#### Route Guard (`RequireAuth`)
+Checks for JWT token in localStorage. Redirects unauthenticated users to `/login` with return-path tracking.
+
+### 11.2 Pages
+
+| Page | Path | Purpose |
+|---|---|---|
+| `LandingPage` | `/` | Public marketing page |
+| `Login` | `/login` | User authentication |
+| `Signup` | `/signup` | User registration |
+| `Dashboard` | `/dashboard` | Daily Coach Dashboard (main hub) |
+| `Onboarding` | `/onboarding` | Multi-step fitness profile wizard |
+| `FitnessProfile` | `/fitness-profile` | Edit existing fitness profile |
+| `WeeklyPlan` | `/plan` | View/manage workout plan & schedule |
+| `WeeklyReview` | `/review` | Weekly performance review |
+| `VisionTrainer` | `/vision` | AI Vision Trainer |
+| `FoodLog` | `/food` | Nutrition tracking |
+| `ActivityLog` | `/activity` | Workout logging |
+| `WeightTracker` | `/weight` | Body weight tracking |
+| `Profile` | `/profile` | Account management |
+| `Insights` | `/insights` | Analytics & performance insights |
+
+### 11.3 Components (39 total)
+
+#### Dashboard Components
+| Component | Purpose |
+|---|---|
+| `DashboardCard` | Summary stat card |
+| `DailyCalorieProgress` | Calorie intake vs. target ring |
+| `GoalProgressCard` | Goal tracking card |
+| `WorkoutPlanCards` | Plan day exercise display |
+| `WeeklyReviewCard` | Review summary display |
+| `AICoachCard` | AI coach interaction widget |
+| `AIProposalModal` | Full-screen proposal review modal |
+
+#### Nutrition & Food Components
+| Component | Purpose |
+|---|---|
+| `NutritionOverviewCard` | Macro breakdown display |
+| `NutritionCalculatorCard` | Target calculation display |
+| `SmartFoodSearch` | Autocomplete food search |
+| `MealTimeline` | Daily meal timeline view |
+
+#### Workout Components
+| Component | Purpose |
+|---|---|
+| `SmartExerciseSearch` | Autocomplete exercise search |
+| `WorkoutBuilderCard` | Manual workout builder |
+| `WorkoutTimeline` | Daily workout timeline |
+| `WeeklyActivityChart` | Weekly activity bar chart |
+| `WorkoutStreakCard` | Workout streak tracker |
+| `WorkoutPerformanceOverview` | Performance metrics overview |
+
+#### Weight & Progress Components
+| Component | Purpose |
+|---|---|
+| `WeightLoggingCard` | Weight entry form |
+| `BodyProgressMetrics` | Body composition metrics |
+| `ProgressBar` / `ProgressRing` | Visual progress indicators |
+| `StreakBar` | Streak visualization |
+
+#### Profile Components
+| Component | Purpose |
+|---|---|
+| `ProfileHeroSection` | Profile hero banner |
+| `ProfileIdentityCard` | Identity display |
+| `AccountInfoCard` | Account details |
+| `FitnessSummaryWidget` | Fitness stats summary |
+| `SecuritySessionCard` | Session management |
+
+#### Insight Components
+| Component | Purpose |
+|---|---|
+| `InsightCard` | Individual insight display |
+| `InsightHighlightCard` | Highlighted insight |
+| `InsightsHeroBanner` | Insights page hero |
+| `VisionQuickStats` | Vision quick statistics |
+| `VisionStatsCard` | Detailed vision statistics |
+| `CheckInStreakWidget` | Check-in streak tracking |
+| `MilestoneTracker` | Achievement milestones |
+
+#### UI Primitives (`components/ui/`)
+| Component | Purpose |
+|---|---|
+| `AppCard` | Card container with glassmorphism styling |
+| `Button` | Button with variants |
+| `EmptyState` | Empty state with illustration |
+| `FormField` | Form field wrapper with label/error |
+| `PageHeader` | Page title with optional subtitle |
+| `StatValue` | Stat display with label |
+| `StatusBadge` | Status indicator badges |
+
+#### Onboarding Steps (`components/onboarding/`)
+| Component | Step |
+|---|---|
+| `GoalStep` | 1 — Fitness goal selection |
+| `BasicInfoStep` | 2 — Body measurements (with unit conversion) |
+| `LifestyleStep` | 3 — Activity level + workout day selection |
+| `HealthStep` | 4 — Health conditions screening |
+| `ReviewStep` | 5 — Review and confirm |
+| `StepIndicator` | Progress bar component |
+
+#### Vision UI (`components/vision/`)
+| Component | Purpose |
+|---|---|
+| `VisionCountdown` | 3-2-1 countdown overlay |
+| `VisionExerciseSelector` | Exercise picker (plan-aware) |
+| `VisionSessionSummary` | Post-workout stats summary |
+
+### 11.4 Hooks
+
+| Hook | Purpose |
+|---|---|
+| `useOnboardingStatus` | Fetches fitness profile, returns onboarding state flags: `isOnboardingComplete`, `needsOnboarding`, `currentStep`, `profile`, and `refetch()` |
+
+### 11.5 API Service (`services/api.js`)
+
+Axios instance with:
+- **Base URL**: `VITE_API_URL` environment variable or `/api` (Vite proxy)
+- **Request interceptor**: Attaches `Authorization: Bearer <token>` from localStorage
+- **Response interceptor**: On 401, clears token/user from localStorage and redirects to `/login`
+- **Auth helpers**: `getToken()`, `setToken()`, `getUser()`, `setUser()` — all localStorage-backed
+
+---
+
+## 12. AI Vision Trainer System
+
+### 12.1 Architecture
+
+The entire Vision AI system runs **100% client-side**. No video data ever leaves the browser.
+
+```
+┌────────────────────────────────────────────────────────┐
+│                     Browser                            │
+│                                                        │
+│  Camera ──→ MediaPipe ──→ Landmarks ──→ Angles ──→    │
+│  Feed       PoseLandmarker  (33 pts)    (3D dot       │
+│             (WASM/GPU)                   product)      │
+│                                              │         │
+│                    ┌─────────────────────────┘         │
+│                    ▼                                   │
+│  Form ←── Exercise ──→ Rep Counter ──→ Voice Coach    │
+│  Feedback  Validator    (FSM)           (Web Speech)  │
+│  (colored  (per-exercise                               │
+│   skeleton) rules)                                     │
+│                                                        │
+│  Results ──→ POST /api/vision/session (idempotent)    │
+│              POST /api/plan/log-exercise (if planned)  │
+└────────────────────────────────────────────────────────┘
+```
+
+### 12.2 Module Breakdown
+
+#### Pose Detector (`lib/mediapipe/poseDetector.js`)
+- Wraps `@mediapipe/tasks-vision` PoseLandmarker
+- Loads model from CDN (~3 MB)
+- Runs at ~60 FPS using `VIDEO` running mode
+- Returns 33 body landmark coordinates (x, y, z, visibility)
+
+#### Angle Calculator (`lib/mediapipe/angleCalculator.js`)
+- Computes 3D joint angles using dot product formula
+- Takes three landmark points (A, B, C) → angle at B
+- Returns angle in degrees (0–180)
+
+#### Rep Counter (`lib/mediapipe/repCounter.js`)
+- Finite State Machine with states: `idle` → `descent` → `bottom` → `ascent` → `top`
+- State transitions triggered by joint angle threshold crossings
+- Exercise-specific thresholds (see table below)
+- Set-level tracking when plan-linked
+
+#### Skeleton Renderer (`lib/mediapipe/skeletonRenderer.js`)
+- Draws 33-point skeleton overlay on HTML5 Canvas
+- Color coding: **green** = good form, **red** = bad form
+- Semi-transparent background for landmark visibility
+- Connection lines follow MediaPipe POSE_CONNECTIONS topology
+
+#### Voice Coach (`lib/mediapipe/voiceCoach.js`)
+- Uses Web Speech API (`speechSynthesis`)
+- Announcements: rep count milestones, set completion, form corrections
+- Set-aware: "Set 1 complete, 2 more to go"
+- Cooldown system to prevent announcement flooding
+- Configurable language and rate
+
+### 12.3 Exercise Validators
+
+Each exercise has a dedicated validator with specific form rules:
+
+| Exercise | Primary Joint | Down Threshold | Up Threshold | Form Checks |
+|---|---|---|---|---|
+| **Squat** 🦵 | Knee (hip→knee→ankle) | ≤ 100° | ≥ 155° | Chest angle, knee cave |
+| **Push-up** 💪 | Elbow (shoulder→elbow→wrist) | ≤ 90° | ≥ 155° | Body alignment, hip sag/pike |
+| **Bicep Curl** 💪 | Elbow (shoulder→elbow→wrist) | ≥ 155° | ≤ 50° (inverted) | Upper arm stability, body sway |
+| **Lunge** 🏃 | Knee (hip→knee→ankle, auto-detect front leg) | ≤ 105° | ≥ 150° | Torso lean, knee past toes |
+
+### 12.4 Workflow
+
+```
+1. User opens exercise (plan-linked or free-train)
+2. If plan-linked: display target (e.g., "3 sets × 10 reps")
+3. Browser requests camera access
+4. MediaPipe model loads from CDN (~3 MB)
+5. 3-2-1 countdown starts
+
+6. Detection loop (~60 FPS):
+   ├── Detect 33 body landmarks via MediaPipe
+   ├── Compute primary joint angles (3D dot product)
+   ├── Check exercise-specific form rules
+   ├── Update rep counter FSM (angle threshold crossings)
+   ├── Track progress against set/rep target (if plan-linked)
+   ├── Trigger voice announcements
+   ├── Draw skeleton overlay (green = good, red = bad)
+   └── Calculate calories (reps × caloriesPerRep × weight/70)
+
+7. User stops workout → optional difficulty check-in
+8. Session summary displayed
+9. Results saved idempotently:
+   ├── VisionSession (with sessionRequestId)
+   ├── ActivityLog bridge entry (ai-vision source)
+   └── PlanContribution (if plan-linked, non-zero reps)
+```
+
+### 12.5 Calorie Estimation
+
+```
+caloriesPerRep × totalReps × (userWeightKg / 70)
+```
+
+Where `caloriesPerRep` is exercise-specific (e.g., ~0.3 for squats).
+
+---
+
+## 13. AI Coach & Proposal System
+
+### 13.1 Overview
+
+The AI Coach provides:
+1. **Natural-language explanations** of weekly reviews
+2. **Plan adjustment proposals** based on review data
+
+All AI features are optional, gated, rate-limited, and have deterministic fallbacks.
+
+### 13.2 Proposal Lifecycle
+
+```
+                              ┌──────────────┐
+                              │  generating  │
+                              └──────┬───────┘
+                                     │
+                    ┌────────────────┼────────────────┐
+                    ▼                │                ▼
+           ┌───────────────┐  ┌─────┴─────┐  ┌──────────────────┐
+           │failed_generation│  │  pending  │  │failed_validation │
+           └───────────────┘  └─────┬─────┘  └──────────────────┘
+                                    │
+                    ┌───────────────┼───────────────┐
+                    ▼               │               ▼
+             ┌──────────┐    ┌─────┴─────┐    ┌──────────┐
+             │ approved │    │ rejected  │    │  stale   │
+             └──────────┘    └───────────┘    └──────────┘
+                                                    │
+                                              ┌─────┴─────┐
+                                              │  expired  │
+                                              └───────────┘
+```
+
+### 13.3 Proposal Types
+
+| Type | Operations |
+|---|---|
+| `workout_adjustment` | `REPLACE_EXERCISE`, `ADJUST_SETS`, `ADJUST_REPS`, `MOVE_WORKOUT_DAY`, `REPEAT_PLAN_WEEK` |
+| `nutrition_recalculation` | `TRIGGER_NUTRITION_RECALCULATION` |
+
+### 13.4 Safety Guarantees
+- Proposals are **always presented for user approval** — never auto-applied
+- Each proposal includes an explanation with positives, concerns, and disclaimer
+- Proposals expire after a configurable duration
+- Staleness detection: if the underlying plan or targets change while a proposal is pending, it's marked stale
+- All proposal events are audit-logged with 6-month TTL
+
+---
+
+## 14. Safety & Compliance Policies
+
+### 14.1 Nutrition Safety
+
+| Policy | Implementation |
+|---|---|
+| All values are estimates | UI labels them as "estimated" — never "exact" |
+| Exercise calories informational only | Not added back to eating allowance (TDEE policy) |
+| Absolute calorie floors | Female: 1200 kcal, Male: 1500 kcal |
+| Maximum deficit | 25% of TDEE |
+| Minimum macros | Protein: goal-based, Fat: 0.5 g/kg floor, Carbs: 50g floor |
+
+### 14.2 Plan Generation Safety
+
+| Policy | Implementation |
+|---|---|
+| Adults only (age ≥ 18) | Blocks automated generation; provides general guidance for younger users |
+| BMI < 16 + weight loss | Blocks — severely underweight |
+| BMI > 40 | Warns — uses conservative defaults |
+| Pregnancy / Breastfeeding | Blocks — requires professional guidance |
+| Health conditions | Logged and considered; generation may be gated |
+
+### 14.3 TDEE / Exercise-Calorie Policy
+
+> The activity multiplier already accounts for general exercise level. Logged workout calories are **informational only** — they are **NOT** added back to the eating allowance. This prevents exercise calories from being counted twice ("eat-back" problem).
+
+### 14.4 Data Privacy
+- **No video data transmission**: All Vision AI runs 100% client-side via MediaPipe WASM
+- **JWT-based auth**: Stateless tokens, no server-side sessions
+- **Password hashing**: bcryptjs with salt rounds
+- **Input sanitization**: DOMPurify for AI inputs/outputs, express-validator for all API inputs
+
+---
+
+## 15. Testing
+
+### 15.1 Test Framework
+
+- **Framework**: Jest 30.x
+- **Environment**: Node.js
+- **Location**: `server/__tests__/`
+- **Configuration**: In `server/package.json` under `"jest"` key
+
+### 15.2 Test Coverage
+
+| Test File | Coverage Area |
+|---|---|
+| `nutritionEngine.test.js` | BMR, TDEE, calorie targets, macro calculations, edge cases |
+| `planEngine.test.js` | Template selection, exercise assignment, scheduling, vision flags |
+| `planContribution.test.js` | Idempotency, zero-rep guards, multi-session accumulation |
+| `safetyChecks.test.js` | Age gating, BMI checks, health condition blocking, calorie floors |
+| `safeMath.test.js` | Division by zero, NaN/Infinity handling, rounding |
+| `dateUtils.test.js` | Timezone-aware dates, week boundaries, Monday calculation |
+| `dynamicDates.test.js` | Dynamic scheduling, date assignment, timezone edge cases |
+| `unitConversion.test.js` | Metric ↔ Imperial conversions, edge cases |
+| `reviewEngine.test.js` | Weekly review computation, recommendation logic |
+| `reviewController.test.js` | Review endpoint behavior, idempotency |
+| `visionIdempotency.test.js` | Vision session save deduplication |
+| `coachEndpoint.test.js` | Daily coach dashboard payload |
+| `fitnessProfile.test.js` | Profile CRUD, onboarding flow |
+| `migration.test.js` | Data migration compatibility |
+| `aiAccessControl.test.js` | AI feature gating |
+| `aiCoachController.test.js` | AI coach endpoints |
+| `aiCoachEngine.test.js` | AI proposal generation |
+| `aiRateLimiter.test.js` | Rate limiting logic |
+| `aiProposalSchema.test.js` | Proposal validation schema |
+| `aiProposalIdempotencyClient.test.js` | Client-side idempotency |
+| `aiProposalModalRendering.test.js` | UI component rendering |
+| `proposalValidator.test.js` | Proposal safety validation |
+| `geminiLiveDev.test.js` | Live Gemini API integration |
+
+### 15.3 Running Tests
+
+```bash
+cd server
+npm test           # Run all tests
+npm test -- --verbose  # Verbose output
+npm test -- --watch    # Watch mode
+npm test -- --coverage # Coverage report
+```
+
+---
+
+## 16. Deployment
+
+### 16.1 Client Deployment (Vercel)
+
+The client includes a `vercel.json` configuration:
+- **SPA rewrites**: All routes → `index.html` (client-side routing)
+- **Asset caching**: `/assets/*` → immutable cache headers (1 year)
+
+```bash
+cd client
+npm run build      # Build production bundle
+npm run preview    # Preview production build locally
+```
+
+### 16.2 Server Deployment
+
+```bash
+cd server
+npm start          # Production mode (node server.js)
+```
+
+#### Production Checklist
+- [ ] Set `NODE_ENV=production`
+- [ ] Configure `MONGO_URI` for production MongoDB (Atlas recommended)
+- [ ] Generate a strong random `JWT_SECRET`
+- [ ] Set `CLIENT_ORIGIN` to production frontend URL
+- [ ] Configure `REDIS_URL` for AI rate limiting (required in production)
+- [ ] Set `AI_PROVIDER_API_KEY` if AI Coach is enabled
+- [ ] Run `npm run seed` to populate reference data
+
+### 16.3 Monorepo Structure
+
+The root `package.json` uses `concurrently` to run both services:
+
+```json
 {
-  "session": { ... },
-  "activityLog": { ... }
+  "scripts": {
+    "postinstall": "cd server && npm install && cd ../client && npm install",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "npm run dev --prefix server",
+    "client": "npm run dev --prefix client"
+  }
 }
 ```
 
 ---
 
-### Health Check
+## 17. Available Scripts
 
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `GET` | `/api/health` | No | Server health check |
-
----
-
-## 10. Deployment
-
-### Client (Vercel)
-
-The client includes a `vercel.json` configuration:
-- **SPA routing:** All routes rewrite to `/index.html`
-- **Asset caching:** Static assets get `Cache-Control: public, max-age=31536000, immutable`
-
-Set the `VITE_API_URL` environment variable to point to the deployed server URL.
-
-### Server
-
-The server can be deployed to any Node.js hosting (Railway, Render, Fly.io, etc.):
-
-1. Set environment variables: `MONGO_URI`, `JWT_SECRET`, `CLIENT_ORIGIN`, `PORT`
-2. Run `npm start` (production) or `npm run dev` (development)
-3. Ensure MongoDB Atlas or equivalent is accessible
+| Command | Location | Description |
+|---|---|---|
+| `npm run dev` | Root | Start both server and client concurrently |
+| `npm run server` | Root | Start only the Express server (nodemon) |
+| `npm run client` | Root | Start only the Vite dev server |
+| `npm run seed` | `server/` | Seed food & exercise reference data |
+| `npm test` | `server/` | Run the Jest test suite |
+| `npm start` | `server/` | Start server in production mode |
+| `npm run build` | `client/` | Build client for production |
+| `npm run preview` | `client/` | Preview production build |
 
 ---
 
-## 11. Development Phase History
+## 18. Design System
 
-### Phase 1 — Core Platform ✅
-- User authentication (JWT)
-- Food logging with searchable database
-- Activity logging with MET-based calorie calculations
-- Weight tracking with history
-- Dashboard with charts and insights
-- Profile page
-- Premium dark theme with neon accents
+### 18.1 Theme
 
-### Phase 2 — AI Vision Trainer ✅
-- MediaPipe PoseLandmarker integration
-- 4 exercises: Squats, Push-ups, Bicep Curls, Lunges
-- Real-time rep counting (FSM-based)
-- Exercise-specific form validation with biomechanical rules
-- Canvas skeleton overlay with color-coded feedback
-- Voice coaching via Web Speech API
-- VisionSession model + auto-bridge to ActivityLog
-- Vision insights engine (7 insight types)
-- Dashboard integration with AI stats
+The app uses a **premium dark theme** with neon accents and glassmorphism effects.
+
+| Element | Value |
+|---|---|
+| **Background** | Deep dark `#0B0F1A` with layered card surfaces |
+| **Primary Accent** | Electric Blue (`#4FD1FF`) |
+| **Success** | Fitness Green (`#22C55E`) |
+| **Warning** | Energy Orange (`#F97316`) |
+| **AI/Special** | AI Purple (`#A855F7`) |
+| **Error/Alert** | Alert Pink (`#FB7185`) |
+
+### 18.2 Typography
+
+| Font | Usage |
+|---|---|
+| **Inter** | Primary body text (Google Fonts) |
+| **Bricolage Grotesque** | Display headings |
+| **IBM Plex Mono** | Code/monospace elements |
+
+### 18.3 Effects
+
+| Effect | Implementation |
+|---|---|
+| Neon Glow | CSS box-shadow with color-specific glow |
+| Glassmorphism | `backdrop-filter: blur()` with semi-transparent borders |
+| Smooth Gradients | CSS linear/radial gradients |
+| Animations | Framer Motion page transitions + CSS keyframes |
+
+### 18.4 Custom CSS Animations
+
+| Animation | Purpose | Duration |
+|---|---|---|
+| `floaty` | Gentle vertical float | 6s infinite |
+| `shimmer` | Loading shimmer effect | 1.6s infinite |
+| `pop` | Scale-up entrance | 240ms |
+| `fillRing` | SVG circle fill | 1.2s |
+
+### 18.5 CSS Custom Properties
+
+The design system uses CSS custom properties (defined in `styles/index.css`) mapped through Tailwind's `ft-*` prefix:
+
+```css
+--bg, --bg-soft, --surface, --surface-2, --surface-3, --surface-hover
+--line, --line-soft, --line-strong
+--text, --text-soft, --muted, --faint
+--ember, --orange, --gold, --green, --red
+--shadow-sm, --shadow, --shadow-card
+--shadow-glow-ember, --shadow-glow-green, --shadow-glow-gold, --shadow-glow-red
+--radius, --radius-sm, --radius-lg, --radius-xl
+```
 
 ---
+
+## 19. Contributing
+
+### 19.1 Development Workflow
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Make your changes
+4. Run the test suite (`cd server && npm test`)
+5. Commit your changes (`git commit -m 'Add amazing feature'`)
+6. Push to the branch (`git push origin feature/amazing-feature`)
+7. Open a Pull Request
+
+### 19.2 Code Conventions
+
+| Area | Convention |
+|---|---|
+| Module System | Server: CommonJS (`require`/`module.exports`), Client: ES Modules (`import`/`export`) |
+| File Naming | camelCase for files, PascalCase for React components |
+| Service Functions | Pure functions where possible, no side effects |
+| Error Handling | `asyncHandler` wrapper for all async routes |
+| Validation | `express-validator` for all API inputs |
+| Safety | `safeMath` functions for all numeric operations |
+| Dates | Always timezone-aware via `dateUtils` |
+
+### 19.3 Adding a New Exercise to Vision Trainer
+
+1. Create validator in `client/src/lib/mediapipe/exercises/`
+2. Export configuration: `primaryAngle`, `thresholds`, `formChecks`
+3. Register in `exercises/index.js`
+4. Add to `exerciseType` enum in `VisionSession` model
+5. Add exercise data to `exerciseLibrary.json`
+6. Write tests
+
+---
+
+<div align="center">
+
+## 📝 License
+
+This project is licensed under the **MIT License**.
+
+---
+
+**Built with ❤️ by Anchit Gupta**
+
+*FitTrack AI — Not just tracking your fitness. Coaching it.*
+
+---
+
+*Document generated: August 2026*
+
+</div>
