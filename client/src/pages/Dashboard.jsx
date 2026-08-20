@@ -38,6 +38,14 @@ const IconFire = (props) => (
   </svg>
 );
 
+const IconTarget = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <circle cx="12" cy="12" r="10" />
+    <circle cx="12" cy="12" r="6" />
+    <circle cx="12" cy="12" r="2" />
+  </svg>
+);
+
 // ── Chart palette (warm charcoal theme) ──
 const CHART_COLORS = {
   ember:   { solid: "rgba(255,106,57,1)", fill0: "rgba(255,106,57,0.15)", fill1: "rgba(255,106,57,0)" },
@@ -140,10 +148,26 @@ export default function Dashboard() {
     : "vs last 30 days";
 
   // Workout Metric
-  const workoutCount = todayWorkout?.isRestDay ? 0 : 1; // Simplification, usually 1 planned per day
-  const workoutsCompleted = todayWorkout?.workout?.exercises?.every(e => e.status === 'completed') ? 1 : 0;
-  const workoutSubtitle = todayWorkout?.planExists ? `of ${workoutCount} completed` : "No plan active";
-  const workoutProgress = workoutCount > 0 ? (workoutsCompleted / workoutCount) * 100 : 0;
+  const exercises = todayWorkout?.workout?.exercises || [];
+  const exerciseCount = todayWorkout?.isRestDay ? 0 : exercises.length;
+  const exercisesCompleted = exercises.filter(e => e.status === 'completed').length;
+  const workoutSubtitle = todayWorkout?.planExists ? `of ${exerciseCount} completed` : "No plan active";
+  const workoutProgress = exerciseCount > 0 ? (exercisesCompleted / exerciseCount) * 100 : 0;
+
+  // Active Calories Metric
+  const ac = coach?.activeCalories;
+  const acIsRestDay = ac?.isRestDay !== false;
+  const acTarget = ac?.target || 0;
+  const acActual = ac?.actual || 0;
+  const acPct = ac?.pct || 0;
+  const acRemaining = ac?.remaining || 0;
+
+  // Goal Progress Metric
+  const gt = coach?.goalTarget;
+  const gtHasTimeline = gt?.hasTimeline === true;
+  const GOAL_LABELS = { lose: "Lose Weight", gain: "Build Muscle", maintain: "Maintain" };
+  const gtLabel = GOAL_LABELS[gt?.goalType] || gt?.fitnessGoal || "";
+  const gtProgressPct = gt?.progressPct || 0;
 
   // Weight Chart Setup
   const weightChart = useMemo(() => ({
@@ -275,7 +299,7 @@ export default function Dashboard() {
       ) : (
         <>
           {/* 2. Top Metric Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-5 mb-5">
             <MetricCard 
               title="Calories Remaining" 
               value={calRemaining} 
@@ -309,7 +333,7 @@ export default function Dashboard() {
             />
             <MetricCard 
               title="Today's Workouts" 
-              value={workoutCount} 
+              value={exercisesCompleted} 
               subtitle={workoutSubtitle}
               icon={IconWorkout} 
               iconBg="bg-ft-ember/10" 
@@ -317,6 +341,40 @@ export default function Dashboard() {
               progress={workoutProgress}
               progressColor="bg-ft-ember"
             />
+            {/* Active Calories Card */}
+            <MetricCard
+              title="Active Calories"
+              value={acIsRestDay ? "😴" : acActual}
+              unit={acIsRestDay ? "" : "kcal"}
+              subtitle={
+                acIsRestDay
+                  ? "Rest Day · No active calorie target"
+                  : `of ~${acTarget} kcal · ${acRemaining} remaining`
+              }
+              icon={IconFire}
+              iconBg={acIsRestDay ? "bg-ft-surface-2" : "bg-ft-gold/10"}
+              iconColor={acIsRestDay ? "text-ft-faint" : "text-ft-gold"}
+              progress={acIsRestDay ? undefined : acPct}
+              progressColor="bg-ft-gold"
+            />
+            {/* Goal Progress Card */}
+            {gt && (
+              <MetricCard
+                title="Goal Progress"
+                value={gtHasTimeline ? `${gt.currentWeightKg || gt.startWeightKg}` : "—"}
+                unit={gtHasTimeline ? `→ ${gt.targetWeightKg} kg` : ""}
+                subtitle={
+                  gtHasTimeline && gt.updatedEstimatedWeeks != null
+                    ? `~${gt.updatedEstimatedWeeks} weeks remaining · ${gtLabel}`
+                    : gtLabel
+                }
+                icon={IconTarget}
+                iconBg="bg-purple-500/10"
+                iconColor="text-purple-400"
+                progress={gtHasTimeline ? gtProgressPct : undefined}
+                progressColor="bg-purple-400"
+              />
+            )}
           </div>
 
           {/* 3. Row 2: Today's Plan & Nutrition Overview */}
@@ -347,9 +405,8 @@ export default function Dashboard() {
                     
                     return (
                       <div key={idx} className="flex items-center gap-4">
-                        <div className="w-16 text-xs text-ft-faint font-medium font-mono text-right shrink-0">
-                          {/* Time not reliably in API, use generic times for timeline effect or leave blank */}
-                          {10 + idx}:00 AM
+                        <div className="w-6 text-xs text-ft-faint font-bold font-mono text-center shrink-0">
+                          {idx + 1}
                         </div>
                         <div className="flex flex-col items-center justify-center shrink-0">
                           {isCompleted ? (
@@ -382,7 +439,7 @@ export default function Dashboard() {
               </div>
               
               <div className="mt-6 pt-4 border-t border-ft-line flex justify-end">
-                <Link to="/plan" className="text-sm font-medium text-ft-ember hover:text-ft-orange transition-colors flex items-center gap-1">
+                <Link to="/my-plan" className="text-sm font-medium text-ft-ember hover:text-ft-orange transition-colors flex items-center gap-1">
                   View Full Plan <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </Link>
               </div>
