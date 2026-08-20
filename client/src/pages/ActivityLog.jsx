@@ -15,6 +15,8 @@ export default function ActivityLog() {
   const [error, setError] = useState("");
   const [logs, setLogs] = useState([]);
   const [totalCaloriesBurned, setTotalCaloriesBurned] = useState(0);
+  const [activeCalorieTarget, setActiveCalorieTarget] = useState(null);
+  const [isRestDay, setIsRestDay] = useState(false);
 
   const [exerciseQuery, setExerciseQuery] = useState("");
   const [suggestions, setSuggestions] = useState([]);
@@ -23,6 +25,7 @@ export default function ActivityLog() {
   const [saving, setSaving] = useState(false);
 
   const [weekSummary, setWeekSummary] = useState({ sessions: 0, calories: 0 });
+  const [weekLogs, setWeekLogs] = useState([]);
 
   async function loadToday() {
     setLoading(true);
@@ -31,6 +34,8 @@ export default function ActivityLog() {
       const { data } = await api.get("/activity/today");
       setLogs(data.logs || []);
       setTotalCaloriesBurned(data.totalCaloriesBurned || 0);
+      setActiveCalorieTarget(data.activeCalorieTarget ?? null);
+      setIsRestDay(data.isRestDay ?? false);
     } catch (err) {
       setError(err?.response?.data?.message || "Failed to load activity logs.");
     } finally {
@@ -41,12 +46,14 @@ export default function ActivityLog() {
   async function loadWeek() {
     try {
       const { data } = await api.get("/activity/history?days=7");
-      const weekLogs = data.logs || [];
+      const fetchedLogs = data.logs || [];
+      setWeekLogs(fetchedLogs);
       setWeekSummary({
-        sessions: weekLogs.length,
-        calories: weekLogs.reduce((s, l) => s + (l.caloriesBurned || 0), 0),
+        sessions: fetchedLogs.length,
+        calories: fetchedLogs.reduce((s, l) => s + (l.caloriesBurned || 0), 0),
       });
     } catch {
+      setWeekLogs([]);
       setWeekSummary({ sessions: 0, calories: 0 });
     }
   }
@@ -134,6 +141,8 @@ export default function ActivityLog() {
         <WorkoutPerformanceOverview
             sessions={weekSummary.sessions}
             calories={totalCaloriesBurned}
+            activeCalorieTarget={activeCalorieTarget}
+            isRestDay={isRestDay}
             goal={5}
         />
       </motion.div>
@@ -191,7 +200,7 @@ export default function ActivityLog() {
 
             <WorkoutStreakCard streak={weekSummary.sessions} />
 
-            <WeeklyActivityChart />
+            <WeeklyActivityChart logs={weekLogs} />
 
             <div className="mt-2">
                 <h2 className="text-sm font-bold uppercase tracking-widest text-ft-faint mb-4 pl-1">AI Performance Insights</h2>

@@ -47,7 +47,7 @@ export default function BodyProgressMetrics({ weight, previousWeight, goalWeight
                 <div className={`absolute top-0 right-0 w-32 h-32 rounded-full blur-3xl -z-10 transition-colors duration-500 ${isLoss ? 'bg-ft-green/10 group-hover:bg-ft-green/20' : isGain ? 'bg-ft-gold/10 group-hover:bg-ft-gold/20' : 'bg-ft-ember/10 group-hover:bg-ft-ember/20'}`} />
                 <div className="flex items-start justify-between">
                     <div>
-                       <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-2">Last 30 Days</div>
+                       <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-2">30-Day Weight Change</div>
                        <div className="flex items-baseline gap-1">
                            {delta !== 0 && <span className={`text-2xl font-bold ${deltaColor} mr-1`}>{deltaSign}</span>}
                            <span className="text-4xl font-display font-bold text-ft-text tracking-tight">{delta !== 0 ? Math.abs(delta) : '0'}</span>

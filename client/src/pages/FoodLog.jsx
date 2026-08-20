@@ -156,6 +156,7 @@ export default function FoodLog() {
                 protein={totals.protein}
                 carbs={totals.carbs}
                 fat={totals.fat}
+                targets={nutritionTarget}
             />
         </div>
       </motion.div>

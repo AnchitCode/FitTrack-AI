@@ -86,6 +86,10 @@ export default function WeightTracker() {
   const latest = logs?.length ? logs[logs.length - 1] : null;
   const previous = logs?.length > 1 ? logs[logs.length - 2] : null;
 
+  // For a new user with no WeightLog entries, fall back to the baseline weight
+  // from the fitness profile so "Current Weight" and "Goal Target" still display.
+  const currentWeight = latest?.weight ?? fitnessProfile?.baselineWeightKg ?? null;
+
   const chart = useMemo(
     () => ({
       labels: series.map((d) => d.label),
@@ -193,8 +197,24 @@ export default function WeightTracker() {
         transition={{ duration: 0.5, ease: "easeOut" }}
       >
         <BodyProgressMetrics
-            weight={latest?.weight}
-            previousWeight={logs.length > 30 ? logs[logs.length-30]?.weight : logs[0]?.weight}
+            weight={currentWeight}
+            previousWeight={(() => {
+              if (!logs || logs.length === 0) return undefined;
+              const thirtyDaysAgo = new Date();
+              thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+              // Find the log entry closest to 30 calendar days ago
+              let closest = logs[0];
+              let closestDiff = Infinity;
+              for (const log of logs) {
+                const logDate = new Date(log.date);
+                const diff = Math.abs(logDate - thirtyDaysAgo);
+                if (diff < closestDiff) {
+                  closestDiff = diff;
+                  closest = log;
+                }
+              }
+              return closest?.weight;
+            })()}
             goalWeight={goalWeight}
         />
       </motion.div>
@@ -227,7 +247,7 @@ export default function WeightTracker() {
             </div>
 
             <MilestoneTracker
-                currentWeight={latest?.weight}
+                currentWeight={currentWeight}
                 goalWeight={goalWeight}
                 startWeight={startWeight}
             />
@@ -243,13 +263,13 @@ export default function WeightTracker() {
             <WeightLoggingCard
                 weightInput={weightInput}
                 setWeightInput={setWeightInput}
-                previousWeight={latest?.weight}
+                previousWeight={currentWeight}
                 onAdd={add}
                 saving={saving}
             />
 
             <GoalProgressCard
-                currentWeight={latest?.weight}
+                currentWeight={currentWeight}
                 goalWeight={goalWeight}
                 startWeight={startWeight}
             />

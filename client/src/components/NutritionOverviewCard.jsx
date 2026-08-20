@@ -15,7 +15,7 @@ const IconFat = () => (
 );
 
 function HorizontalMetricCard({ value, target, label, unit, icon, color, colorEnd }) {
-  const pct = Math.max(0, Math.min(100, Math.round((value / target) * 100) || 0));
+  const pct = target > 0 ? Math.max(0, Math.min(100, Math.round((value / target) * 100) || 0)) : 0;
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -81,7 +81,7 @@ function HorizontalMetricCard({ value, target, label, unit, icon, color, colorEn
             {value.toLocaleString()} <span className="text-xs font-semibold text-ft-muted font-sans">{unit}</span>
           </div>
           <div className="text-[11px] font-medium text-ft-faint mt-1.5">
-            of {target.toLocaleString()} {unit}
+            of {target > 0 ? target.toLocaleString() : "—"} {unit}
           </div>
         </div>
       </div>
@@ -101,10 +101,10 @@ function HorizontalMetricCard({ value, target, label, unit, icon, color, colorEn
 }
 
 export default function NutritionOverviewCard({ calories, protein, carbs, fat, targets = {} }) {
-  const tCal = targets.calories || 2000;
-  const tPro = targets.protein || 120;
-  const tCarb = targets.carbs || 250;
-  const tFat = targets.fat || 70;
+  const tCal = targets?.targetCalories || 0;
+  const tPro = targets?.proteinG || 0;
+  const tCarb = targets?.carbsG || 0;
+  const tFat = targets?.fatG || 0;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
