@@ -1,61 +1,1132 @@
 [
-  { "activityName": "Walking (slow)", "met": 2.5, "category": "cardio" },
-  { "activityName": "Walking (brisk)", "met": 4.3, "category": "cardio" },
-  { "activityName": "Jogging", "met": 7.0, "category": "cardio" },
-  { "activityName": "Running (8 km/h)", "met": 8.3, "category": "cardio" },
-  { "activityName": "Running (10 km/h)", "met": 9.8, "category": "cardio" },
-  { "activityName": "Cycling (leisure)", "met": 4.0, "category": "cardio" },
-  { "activityName": "Cycling (moderate)", "met": 6.8, "category": "cardio" },
-  { "activityName": "Cycling (vigorous)", "met": 10.0, "category": "cardio" },
-  { "activityName": "Swimming (light)", "met": 6.0, "category": "sports" },
-  { "activityName": "Swimming (vigorous)", "met": 9.5, "category": "sports" },
-
-  { "activityName": "Jump rope (slow)", "met": 8.8, "category": "cardio" },
-  { "activityName": "Jump rope (fast)", "met": 12.3, "category": "cardio" },
-  { "activityName": "Elliptical trainer", "met": 5.0, "category": "cardio" },
-  { "activityName": "Stair climbing", "met": 8.8, "category": "cardio" },
-  { "activityName": "Rowing machine (moderate)", "met": 7.0, "category": "cardio" },
-  { "activityName": "Rowing machine (vigorous)", "met": 8.5, "category": "cardio" },
-  { "activityName": "Treadmill (incline walk)", "met": 6.0, "category": "cardio" },
-  { "activityName": "Hiking", "met": 6.0, "category": "cardio" },
-  { "activityName": "Dancing (aerobic)", "met": 6.5, "category": "cardio" },
-  { "activityName": "Zumba", "met": 7.3, "category": "cardio" },
-
-  { "activityName": "Yoga (hatha)", "met": 2.5, "category": "mobility" },
-  { "activityName": "Yoga (power)", "met": 4.0, "category": "mobility" },
-  { "activityName": "Pilates", "met": 3.0, "category": "mobility" },
-  { "activityName": "Stretching", "met": 2.3, "category": "mobility" },
-
-  { "activityName": "Weight training (light)", "met": 3.5, "category": "strength" },
-  { "activityName": "Weight training (moderate)", "met": 5.0, "category": "strength" },
-  { "activityName": "Weight training (vigorous)", "met": 6.0, "category": "strength" },
-  { "activityName": "Bodyweight workout", "met": 4.0, "category": "strength" },
-  { "activityName": "Push ups", "met": 3.8, "category": "strength" },
-  { "activityName": "Squats", "met": 5.0, "category": "strength" },
-  { "activityName": "Lunges", "met": 4.5, "category": "strength" },
-  { "activityName": "Plank", "met": 3.3, "category": "strength" },
-  { "activityName": "Pull ups", "met": 5.5, "category": "strength" },
-  { "activityName": "Deadlifts", "met": 6.0, "category": "strength" },
-
-  { "activityName": "Football (soccer)", "met": 7.0, "category": "sports" },
-  { "activityName": "Basketball", "met": 8.0, "category": "sports" },
-  { "activityName": "Tennis (singles)", "met": 8.0, "category": "sports" },
-  { "activityName": "Badminton", "met": 5.5, "category": "sports" },
-  { "activityName": "Cricket", "met": 4.8, "category": "sports" },
-  { "activityName": "Volleyball", "met": 4.0, "category": "sports" },
-  { "activityName": "Table tennis", "met": 4.0, "category": "sports" },
-  { "activityName": "Boxing (training)", "met": 7.8, "category": "sports" },
-  { "activityName": "Martial arts", "met": 10.3, "category": "sports" },
-  { "activityName": "Skipping (general)", "met": 10.0, "category": "cardio" },
-
-  { "activityName": "Rowing (on water)", "met": 7.0, "category": "sports" },
-  { "activityName": "Kayaking", "met": 5.0, "category": "sports" },
-  { "activityName": "Climbing (indoor)", "met": 8.0, "category": "sports" },
-  { "activityName": "Skateboarding", "met": 5.0, "category": "sports" },
-  { "activityName": "Jumping jacks", "met": 8.0, "category": "cardio" },
-  { "activityName": "Burpees", "met": 8.0, "category": "cardio" },
-  { "activityName": "HIIT (general)", "met": 8.5, "category": "cardio" },
-  { "activityName": "Kickboxing", "met": 7.5, "category": "sports" },
-  { "activityName": "Outdoor cycling (hilly)", "met": 8.5, "category": "cardio" },
-  { "activityName": "Walking (treadmill)", "met": 3.0, "category": "cardio" }
+  {
+    "activityName": "Ab Wheel Rollout",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Arnold Press",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Badminton",
+    "met": 5.5,
+    "category": "sports"
+  },
+  {
+    "activityName": "Barbell Bench Press",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Barbell Curl",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Barbell Row",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Barbell Squat",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Basketball",
+    "met": 8,
+    "category": "sports"
+  },
+  {
+    "activityName": "Battle Ropes",
+    "met": 6,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Bear Crawl",
+    "met": 8,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Bent Over Lateral Raises",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Bicycle Crunches",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Bodyweight Lunge",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Bodyweight Squat",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Bodyweight workout",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Box Jumps",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Boxing (training)",
+    "met": 7.8,
+    "category": "sports"
+  },
+  {
+    "activityName": "Bulgarian Split Squat",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Burpees",
+    "met": 8,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Cable Crossover",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Cable Curl",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Cable Pull Throughs",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Cable Woodchoppers",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Calf Raises",
+    "met": 3.0,
+    "category": "strength"
+  },
+  {
+    "activityName": "Chest Press Machine",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Chin-ups",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Clean and Jerk",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Climbing (indoor)",
+    "met": 8,
+    "category": "sports"
+  },
+  {
+    "activityName": "Close Grip Bench Press",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Concentration Curl",
+    "met": 3.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Cricket",
+    "met": 4.8,
+    "category": "sports"
+  },
+  {
+    "activityName": "Cross-body Hammer Curl",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Crunches",
+    "met": 3.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Cycling (leisure)",
+    "met": 4,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Cycling (moderate)",
+    "met": 6.8,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Cycling (vigorous)",
+    "met": 10,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Dancing (aerobic)",
+    "met": 6.5,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Dead Hang",
+    "met": 3.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Deadlift",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Decline Barbell Bench Press",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Decline Push-ups",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Diamond Push-ups",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Dips (Chest)",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Dips (Triceps)",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Donkey Kicks",
+    "met": 3.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Dumbbell Bench Press",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Dumbbell Bicep Curl",
+    "met": 3.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Dumbbell Chest Fly",
+    "met": 4.0,
+    "category": "strength"
+  },
+  {
+    "activityName": "Dumbbell Curl",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Dumbbell Flyes",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Dumbbell Lateral Raise",
+    "met": 3.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Dumbbell Overhead Press",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Dumbbell Romanian Deadlift",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Dumbbell Row",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Dumbbell Shoulder Press",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Dumbbell Shrugs",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Dumbbell Snatch",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Elliptical trainer",
+    "met": 5,
+    "category": "cardio"
+  },
+  {
+    "activityName": "EZ Bar Curl",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Face Pulls",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Farmer's Walk",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Fire Hydrants",
+    "met": 3.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Flutter Kicks",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Foam Rolling",
+    "met": 2,
+    "category": "mobility"
+  },
+  {
+    "activityName": "Football (American)",
+    "met": 8,
+    "category": "sports"
+  },
+  {
+    "activityName": "Football (soccer)",
+    "met": 7,
+    "category": "sports"
+  },
+  {
+    "activityName": "Front Raises",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Front Squat",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Gardening",
+    "met": 3.5,
+    "category": "other"
+  },
+  {
+    "activityName": "Glute Bridge",
+    "met": 3.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Glute Bridges",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Goblet Squat",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Golf",
+    "met": 4.3,
+    "category": "sports"
+  },
+  {
+    "activityName": "Good Mornings",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Hack Squat",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Hammer Curl",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Handball",
+    "met": 8,
+    "category": "sports"
+  },
+  {
+    "activityName": "Hanging Leg Raises",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Heavy Bag (Boxing)",
+    "met": 5.5,
+    "category": "sports"
+  },
+  {
+    "activityName": "HIIT (general)",
+    "met": 8.5,
+    "category": "cardio"
+  },
+  {
+    "activityName": "High Knees",
+    "met": 8,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Hiking",
+    "met": 6,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Hiking (steep incline)",
+    "met": 8,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Hip Abduction Machine",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Hip Adduction Machine",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Hip Thrusts",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Household Cleaning",
+    "met": 3.3,
+    "category": "other"
+  },
+  {
+    "activityName": "Hyperextensions",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Ice Skating",
+    "met": 7,
+    "category": "sports"
+  },
+  {
+    "activityName": "Incline Barbell Bench Press",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Incline Dumbbell Bench Press",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Incline Push-ups",
+    "met": 3.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Jogging",
+    "met": 7,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Jump Lunges",
+    "met": 8,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Jump rope (fast)",
+    "met": 12.3,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Jump rope (moderate)",
+    "met": 10,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Jump rope (slow)",
+    "met": 8.8,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Jumping Jacks",
+    "met": 8,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Kayaking",
+    "met": 5,
+    "category": "sports"
+  },
+  {
+    "activityName": "Kettlebell Clean and Press",
+    "met": 6.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Kettlebell Goblet Squat",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Kettlebell Swings",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Kettlebell Turkish Get-Up",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Kickboxing",
+    "met": 7.5,
+    "category": "sports"
+  },
+  {
+    "activityName": "Knee Raises",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Landmine Press",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Landmine Row",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Lat Pulldown",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Lateral Raises",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Leg Curls",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Leg Extensions",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Leg Press",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Leg Raises",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Lunges",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Machine Row",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Machine Shoulder Press",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Martial arts",
+    "met": 10.3,
+    "category": "sports"
+  },
+  {
+    "activityName": "Medicine Ball Slams",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Mixed Martial Arts (MMA)",
+    "met": 9,
+    "category": "sports"
+  },
+  {
+    "activityName": "Mobility Flow",
+    "met": 2.5,
+    "category": "mobility"
+  },
+  {
+    "activityName": "Mountain Climbers",
+    "met": 6,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Moving Furniture",
+    "met": 5.8,
+    "category": "other"
+  },
+  {
+    "activityName": "Muscle-ups",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Outdoor cycling (hilly)",
+    "met": 8.5,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Overhead Press",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Overhead Tricep Extension",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Pec Deck Machine",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Pendlay Row",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Pilates",
+    "met": 3,
+    "category": "mobility"
+  },
+  {
+    "activityName": "Pistol Squats",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Plank",
+    "met": 3.3,
+    "category": "strength"
+  },
+  {
+    "activityName": "Plank (side)",
+    "met": 3.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Power Clean",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Preacher Curl",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Pull-ups",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Push Press",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Push-ups",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Racquetball",
+    "met": 7,
+    "category": "sports"
+  },
+  {
+    "activityName": "Renegade Rows",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Resistance Band Exercises",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Reverse Fly",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Reverse Lunges",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Reverse Pec Deck",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Romanian Deadlift",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Rowing (on water)",
+    "met": 7,
+    "category": "sports"
+  },
+  {
+    "activityName": "Rowing machine (moderate)",
+    "met": 7,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Rowing machine (vigorous)",
+    "met": 8.5,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Rugby",
+    "met": 8.3,
+    "category": "sports"
+  },
+  {
+    "activityName": "Running (10 km/h)",
+    "met": 9.8,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Running (12 km/h)",
+    "met": 11.5,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Running (8 km/h)",
+    "met": 8.3,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Russian Twists",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Scissor Kicks",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Seated Cable Row",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Seated Calf Raises",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Shoulder Press Machine",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Shrugs",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Sit-ups",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Skateboarding",
+    "met": 5,
+    "category": "sports"
+  },
+  {
+    "activityName": "Skiing (cross-country)",
+    "met": 9,
+    "category": "sports"
+  },
+  {
+    "activityName": "Skiing (downhill)",
+    "met": 6,
+    "category": "sports"
+  },
+  {
+    "activityName": "Skipping (general)",
+    "met": 10,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Skull Crushers",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Sled Pull",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Sled Push",
+    "met": 6.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Smith Machine Squat",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Snatch",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Snowboarding",
+    "met": 5.3,
+    "category": "sports"
+  },
+  {
+    "activityName": "Speed Bag (Boxing)",
+    "met": 4.5,
+    "category": "sports"
+  },
+  {
+    "activityName": "Spider Curls",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Spin Class",
+    "met": 8.5,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Sprint Intervals",
+    "met": 12,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Squats",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Stair climbing",
+    "met": 8.8,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Standing Calf Raises",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Stationary Bike (moderate)",
+    "met": 6.8,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Stationary Bike (vigorous)",
+    "met": 10.5,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Step-ups",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Stiff Leg Deadlift",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Straight Arm Pulldown",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Stretching",
+    "met": 2.3,
+    "category": "mobility"
+  },
+  {
+    "activityName": "Sumo Deadlift",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Sumo Squat",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Superman Hold",
+    "met": 3.0,
+    "category": "strength"
+  },
+  {
+    "activityName": "Surfing",
+    "met": 6,
+    "category": "sports"
+  },
+  {
+    "activityName": "Swimming (butterfly)",
+    "met": 11,
+    "category": "sports"
+  },
+  {
+    "activityName": "Swimming (freestyle, fast)",
+    "met": 9.8,
+    "category": "sports"
+  },
+  {
+    "activityName": "Swimming (freestyle, moderate)",
+    "met": 7,
+    "category": "sports"
+  },
+  {
+    "activityName": "Swimming (light)",
+    "met": 6,
+    "category": "sports"
+  },
+  {
+    "activityName": "Swimming (vigorous)",
+    "met": 9.5,
+    "category": "sports"
+  },
+  {
+    "activityName": "T-Bar Row",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Table tennis",
+    "met": 4,
+    "category": "sports"
+  },
+  {
+    "activityName": "Tai Chi",
+    "met": 3,
+    "category": "mobility"
+  },
+  {
+    "activityName": "Tennis (doubles)",
+    "met": 6,
+    "category": "sports"
+  },
+  {
+    "activityName": "Tennis (singles)",
+    "met": 8,
+    "category": "sports"
+  },
+  {
+    "activityName": "Thrusters",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Tire Flips",
+    "met": 8,
+    "category": "strength"
+  },
+  {
+    "activityName": "Trap Bar Deadlift",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Treadmill (incline walk)",
+    "met": 6,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Treadmill (sprints)",
+    "met": 11,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Tricep Dips (Bench)",
+    "met": 4.0,
+    "category": "strength"
+  },
+  {
+    "activityName": "Tricep Kickbacks",
+    "met": 3.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Tricep Pushdown",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "TRX Rows",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Upright Row",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "V-ups",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Volleyball",
+    "met": 4,
+    "category": "sports"
+  },
+  {
+    "activityName": "Walking (brisk)",
+    "met": 4.3,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Walking (slow)",
+    "met": 2.5,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Walking (treadmill)",
+    "met": 3,
+    "category": "cardio"
+  },
+  {
+    "activityName": "Wall Balls",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Wall Sit",
+    "met": 4,
+    "category": "strength"
+  },
+  {
+    "activityName": "Water Polo",
+    "met": 10,
+    "category": "sports"
+  },
+  {
+    "activityName": "Weight training (light)",
+    "met": 3.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Weight training (moderate)",
+    "met": 5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Weight training (vigorous)",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Wide Grip Pull-ups",
+    "met": 5.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Windshield Wipers",
+    "met": 4.5,
+    "category": "strength"
+  },
+  {
+    "activityName": "Wrestling",
+    "met": 6,
+    "category": "sports"
+  },
+  {
+    "activityName": "Wrist Curls",
+    "met": 3,
+    "category": "strength"
+  },
+  {
+    "activityName": "Yoga (hatha)",
+    "met": 2.5,
+    "category": "mobility"
+  },
+  {
+    "activityName": "Yoga (hot / Bikram)",
+    "met": 4,
+    "category": "mobility"
+  },
+  {
+    "activityName": "Yoga (power)",
+    "met": 4,
+    "category": "mobility"
+  },
+  {
+    "activityName": "Yoga (vinyasa)",
+    "met": 3.5,
+    "category": "mobility"
+  },
+  {
+    "activityName": "Zercher Squat",
+    "met": 6,
+    "category": "strength"
+  },
+  {
+    "activityName": "Zumba",
+    "met": 7.3,
+    "category": "cardio"
+  }
 ]

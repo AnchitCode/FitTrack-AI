@@ -8,7 +8,7 @@
  */
 
 const exerciseLibrary = require("../data/exerciseLibrary.json");
-const { startOfWeekMonday, dateKey, nextMondayStr } = require("./dateUtils");
+const { startOfWeekMonday, dateKey, nextMondayStr, startOfWeekMondayStr } = require("./dateUtils");
 
 // ── Weekday mapping ──
 const WEEKDAY_INDEX = {
@@ -420,8 +420,9 @@ function generateWorkoutPlan({
   const { templateId, template } = selectTemplate(availableWorkoutDays.length, goal);
   const days = buildPlanDays(template, availableWorkoutDays);
 
-  // Compute startDate as the next upcoming Monday (or today if Monday)
-  const startDate = nextMondayStr(referenceDate || new Date(), timezone);
+  // Compute startDate as the Monday of the current week so that the plan
+  // covers today even when the user creates a profile mid-week.
+  const startDate = startOfWeekMondayStr(referenceDate || new Date(), timezone);
 
   // Generate SHA-256 fingerprint from all plan-relevant profile fields
   const crypto = require("crypto");
