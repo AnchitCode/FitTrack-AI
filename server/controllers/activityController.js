@@ -64,7 +64,42 @@ async function getTodayActivity(req, res) {
   });
 
   const totalCaloriesBurned = logs.reduce((sum, l) => sum + (l.caloriesBurned || 0), 0);
-  return res.json({ logs, totalCaloriesBurned, start, end });
+
+  // Get active calorie target for today from WorkoutPlanWeek
+  let activeCalorieTarget = null;
+  let isRestDay = true;
+  try {
+    const WorkoutPlan = require("../models/WorkoutPlan");
+    const WorkoutPlanWeek = require("../models/WorkoutPlanWeek");
+    const UserFitnessProfile = require("../models/UserFitnessProfile");
+    const { toLocalDateString, startOfWeekMondayStr } = require("../services/dateUtils");
+
+    const profile = await UserFitnessProfile.findOne({ userId: req.user.id });
+    const timezone = profile?.timezone || "UTC";
+    const todayStr = toLocalDateString(new Date(), timezone);
+    const weekStart = startOfWeekMondayStr(new Date(), timezone);
+
+    const plan = await WorkoutPlan.findOne({ userId: req.user.id, status: "active" });
+    if (plan) {
+      const week = await WorkoutPlanWeek.findOne({ userId: req.user.id, planId: plan._id, weekStartDate: weekStart });
+      const todayScheduled = week?.scheduledDays?.find(d => d.scheduledDateLocal === todayStr);
+      if (todayScheduled && todayScheduled.activeCalorieTarget != null) {
+        activeCalorieTarget = todayScheduled.activeCalorieTarget;
+        isRestDay = false;
+      }
+    }
+  } catch (_) {
+    // Non-critical — if lookup fails, just skip it
+  }
+
+  return res.json({
+    logs,
+    totalCaloriesBurned,
+    activeCalorieTarget,
+    isRestDay,
+    start,
+    end,
+  });
 }
 
 async function getActivityHistory(req, res) {

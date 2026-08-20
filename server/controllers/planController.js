@@ -12,6 +12,7 @@ const WorkoutPlan = require("../models/WorkoutPlan");
 const WorkoutPlanWeek = require("../models/WorkoutPlanWeek");
 const UserFitnessProfile = require("../models/UserFitnessProfile");
 const { generateWorkoutPlan, generateWeekSchedule } = require("../services/planEngine");
+const { calculateWeekActiveCalorieTargets } = require("../services/activeCalorieEngine");
 const { runSafetyChecks } = require("../services/safetyChecks");
 const { getCurrentWeight } = require("../services/progressService");
 const { dateKey, startOfWeekMondayStr, toLocalDateString } = require("../services/dateUtils");
@@ -389,13 +390,43 @@ async function generatePlan(req, res) {
         timezone
       );
 
+      // Calculate active calorie targets for each scheduled day
+      const exerciseLibrary = require("../data/exerciseLibrary.json");
+      const exerciseLibraryMap = {};
+      for (const ex of exerciseLibrary.exercises) {
+        exerciseLibraryMap[ex.id] = ex;
+      }
+
+      const enrichedScheduledDays = weekSchedule.scheduledDays.map(sd => {
+        const planDay = newPlanDoc.days.find(d => d._id.toString() === sd.planDayId.toString());
+        return {
+          ...sd,
+          exercises: planDay?.exercises || [],
+          isRestDay: planDay?.isRestDay || false,
+        };
+      });
+
+      const acResult = calculateWeekActiveCalorieTargets({
+        scheduledDays: enrichedScheduledDays,
+        planDays: newPlanDoc.days.map(d => d.toObject ? d.toObject() : d),
+        weightKg,
+        exerciseLibraryMap,
+      });
+
+      // Apply active calorie targets to scheduled days
+      const finalScheduledDays = weekSchedule.scheduledDays.map(sd => {
+        const acDay = acResult.dailyTargets.find(d => d.scheduledDateLocal === sd.scheduledDateLocal);
+        return { ...sd, activeCalorieTarget: acDay?.activeCalorieTarget || null };
+      });
+
       const firstWeekDoc = new WorkoutPlanWeek({
         userId: req.user.id,
         planId: newPlanDoc._id,
         planVersion: newPlanDoc.planVersion,
         weekStartDate: weekSchedule.weekStartDate,
         planWeekNumber: 1,
-        scheduledDays: weekSchedule.scheduledDays,
+        weeklyActiveCalorieTarget: acResult.weeklyTotal,
+        scheduledDays: finalScheduledDays,
       });
       await firstWeekDoc.save(session ? { session } : undefined);
 

@@ -21,8 +21,10 @@ const ActivityLog = require("../models/ActivityLog");
 const FoodLog = require("../models/FoodLog");
 const WeightLog = require("../models/WeightLog");
 const VisionSession = require("../models/VisionSession");
+const GoalTarget = require("../models/GoalTarget");
 const { startOfDay, endOfDay, startOfWeekMonday, dateKey, toLocalDateString, startOfWeekMondayStr } = require("../services/dateUtils");
 const { generateWeekSchedule } = require("../services/planEngine");
+const { calculateObservedRate, recalculateTimeline } = require("../services/goalTargetEngine");
 
 // ────────────────────────────────────────────────
 // 1. Setup Status  (source: UserFitnessProfile)
@@ -300,12 +302,14 @@ async function getCoachToday(req, res) {
   const profile = await UserFitnessProfile.findOne({ userId });
   const timezone = profile?.timezone || "UTC";
 
-  const [setup, todayWorkout, nutrition, weekAdherence, stats] = await Promise.all([
+  const [setup, todayWorkout, nutrition, weekAdherence, stats, activeCalories, goalTargetSummary] = await Promise.all([
     getSetupStatus(userId),
     getTodayWorkoutData(userId, timezone),
     getNutritionData(userId),
     getWeekAdherence(userId),
     getStats(userId),
+    getActiveCalorieData(userId, timezone),
+    getGoalTargetSummary(userId),
   ]);
 
   const insight = generateInsight(setup, nutrition, stats, weekAdherence);
@@ -320,8 +324,109 @@ async function getCoachToday(req, res) {
     nutrition,
     weekAdherence,
     stats,
+    activeCalories,
+    goalTarget: goalTargetSummary,
     insight,
   });
+}
+
+// ────────────────────────────────────────────────
+// 7. Active Calorie Data  (source: WorkoutPlanWeek + ActivityLog)
+// ────────────────────────────────────────────────
+
+async function getActiveCalorieData(userId, timezone = "UTC") {
+  const todayStart = startOfDay(new Date());
+  const todayEnd = endOfDay(new Date());
+  const todayStr = toLocalDateString(new Date(), timezone);
+
+  const plan = await WorkoutPlan.findOne({ userId, status: "active" });
+  if (!plan) {
+    return { hasTarget: false, target: null, actual: 0, pct: 0, remaining: 0, isRestDay: true };
+  }
+
+  const weekStart = startOfWeekMondayStr(new Date(), timezone);
+  const week = await WorkoutPlanWeek.findOne({ userId, planId: plan._id, weekStartDate: weekStart });
+
+  // Find today's scheduled day
+  const todayScheduled = week?.scheduledDays?.find(d => d.scheduledDateLocal === todayStr);
+
+  // If no scheduled workout or rest day → rest day
+  if (!todayScheduled || todayScheduled.activeCalorieTarget == null) {
+    // Still get actual activity data for today
+    const todayActivities = await ActivityLog.find({ userId, date: { $gte: todayStart, $lte: todayEnd } });
+    const actual = todayActivities.reduce((sum, a) => sum + (a.caloriesBurned || 0), 0);
+    return { hasTarget: false, target: null, actual, pct: 0, remaining: 0, isRestDay: true };
+  }
+
+  // Training day — get actual burned from ActivityLog
+  const todayActivities = await ActivityLog.find({ userId, date: { $gte: todayStart, $lte: todayEnd } });
+  const actual = todayActivities.reduce((sum, a) => sum + (a.caloriesBurned || 0), 0);
+  const target = todayScheduled.activeCalorieTarget;
+  const pct = target > 0 ? Math.round((actual / target) * 100) : 0;
+  const remaining = Math.max(0, target - actual);
+
+  return {
+    hasTarget: true,
+    target,
+    actual,
+    pct,
+    remaining,
+    isRestDay: false,
+    weeklyTarget: week?.weeklyActiveCalorieTarget || 0,
+  };
+}
+
+// ────────────────────────────────────────────────
+// 8. Goal Target Summary  (source: GoalTarget + WeightLog)
+// ────────────────────────────────────────────────
+
+async function getGoalTargetSummary(userId) {
+  const goalTarget = await GoalTarget.findOne({ userId, isActive: true });
+  if (!goalTarget) return null;
+
+  // Get latest weight for live data
+  const latestWeight = await WeightLog.findOne({ userId }).sort({ date: -1 });
+  const currentWeight = latestWeight?.weight || goalTarget.startWeightKg;
+
+  if (!goalTarget.hasTimeline) {
+    return {
+      goalType: goalTarget.goalType,
+      fitnessGoal: goalTarget.fitnessGoal,
+      startWeightKg: goalTarget.startWeightKg,
+      currentWeightKg: currentWeight,
+      targetWeightKg: goalTarget.targetWeightKg,
+      hasTimeline: false,
+    };
+  }
+
+  // Get observed rate
+  const since = new Date();
+  since.setDate(since.getDate() - 60);
+  const recentWeights = await WeightLog.find({ userId, date: { $gte: since } }).sort({ date: 1 });
+  const observedRate = calculateObservedRate(
+    recentWeights.map(l => ({ weight: l.weight, date: l.date }))
+  );
+
+  const timeline = recalculateTimeline({
+    currentWeightKg: currentWeight,
+    targetWeightKg: goalTarget.targetWeightKg,
+    goalType: goalTarget.goalType,
+    observedRatePerWeek: observedRate,
+    startDate: goalTarget.startDate,
+    startWeightKg: goalTarget.startWeightKg,
+  });
+
+  return {
+    goalType: goalTarget.goalType,
+    fitnessGoal: goalTarget.fitnessGoal,
+    startWeightKg: goalTarget.startWeightKg,
+    currentWeightKg: currentWeight,
+    targetWeightKg: goalTarget.targetWeightKg,
+    hasTimeline: true,
+    startDate: goalTarget.startDate,
+    estimatedWeeks: goalTarget.estimatedWeeks,
+    ...timeline,
+  };
 }
 
 module.exports = {
@@ -332,5 +437,7 @@ module.exports = {
   getNutritionData,
   getWeekAdherence,
   getStats,
+  getActiveCalorieData,
+  getGoalTargetSummary,
   generateInsight,
 };
