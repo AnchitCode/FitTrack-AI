@@ -8,6 +8,8 @@ const FoodLog = require("../models/FoodLog");
 const WeightLog = require("../models/WeightLog");
 const VisionSession = require("../models/VisionSession");
 const { dateKey } = require("../services/dateUtils");
+const ActivityLog = require("../models/ActivityLog");
+const GoalTarget = require("../models/GoalTarget");
 
 jest.mock("../models/WeeklyReview", () => {
   const mockFindOne = jest.fn();
@@ -32,6 +34,8 @@ jest.mock("../models/NutritionTarget");
 jest.mock("../models/FoodLog");
 jest.mock("../models/WeightLog");
 jest.mock("../models/VisionSession");
+jest.mock("../models/ActivityLog");
+jest.mock("../models/GoalTarget");
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -48,12 +52,26 @@ beforeEach(() => {
   });
 
   WorkoutPlanWeek.findOne.mockResolvedValue(null);
+  WorkoutPlanWeek.find.mockReturnValue({
+    sort: jest.fn().mockResolvedValue([
+      {
+        weekStartDate: "2026-07-13",
+        scheduledDays: [
+          { scheduledDateLocal: "2026-07-13" },
+          { scheduledDateLocal: "2026-07-15" },
+          { scheduledDateLocal: "2026-07-17" },
+        ],
+      },
+    ])
+  });
   NutritionTarget.find.mockReturnValue({
     sort: jest.fn().mockResolvedValue([])
   });
   FoodLog.find.mockResolvedValue([]);
   WeightLog.find.mockResolvedValue([]);
   VisionSession.find.mockResolvedValue([]);
+  ActivityLog.find.mockResolvedValue([]);
+  GoalTarget.findOne.mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -263,6 +281,11 @@ describe("reviewEngine", () => {
       // Just tests that if it exists, it ignores source data completely
       WeeklyReview.findOne.mockResolvedValue({ _id: "historical", workouts: { eligibleDays: 10 } });
       WorkoutPlanWeek.findOne.mockResolvedValue({ scheduledDays: [] }); // 0 days
+      WorkoutPlanWeek.find.mockReturnValue({
+        sort: jest.fn().mockResolvedValue([
+          { weekStartDate: "2026-07-13", scheduledDays: [{ scheduledDateLocal: "2026-07-13" }] },
+        ])
+      });
 
       const result = await generateLatestReview("u1");
       // Result returns historical data (eligibleDays: 10) instead of recalculating 0

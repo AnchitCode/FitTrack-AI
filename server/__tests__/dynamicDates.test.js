@@ -314,8 +314,8 @@ describe("Dynamic Date Generation", () => {
         timezone: "Asia/Kolkata",
       });
 
-      // In IST it's Sunday Aug 2 → next Monday = Aug 3
-      expect(result.planData.startDate).toBe("2026-08-03");
+      // In IST it's Sunday Aug 2 → current week Monday = Jul 27
+      expect(result.planData.startDate).toBe("2026-07-27");
     });
 
     it("leap year Feb 28 → Mar boundary", () => {
@@ -383,9 +383,10 @@ describe("Exact week anchoring regression cases", () => {
     expect(result.scheduledDays.find(d => d.dayLabel === "wednesday").scheduledDateLocal).toBe("2026-08-05");
   });
 
-  it("Sunday generation → startDate is next day (not next week)", () => {
-    // This is the exact bug scenario: generate on Sunday July 26
-    // startDate should be July 27 (next Monday), NOT Aug 3
+  it("Sunday generation → startDate is current week Monday (so today is included)", () => {
+    // Generate on Sunday July 26
+    // startDate should be July 20 (current week's Monday) so that
+    // users signing up mid-week see their remaining weekday workouts.
     const result = generateWorkoutPlan({
       goal: "lose_weight",
       availableWorkoutDays: ["monday", "wednesday", "friday"],
@@ -393,7 +394,7 @@ describe("Exact week anchoring regression cases", () => {
       timezone: "UTC",
     });
 
-    expect(result.planData.startDate).toBe("2026-07-27");
+    expect(result.planData.startDate).toBe("2026-07-20");
 
     // Week 1 should use startDate directly
     const plan = {
@@ -401,7 +402,7 @@ describe("Exact week anchoring regression cases", () => {
       days: result.planData.days.map((d, i) => ({ ...d, _id: "d" + i })),
     };
     const week1 = generateWeekSchedule(plan, 1, new Date("2026-07-26T17:52:00Z"), "UTC");
-    expect(week1.weekStartDate).toBe("2026-07-27");
-    expect(week1.scheduledDays[0].scheduledDateLocal).toBe("2026-07-27");
+    expect(week1.weekStartDate).toBe("2026-07-20");
+    expect(week1.scheduledDays[0].scheduledDateLocal).toBe("2026-07-20");
   });
 });
