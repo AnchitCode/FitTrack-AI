@@ -1,6 +1,10 @@
 import axios from "axios";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
+// VITE_API_URL should be the bare origin (e.g. https://fittrack-ai-ee42.onrender.com).
+// All backend routes are mounted under /api, so we always append it.
+const API_BASE_URL = import.meta.env.VITE_API_URL
+  ? `${import.meta.env.VITE_API_URL.replace(/\/+$/, "")}/api`
+  : "/api";
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
