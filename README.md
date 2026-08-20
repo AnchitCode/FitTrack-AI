@@ -11,12 +11,12 @@
 [![MongoDB](https://img.shields.io/badge/MongoDB-8.x-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![MediaPipe](https://img.shields.io/badge/MediaPipe-Pose_AI-4285F4?logo=google&logoColor=white)](https://developers.google.com/mediapipe)
 [![TailwindCSS](https://img.shields.io/badge/Tailwind-3.4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Jest](https://img.shields.io/badge/Tests-24_Suites-C21325?logo=jest&logoColor=white)](#-testing)
+[![Jest](https://img.shields.io/badge/Tests-23_Suites_|_320_Tests-C21325?logo=jest&logoColor=white)](#-testing)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ---
 
-*Most apps make you juggle one for food, one for workouts, one for weight, one for coaching. FitTrack AI is all of it — finally connected. It asks who you are and what you want, calculates real nutrition and workout targets from validated formulas, generates an actual weekly training plan, watches your reps through AI Vision, tracks progress against that plan — not just a log — and reviews your week with you, adjusting what comes next.*
+*Most apps make you juggle one for food, one for workouts, one for weight, one for coaching. FitTrack AI is all of it — finally connected. It asks who you are and what you want, calculates real nutrition and workout targets from validated formulas, generates an actual weekly training plan with per-day active calorie targets, watches your reps through AI Vision, tracks progress against that plan — not just a log — reviews your week with you, and generates the next week's plan with intelligent adaptations.*
 
 </div>
 
@@ -28,10 +28,12 @@
 |---|---|
 | 🤖 **AI Vision Trainer** | Real-time pose detection via MediaPipe — counts reps, checks form, overlays a color-coded skeleton, and coaches you by voice. **100% client-side** — no video data ever leaves your browser. |
 | 🎯 **Personalized Targets** | Deterministic BMR (Mifflin-St Jeor) → TDEE → calorie & macro targets. No AI guessing — every number is a transparent, safety-checked **estimate**. |
-| 🗓️ **Real Workout Plans** | Template-based plans (2–4 day splits) scheduled to actual calendar dates in your timezone, with rest days explicitly protected. |
-| 📈 **Weekly Review** | Deterministic nutrition adherence, workout completion, weight trend, and Vision form analysis — with rule-based, transparent recommendations. |
+| 🗓️ **Real Workout Plans** | Template-based plans (2–4 day splits) scheduled to actual calendar dates in your timezone, with MET-based active calorie targets per training day. |
+| 🔄 **Weekly Lifecycle** | Complete your week → review performance → get adapted next-week plan with micro-progressions. Plans generated one week at a time, not one fixed plan forever. |
+| 📈 **Weekly Review** | Nutrition adherence, workout completion, active calorie tracking, weight trend, goal progress, and Vision form analysis — all deterministic with transparent recommendations. |
+| 🎯 **Goal Timeline** | Estimated journey duration with conservative weekly rate targets (0.35 kg/wk loss, 0.2 kg/wk gain), dynamically recalculated from observed progress. |
 | 🧠 **AI Coach** | Natural-language explanations and plan adjustment proposals powered by Google Gemini — always proposed first, never auto-applied, with template fallback. |
-| 🧭 **Guided Onboarding** | 5-step wizard: goal → body basics → lifestyle & schedule → health screening → review. Save-and-resume at any step. |
+| 🧭 **Zero-Config Onboarding** | 5-step wizard → auto-generates nutrition targets, goal timeline, and Week 1 plan. Dashboard is fully operational on first visit — no manual steps. |
 
 ---
 
@@ -60,12 +62,15 @@
 </details>
 
 <details>
-<summary><strong>🗓️ Real Workout Plans</strong></summary>
+<summary><strong>🗓️ Real Workout Plans + Active Calorie Targets</strong></summary>
 
 - Plans built from reviewed, structured templates (2-day and 3-day full-body, 3-day and 4-day intermediate splits) matched to your experience and schedule
 - Every planned day is scheduled to a real, local calendar date in your timezone — not just "Monday" in the abstract
+- **Active calorie targets** calculated per training day using MET values from the exercise library — rest days have no target (displayed as "Rest Day")
+- Plans are generated **one week at a time** — the next week is created after you complete a weekly review, with micro-progressions based on your adherence
 - Rest days are protected and shown explicitly — the plan never quietly schedules over them
 - Vision-supported exercises (squats, push-ups, bicep curls, lunges) are flagged in the plan for direct AI Vision integration
+- 200+ exercises in the library with MET values, categories, equipment, and muscle group metadata
 
 </details>
 
@@ -91,17 +96,23 @@
 <details>
 <summary><strong>🧑‍🏫 Daily Coach Dashboard</strong></summary>
 
-- One dashboard, not two: today's plan, nutrition progress, workout completion, weekly adherence, weight trend, and one prioritized insight — all in one place
+- One dashboard, not two: today's plan, nutrition progress, workout completion, active calorie progress, goal timeline, weekly adherence, weight trend, and one prioritized insight — all in one place
+- **Exercise-level workout tracking** — shows "2 of 5 completed" per exercise, not just binary workout done/not-done
+- **Active calorie progress** — live tracking of calories burned against today's MET-based target
 - A single deterministic "next best action" — log a meal, start today's workout, or check in your weight, based on what's actually missing today
 - Setup checklist and clear "not set" states for anyone who hasn't finished onboarding — no fake numbers, ever
 
 </details>
 
 <details>
-<summary><strong>📈 Weekly Review</strong></summary>
+<summary><strong>📈 Weekly Review + Next-Week Generation</strong></summary>
 
-- A deterministic, template-based summary of your week: nutrition adherence, workout completion, weight trend, and Vision performance
+- A deterministic, template-based summary of your week: nutrition adherence, workout completion, active calorie adherence, weight trend, goal progress, and Vision performance
+- **Active calorie breakdown**: planned vs. actual per training day, with weekly adherence percentage
+- **Goal progress tracking**: current weight vs. target, progress percentage, dynamically recalculated timeline
 - Rule-based recommendations (keep the plan, adjust volume, focus on protein, consider recalculating) — the logic is transparent, not a black box
+- **Generate Next Week** — one button to create your next week's adapted plan with micro-progressions based on this week's review
+- Adaptation engine determines progression type: maintain (fix adherence first), progress (+1 rep/set), deload (reduce volume), or adjust (modify targets)
 - Clear "not enough data yet" states instead of a review built on thin air
 - Idempotent generation — refreshing or revisiting never creates a duplicate review for the same week
 
@@ -130,11 +141,12 @@
 - Smart exercise search with category filtering (cardio, strength, sports, mobility)
 - Auto-calculates calories burned using the **MET formula**: `MET × weight × duration × 0.0175`
 - Pulls your latest logged body weight for accurate calorie computation — no hardcoded fallback weight
-- 60+ exercises with pre-configured MET values and category metadata
-- Daily workout timeline and weekly activity charts
+- 200+ exercises with pre-configured MET values, categories, equipment, and muscle group metadata
+- Daily workout timeline and **real** weekly activity chart (actual data, no hardcoded demos)
 
 **Weight Tracking**
 - Log weight entries with historical trend visualization
+- **30-Day Weight Change** metric based on actual calendar dates (not log entry count)
 - Linear regression-based trend analysis (stable / increasing / decreasing)
 - Your latest weight log is the single source of truth for "current weight" everywhere in the app
 
@@ -169,7 +181,7 @@
 <tr><td>Auth</td><td>JWT · bcryptjs</td></tr>
 <tr><td>Validation</td><td>express-validator</td></tr>
 <tr><td>Rate Limiting</td><td>ioredis (Redis in prod, in-memory fallback in dev)</td></tr>
-<tr><td>Testing</td><td>Jest — 24 test suites covering nutrition, plan generation, scheduling, contributions, safety, AI coach, and more</td></tr>
+<tr><td>Testing</td><td>Jest — 23 test suites, 320 tests covering nutrition, plan generation, scheduling, contributions, safety, AI coach, and more</td></tr>
 <tr><td>HTTP Client</td><td>Axios</td></tr>
 <tr><td>Routing</td><td>React Router DOM 6</td></tr>
 <tr><td>Dev Tools</td><td>Nodemon · Concurrently · Morgan</td></tr>
@@ -190,8 +202,8 @@
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/anchitgupta7/fittrack-ai.git
-cd fittrack-ai
+git clone https://github.com/AnchitCode/FitTrack-AI.git
+cd FitTrack-AI
 
 # 2. Install all dependencies (root + server + client)
 npm install
@@ -243,8 +255,20 @@ setup.bat
    - **Step 3** — Set activity level and choose your workout weekdays
    - **Step 4** — Health screening (conditions, pregnancy/breastfeeding disclosure)
    - **Step 5** — Review & confirm
-3. Nutrition targets and workout plan are auto-generated
-4. Your Daily Coach Dashboard is fully operational
+3. On completion, the system auto-generates (sequentially, idempotently):
+   - 🎯 **Nutrition targets** — BMR → TDEE → calories & macros
+   - 📊 **Goal target & timeline** — estimated journey duration with conservative rates
+   - 🗓️ **Week 1 workout plan** — full schedule with exercises, sets/reps, and active calorie targets
+4. Your Daily Coach Dashboard is fully operational — **no manual "Generate Plan" button needed**
+
+### Weekly Lifecycle
+
+```
+Onboarding → Goal Target → Week 1 Plan + Active Calories
+    → Daily Tracking → Weekly Review → Adaptation → Next Week Plan → ...
+```
+
+Plans are generated **one active week at a time**, with micro-progressions based on adherence.
 
 ---
 
@@ -256,16 +280,23 @@ fittrack-ai/
 ├── setup.sh / setup.bat         # One-command setup scripts
 │
 ├── server/                      # Express Backend
-│   ├── server.js                # Entry point — mounts all 12 route groups
+│   ├── server.js                # Entry point — mounts all 13 route groups
 │   ├── config/db.js             # MongoDB connection (Mongoose)
 │   ├── middleware/              # Auth (JWT), async handler, AI access control, rate limiter
-│   ├── models/                  # 16 Mongoose schemas (auth, profile, plan, progress, review, AI)
-│   ├── controllers/             # 13 controllers — business logic layer
-│   ├── services/                # 14 services — deterministic engines & AI abstraction
-│   ├── routes/                  # 12 route files — API endpoint definitions
+│   ├── models/                  # 17 Mongoose schemas (auth, profile, plan, progress, review, AI, goals)
+│   ├── controllers/             # 14 controllers — business logic layer
+│   ├── services/                # 17 services — deterministic engines & AI abstraction
+│   │   ├── nutritionEngine.js       # BMR → TDEE → calories → macros
+│   │   ├── planEngine.js            # Template selection & plan generation
+│   │   ├── goalTargetEngine.js      # Goal timeline & progress calculation
+│   │   ├── activeCalorieEngine.js   # MET-based active calorie targets
+│   │   ├── adaptationEngine.js      # Week-to-week progression logic
+│   │   ├── reviewEngine.js          # Weekly review computation
+│   │   └── ...                      # safetyChecks, dateUtils, safeMath, AI providers
+│   ├── routes/                  # 13 route files — API endpoint definitions
 │   ├── scripts/seed.js          # Database seeder (foods + exercises)
 │   ├── data/                    # foods.json · exercises.json · exerciseLibrary.json
-│   └── __tests__/               # 24 Jest test suites
+│   └── __tests__/               # 23 Jest test suites (320 tests)
 │
 ├── client/                      # React Frontend (Vite)
 │   ├── src/
@@ -309,9 +340,12 @@ fittrack-ai/
 │  (JWT)                                        │                │
 │                          ┌─────────────────────┼──────────┐    │
 │                          │  nutritionEngine · planEngine   │    │
-│                          │  safetyChecks · progressService │    │
+│                          │  goalTargetEngine                │    │
+│                          │  activeCalorieEngine             │    │
+│                          │  adaptationEngine                │    │
+│                          │  reviewEngine · safetyChecks     │    │
+│                          │  progressService · dateUtils     │    │
 │                          │  planContributionService         │    │
-│                          │  reviewEngine · dateUtils        │    │
 │                          │  aiProvider · aiCoachEngine      │    │
 │                          └─────────────────────┬──────────┘    │
 │                                    │           │                │
@@ -330,7 +364,8 @@ fittrack-ai/
 - **Client-side pose detection** — all Vision AI runs in-browser via MediaPipe WASM/GPU. No video data ever leaves the client.
 - **Stable IDs, not array positions** — planned exercises, plan days, and contributions are all referenced by immutable IDs, so rescheduling, exercise substitution, and multi-session progress never silently corrupt historical data.
 - **Idempotency by design** — Vision session saves use a client-generated request ID, and every workout contribution is deduplicated by source, so retries and flaky connections never create duplicate sessions, activity logs, or progress records.
-- **One source of truth per concept** — onboarding status lives only on the fitness profile, current weight is always read from the latest weight log, and only one nutrition target and one workout plan can ever be active per user, enforced at the database level.
+- **One source of truth per concept** — onboarding status lives only on the fitness profile, current weight is always read from the latest weight log, and only one nutrition target, one workout plan, and one goal target can ever be active per user, enforced at the database level.
+- **One week at a time** — plans are generated one active week at a time with MET-based active calorie targets per training day. The next week is created after review, with adaptation engine determining progression type (maintain / progress / deload / adjust).
 - **Vision → Activity Bridge** — every AI workout auto-creates an `ActivityLog` entry, unifying manual and AI-tracked data, idempotently.
 - **Vite Dev Proxy** — `/api` requests proxy to Express, avoiding CORS in development.
 
@@ -345,9 +380,10 @@ All endpoints are prefixed with `/api`. Protected routes require `Authorization:
 | **Auth** | `POST /auth/register` · `POST /auth/login` · `GET /auth/me` | User registration, login, profile |
 | **Fitness Profile** | `GET /fitness-profile` · `PATCH /fitness-profile` · `POST /fitness-profile/complete` | Onboarding data collection, partial save & resume |
 | **Nutrition** | `GET /nutrition/targets` · `POST /nutrition/recalculate` · `GET /nutrition/today-progress` | Deterministic target calculation & daily tracking |
-| **Plan** | `GET /plan/active` · `GET /plan/today` · `GET /plan/week` · `POST /plan/generate` · `POST /plan/update-day-status` · `POST /plan/log-exercise` · `POST /plan/restore/:id` | Plan generation, scheduling, exercise logging, and plan restoration |
-| **Coach** | `GET /coach/today` | Aggregated daily-coach dashboard payload |
-| **Review** | `GET /review/latest` · `GET /review/history` | Deterministic weekly review, generated lazily and idempotently |
+| **Plan** | `GET /plan/active` · `GET /plan/today` · `GET /plan/week` · `POST /plan/generate` · `POST /plan/update-day-status` · `POST /plan/log-exercise` · `POST /plan/restore/:id` | Plan generation (with active calorie targets), scheduling, exercise logging, and plan restoration |
+| **Coach** | `GET /coach/today` | Aggregated dashboard payload (workout, nutrition, active calories, goal progress, insights) |
+| **Review** | `GET /review/latest` · `GET /review/history` · `POST /review/generate-next-week` | Weekly review + next-week plan generation with adaptations |
+| **Goal Target** | `GET /goal-target/active` · `POST /goal-target/generate` · `GET /goal-target/progress` | Goal timeline estimation and dynamic progress tracking |
 | **AI Coach** | `GET /coach/ai/status` · `POST /coach/ai/explain` · `POST /coach/ai/proposals/generate` · `GET /coach/ai/proposals` · `POST /coach/ai/proposals/:id/approve` · `POST /coach/ai/proposals/:id/reject` | AI explanations, proposal generation, approval/rejection (rate-limited) |
 | **Food** | `POST /food/add` · `GET /food/search` · `GET /food/today` · `GET /food/history` | Food logging + database search |
 | **Activity** | `POST /activity/add` · `GET /activity/search` · `GET /activity/today` · `GET /activity/history` | Workout logging + exercise search |
@@ -362,10 +398,15 @@ All endpoints are prefixed with `/api`. Protected routes require `Authorization:
 
 ## 🧪 Testing
 
-The server includes **24 Jest test suites** covering all core engines and services:
+The server includes **23 Jest test suites** with **320 tests** covering all core engines and services:
 
 ```bash
 cd server && npm test
+```
+
+```
+Test Suites: 23 passed, 23 total
+Tests:       320 passed, 320 total
 ```
 
 | Area | Test Suites |
