@@ -19,6 +19,7 @@ const scheduledDaySchema = new mongoose.Schema({
     default: "scheduled",
   },
   completedExerciseIds: [{ type: String }], // Array of exerciseIds completed for this day
+  activeCalorieTarget: { type: Number, default: null }, // null = rest day (no target)
 });
 
 const workoutPlanWeekSchema = new mongoose.Schema(
@@ -36,6 +37,7 @@ const workoutPlanWeekSchema = new mongoose.Schema(
     planVersion: { type: Number, required: true },
     weekStartDate: { type: String, required: true }, // "YYYY-MM-DD" (Monday)
     planWeekNumber: { type: Number, required: true },
+    weeklyActiveCalorieTarget: { type: Number, default: 0 }, // Sum of training day targets only
     scheduledDays: [scheduledDaySchema],
   },
   { timestamps: true }

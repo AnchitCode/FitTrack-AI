@@ -59,6 +59,38 @@ const weeklyReviewSchema = new mongoose.Schema(
       sufficientForRecommendation: { type: Boolean, required: true },
     },
 
+    activeCalories: {
+      plannedWeeklyTarget: { type: Number, default: 0 },
+      actualWeeklyBurned: { type: Number, default: 0 },
+      adherencePct: { type: Number, default: 0 },
+      dailyBreakdown: [{
+        date: { type: String },
+        target: { type: Number, default: null }, // null = rest day
+        actual: { type: Number, default: 0 },
+        isRestDay: { type: Boolean, default: false },
+      }],
+      dataAvailable: { type: Boolean, default: false },
+      sufficientForRecommendation: { type: Boolean, default: false },
+    },
+
+    goalProgress: {
+      startWeightKg: { type: Number, default: null },
+      currentWeightKg: { type: Number, default: null },
+      targetWeightKg: { type: Number, default: null },
+      weightChangeThisWeek: { type: Number, default: null },
+      totalWeightChange: { type: Number, default: null },
+      observedRatePerWeek: { type: Number, default: null },
+      estimatedWeeksRemaining: { type: Number, default: null },
+      estimatedTargetDate: { type: String, default: null },
+      progressPct: { type: Number, default: null },
+      progressStatus: {
+        type: String,
+        enum: ["on_track", "slightly_behind", "ahead", "needs_adjustment", "goal_achieved", "insufficient_data"],
+        default: "insufficient_data",
+      },
+      dataAvailable: { type: Boolean, default: false },
+    },
+
     recommendation: {
       type: {
         type: String,
@@ -71,6 +103,10 @@ const weeklyReviewSchema = new mongoose.Schema(
           "consider_target_recalculation",
           "focus_form",
           "keep_plan",
+          "continue_tracking",
+          "adjust_active_calories",
+          "increase_workout_intensity",
+          "goal_achieved",
         ],
         required: true,
       },

@@ -19,10 +19,11 @@ const activityLogSchema = new mongoose.Schema(
 );
 
 // Phase 3A: Prevent duplicate AI Vision → ActivityLog bridge entries.
-// Sparse: only applies to docs where visionSessionId exists (manual logs excluded).
+// partialFilterExpression: only applies when visionSessionId is a real ObjectId,
+// so manual logs (no visionSessionId) are never constrained.
 activityLogSchema.index(
   { userId: 1, visionSessionId: 1 },
-  { unique: true, sparse: true }
+  { unique: true, partialFilterExpression: { visionSessionId: { $type: "objectId" } } }
 );
 
 module.exports = mongoose.model("ActivityLog", activityLogSchema);
