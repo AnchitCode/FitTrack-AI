@@ -7,5 +7,6 @@ router.use(auth);
 
 router.get("/latest", reviewController.getLatestReview);
 router.get("/history", reviewController.getReviewHistory);
+router.post("/generate-next-week", reviewController.generateNextWeek);
 
 module.exports = router;

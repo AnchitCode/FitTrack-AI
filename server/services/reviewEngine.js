@@ -1,8 +1,13 @@
 /**
- * reviewEngine.js — Phase 3G
+ * reviewEngine.js — Enhanced for Lifecycle Upgrade
  *
  * Deterministic engine for generating weekly reviews.
  * Assumes a Monday-Sunday week based on the user's local timezone.
+ *
+ * Enhancements:
+ *   - Active calorie adherence (from WorkoutPlanWeek targets vs ActivityLog actuals)
+ *   - Goal progress tracking (from GoalTarget + WeightLog trend)
+ *   - Multi-signal recommendation engine
  */
 
 const WeeklyReview = require("../models/WeeklyReview");
@@ -12,12 +17,15 @@ const WorkoutPlanWeek = require("../models/WorkoutPlanWeek");
 const NutritionTarget = require("../models/NutritionTarget");
 const FoodLog = require("../models/FoodLog");
 const WeightLog = require("../models/WeightLog");
+const ActivityLog = require("../models/ActivityLog");
 const VisionSession = require("../models/VisionSession");
+const GoalTarget = require("../models/GoalTarget");
 const { toLocalDateString, startOfWeekMonday, dateKey } = require("./dateUtils");
+const { calculateObservedRate, recalculateTimeline } = require("./goalTargetEngine");
 
 // --- Configurable Metadata ---
 const METADATA = {
-  calculationVersion: "1.0",
+  calculationVersion: "2.0",
   calorieToleranceLowerPct: 90,
   calorieToleranceUpperPct: 110,
   weightStabilityToleranceKg: 0.2,
@@ -49,7 +57,7 @@ function getLastCompletedWeekBounds(timezone) {
   lastMonday.setUTCDate(lastMonday.getUTCDate() - 6);
 
   return {
-    weekStart: localTodayStr.substring(0,0) + lastMonday.toISOString().slice(0, 10), // Ensures we don't accidentally get local string
+    weekStart: lastMonday.toISOString().slice(0, 10),
     weekEnd: lastSunday.toISOString().slice(0, 10),
   };
 }
@@ -74,12 +82,47 @@ function getDaysInWeek(weekStart, weekEnd) {
 async function generateLatestReview(userId) {
   const profile = await UserFitnessProfile.findOne({ userId });
   if (!profile) throw new Error("Fitness profile required for timezone.");
-
   const timezone = profile.timezone || "UTC";
-  const { weekStart, weekEnd } = getLastCompletedWeekBounds(timezone);
 
   const plan = await WorkoutPlan.findOne({ userId, status: "active" });
   if (!plan) return { success: false, message: "No active plan found to review." };
+
+  const now = new Date();
+  const localTodayStr = toLocalDateString(now, timezone);
+
+  // Find all weeks for this plan, sorted descending
+  const weeks = await WorkoutPlanWeek.find({ userId, planId: plan._id }).sort({ weekStartDate: -1 });
+  
+  let targetWeek = null;
+
+  for (const w of weeks) {
+    let lastDay = null;
+    if (w.scheduledDays && w.scheduledDays.length > 0) {
+      // Find the max scheduledDateLocal in the week
+      const sortedDays = [...w.scheduledDays].sort((a, b) => a.scheduledDateLocal.localeCompare(b.scheduledDateLocal));
+      lastDay = sortedDays[sortedDays.length - 1].scheduledDateLocal;
+    } else {
+      // Fallback: Sunday of that week
+      const start = new Date(`${w.weekStartDate}T00:00:00Z`);
+      start.setUTCDate(start.getUTCDate() + 6);
+      lastDay = start.toISOString().slice(0, 10);
+    }
+
+    if (localTodayStr >= lastDay) {
+      targetWeek = w;
+      break;
+    }
+  }
+
+  if (!targetWeek) {
+    return { success: false, message: "No completed week found to review." };
+  }
+
+  const weekStart = targetWeek.weekStartDate;
+  // Use Sunday of that week as weekEnd to ensure all data is captured
+  const wStartObj = new Date(`${weekStart}T00:00:00Z`);
+  wStartObj.setUTCDate(wStartObj.getUTCDate() + 6);
+  const weekEnd = wStartObj.toISOString().slice(0, 10);
 
   // Check if review already exists
   const existing = await WeeklyReview.findOne({ userId, planId: plan._id, weekStart });
@@ -88,8 +131,6 @@ async function generateLatestReview(userId) {
   const days = getDaysInWeek(weekStart, weekEnd);
 
   // --- 1. Nutrition Calculation ---
-  // Applicable historical target: activatedAt <= day AND (deactivatedAt == null || deactivatedAt > day)
-  // Fetch all targets for this user (usually a small number)
   const targets = await NutritionTarget.find({ userId }).sort({ activatedAt: -1 });
   const foodLogs = await FoodLog.find({ userId, date: { $in: days } });
 
@@ -102,9 +143,8 @@ async function generateLatestReview(userId) {
 
   for (const day of days) {
     const dayLog = foodLogs.find((l) => dateKey(l.date) === day);
-    if (!dayLog || !dayLog.macros) continue; // missing logging day, don't count as zero
+    if (!dayLog || !dayLog.macros) continue;
 
-    // Find applicable target for this day
     const dayDate = new Date(`${day}T00:00:00Z`);
     const target = targets.find(t => {
       const act = new Date(t.activatedAt);
@@ -116,14 +156,12 @@ async function generateLatestReview(userId) {
       loggedDaysCount++;
       totalCalories += dayLog.macros.calories || 0;
 
-      // Calorie adherence
       const lower = target.targetCalories * (METADATA.calorieToleranceLowerPct / 100);
       const upper = target.targetCalories * (METADATA.calorieToleranceUpperPct / 100);
       if (dayLog.macros.calories >= lower && dayLog.macros.calories <= upper) {
         daysWithinTargetRange++;
       }
 
-      // Protein adherence
       const loggedPro = dayLog.macros.proteinG || 0;
       const targetPro = target.proteinG || 1;
       proteinLoggedDays++;
@@ -160,12 +198,8 @@ async function generateLatestReview(userId) {
 
   for (const day of scheduledDays) {
     if (day.status === "rest" || day.status === "cancelled") continue;
-
-    // Explicitly exclude rescheduled (so we don't count it twice if they moved it and the old ghost stays)
-    // Actually the app doesn't have "rescheduled" status yet, but to be safe:
     if (day.status === "rescheduled" || day.status === "superseded") continue;
 
-    // Normal plan statuses
     plannedDays++;
     if (day.status === "completed") completed++;
     else if (day.status === "partial") partial++;
@@ -174,7 +208,6 @@ async function generateLatestReview(userId) {
     else if (day.status === "pending") pending++;
   }
 
-  // Denominator excludes rest, future (pending? no pending should be missed if week is past, but count them if present), cancelled, rescheduled
   const eligibleDays = completed + partial + skipped + missed + pending;
 
   let strictAdherencePct = 0;
@@ -200,13 +233,11 @@ async function generateLatestReview(userId) {
 
 
   // --- 3. Weight Calculation ---
-  // Averages for this week
   const currWeights = await WeightLog.find({
     userId,
     date: { $gte: new Date(`${weekStart}T00:00:00Z`), $lte: new Date(`${weekEnd}T23:59:59Z`) }
   });
 
-  // Averages for previous week
   const prevWeekStart = new Date(`${weekStart}T00:00:00Z`);
   prevWeekStart.setUTCDate(prevWeekStart.getUTCDate() - 7);
   const prevWeekStartStr = prevWeekStart.toISOString().slice(0, 10);
@@ -257,7 +288,7 @@ async function generateLatestReview(userId) {
   let vTotalReps = 0;
   let vSumAccuracy = 0;
   let vCountAccuracy = 0;
-  const exStats = {}; // { [exerciseId]: { reps, accSum, accCount } }
+  const exStats = {};
 
   for (const s of visionSessions) {
     vTotalReps += s.totalReps || 0;
@@ -304,7 +335,137 @@ async function generateLatestReview(userId) {
   };
 
 
-  // --- 5. Recommendation Engine (Priority Ordered) ---
+  // --- 5. Active Calorie Calculation (NEW) ---
+  const activityLogs = await ActivityLog.find({
+    userId,
+    date: { $gte: new Date(`${weekStart}T00:00:00Z`), $lte: new Date(`${weekEnd}T23:59:59Z`) }
+  });
+
+  // Build daily breakdown from WorkoutPlanWeek targets vs ActivityLog actuals
+  const dailyBreakdown = [];
+  let plannedWeeklyTarget = 0;
+  let actualWeeklyBurned = 0;
+  let trainingDaysWithData = 0;
+
+  for (const day of days) {
+    const scheduledDay = scheduledDays.find(sd => sd.scheduledDateLocal === day);
+    const isRestDay = !scheduledDay; // If no scheduled workout, it's a rest day
+    const dayTarget = scheduledDay?.activeCalorieTarget || null;
+
+    // Sum actual calories from activity logs for this day
+    const dayActivities = activityLogs.filter(a => dateKey(a.date) === day);
+    const dayActual = dayActivities.reduce((sum, a) => sum + (a.caloriesBurned || 0), 0);
+    actualWeeklyBurned += dayActual;
+
+    if (dayTarget != null && dayTarget > 0) {
+      plannedWeeklyTarget += dayTarget;
+      if (dayActual > 0) trainingDaysWithData++;
+    }
+
+    dailyBreakdown.push({
+      date: day,
+      target: dayTarget,
+      actual: dayActual,
+      isRestDay,
+    });
+  }
+
+  const acAdherencePct = plannedWeeklyTarget > 0
+    ? Math.round((actualWeeklyBurned / plannedWeeklyTarget) * 100)
+    : 0;
+
+  const activeCaloriesData = {
+    plannedWeeklyTarget,
+    actualWeeklyBurned,
+    adherencePct: acAdherencePct,
+    dailyBreakdown,
+    dataAvailable: activityLogs.length > 0,
+    sufficientForRecommendation: trainingDaysWithData >= 2,
+  };
+
+
+  // --- 6. Goal Progress Calculation (NEW) ---
+  const goalTarget = await GoalTarget.findOne({ userId, isActive: true });
+  let goalProgressData = {
+    dataAvailable: false,
+    progressStatus: "insufficient_data",
+  };
+
+  if (goalTarget && goalTarget.hasTimeline) {
+    // Get observed rate from weight logs (last 60 days)
+    const since60 = new Date();
+    since60.setDate(since60.getDate() - 60);
+    const recentWeights = await WeightLog.find({ userId, date: { $gte: since60 } }).sort({ date: 1 });
+    const observedRate = calculateObservedRate(
+      recentWeights.map(l => ({ weight: l.weight, date: l.date }))
+    );
+
+    const latestWeight = currWeights.length > 0
+      ? currWeights[currWeights.length - 1].weight
+      : (recentWeights.length > 0 ? recentWeights[recentWeights.length - 1].weight : null);
+
+    if (latestWeight != null) {
+      const timeline = recalculateTimeline({
+        currentWeightKg: latestWeight,
+        targetWeightKg: goalTarget.targetWeightKg,
+        goalType: goalTarget.goalType,
+        observedRatePerWeek: observedRate,
+        startDate: goalTarget.startDate,
+        startWeightKg: goalTarget.startWeightKg,
+      });
+
+      // Determine progress status
+      let progressStatus = "insufficient_data";
+      if (timeline.goalAchieved) {
+        progressStatus = "goal_achieved";
+      } else if (observedRate != null && goalTarget.ratePerWeekKg > 0) {
+        const expectedDirection = goalTarget.goalType === "lose" ? -1 : 1;
+        const actualDirection = observedRate > 0 ? 1 : observedRate < 0 ? -1 : 0;
+        const effectiveRate = Math.abs(observedRate);
+        const targetRate = goalTarget.ratePerWeekKg;
+
+        if (actualDirection === expectedDirection || actualDirection === 0) {
+          if (effectiveRate >= targetRate * 0.8) {
+            progressStatus = effectiveRate > targetRate * 1.2 ? "ahead" : "on_track";
+          } else {
+            progressStatus = "slightly_behind";
+          }
+        } else {
+          progressStatus = "needs_adjustment";
+        }
+      }
+
+      goalProgressData = {
+        startWeightKg: goalTarget.startWeightKg,
+        currentWeightKg: latestWeight,
+        targetWeightKg: goalTarget.targetWeightKg,
+        weightChangeThisWeek: delta,
+        totalWeightChange: timeline.totalChangeKg,
+        observedRatePerWeek: timeline.observedRatePerWeek,
+        estimatedWeeksRemaining: timeline.updatedEstimatedWeeks,
+        estimatedTargetDate: timeline.updatedTargetDate,
+        progressPct: timeline.progressPct,
+        progressStatus,
+        dataAvailable: true,
+      };
+
+      // Update GoalTarget with latest data
+      goalTarget.currentWeightKg = latestWeight;
+      goalTarget.observedRatePerWeek = observedRate;
+      goalTarget.updatedEstimatedWeeks = timeline.updatedEstimatedWeeks;
+      goalTarget.updatedTargetDate = timeline.updatedTargetDate;
+      goalTarget.progressPct = timeline.progressPct;
+      goalTarget.goalAchieved = timeline.goalAchieved;
+      goalTarget.lastRecalculatedAt = new Date();
+      if (timeline.goalAchieved) {
+        goalTarget.status = "achieved";
+      }
+      await goalTarget.save();
+    }
+  }
+
+
+  // --- 7. Recommendation Engine (Priority Ordered) ---
   let recType = "keep_plan";
   let recMsg = "You're on track. Keep following the plan.";
   const reasons = [];
@@ -312,15 +473,21 @@ async function generateLatestReview(userId) {
   // Look up history for trend checking
   const pastReviews = await WeeklyReview.find({ userId }).sort({ weekStart: -1 }).limit(3);
   const consecutiveOppositeWeight = (pastReviews.length >= 2 && weightData.sufficientForRecommendation)
-    ? checkWeightTrendOpposite(profile.goal, weightData.trend, pastReviews)
+    ? checkWeightTrendOpposite(profile.fitnessGoal, weightData.trend, pastReviews)
     : false;
 
   const repeatedVisionIssue = (pastReviews.length >= 1 && visionData.sufficientForRecommendation && visionData.needsAttentionExercise)
     ? checkRepeatedVisionIssue(weakestEx, lowestAcc, pastReviews)
     : false;
 
-  // Global insufficient data if NO section is sufficient
-  if (
+  // Goal achieved
+  if (goalProgressData.progressStatus === "goal_achieved") {
+    recType = "goal_achieved";
+    recMsg = "Congratulations! You've reached your target weight. Consider transitioning to a maintenance plan.";
+    reasons.push("goal_achieved");
+  }
+  // Global insufficient data
+  else if (
     !workoutsData.sufficientForRecommendation &&
     !nutritionData.sufficientForRecommendation &&
     !weightData.sufficientForRecommendation &&
@@ -342,13 +509,26 @@ async function generateLatestReview(userId) {
     recMsg = "Your calories were frequently outside the target range. Try to stay within 10% of your target.";
     reasons.push("calories_inconsistent");
   } else if (consecutiveOppositeWeight) {
-    recType = "consider_target_recalculation";
-    recMsg = "Your weight trend has moved opposite to your goal for 3 weeks. Consider recalculating your targets.";
-    reasons.push("trend_opposite_goal");
+    // Only recommend recalculation if adherence is adequate
+    const adherenceOk = workoutsData.strictAdherencePct >= 70 &&
+      (!nutritionData.sufficientForRecommendation || nutritionData.calorieAdherencePct >= 50);
+    if (adherenceOk) {
+      recType = "consider_target_recalculation";
+      recMsg = "Your weight trend has moved opposite to your goal for multiple weeks despite good adherence. Consider reviewing your targets.";
+      reasons.push("trend_opposite_goal_good_adherence");
+    } else {
+      recType = "improve_nutrition_consistency";
+      recMsg = "Your weight isn't moving as expected, but adherence could be improved first. Focus on hitting your current targets consistently.";
+      reasons.push("trend_opposite_poor_adherence");
+    }
   } else if (repeatedVisionIssue) {
     recType = "focus_form";
     recMsg = `You repeatedly struggled with form on ${visionData.needsAttentionExercise}. Focus on technique next week.`;
     reasons.push("repeated_form_issue");
+  } else if (activeCaloriesData.sufficientForRecommendation && activeCaloriesData.adherencePct < 50) {
+    recType = "adjust_active_calories";
+    recMsg = "Your active calorie targets may be too ambitious. Consider adjusting your workout intensity or duration.";
+    reasons.push("active_calorie_low");
   } else if (workoutsData.sufficientForRecommendation && workoutsData.strictAdherencePct >= 50 && workoutsData.strictAdherencePct < 80) {
     recType = "repeat_week";
     recMsg = "Good effort, but there's room for improvement. Repeat the structure this week to build consistency.";
@@ -358,13 +538,12 @@ async function generateLatestReview(userId) {
     recMsg = "Excellent workout adherence! Keep up the great work and maintain the current plan.";
     reasons.push("adherence_high");
   } else {
-    // Default fallback if some data available but didn't trip thresholds (e.g. only weight or nutrition available and it was good)
     recType = "continue_tracking";
     recMsg = "Keep tracking your data. You're doing a great job logging your habits.";
     reasons.push("default");
   }
 
-  // --- 6. Persist Immutable Snapshot ---
+  // --- 8. Persist Immutable Snapshot ---
   const reviewDoc = new WeeklyReview({
     userId,
     planId: plan._id,
@@ -375,6 +554,8 @@ async function generateLatestReview(userId) {
     workouts: workoutsData,
     weight: weightData,
     vision: visionData,
+    activeCalories: activeCaloriesData,
+    goalProgress: goalProgressData,
     recommendation: { type: recType, message: recMsg, reasonCodes: reasons },
     calculationMetadata: METADATA,
   });
@@ -384,7 +565,6 @@ async function generateLatestReview(userId) {
     return { success: true, review: reviewDoc };
   } catch (err) {
     if (err.code === 11000) {
-      // Concurrency safe: another request beat us to the unique index.
       const concurrentReview = await WeeklyReview.findOne({ userId, planId: plan._id, weekStart });
       if (concurrentReview) return { success: true, review: concurrentReview };
     }
@@ -395,7 +575,6 @@ async function generateLatestReview(userId) {
 // Helpers for recommendations
 function checkWeightTrendOpposite(goal, currentTrend, pastReviews) {
   if (goal === "muscle_gain" && currentTrend === "decreasing") {
-    // Need 2 past reviews + current = 3 weeks
     if (pastReviews.length < 2) return false;
     return pastReviews[0].weight.trend === "decreasing" && pastReviews[1].weight.trend === "decreasing";
   }
@@ -403,17 +582,24 @@ function checkWeightTrendOpposite(goal, currentTrend, pastReviews) {
     if (pastReviews.length < 2) return false;
     return pastReviews[0].weight.trend === "increasing" && pastReviews[1].weight.trend === "increasing";
   }
+  // Map existing goals
+  if (goal === "lose_weight" && currentTrend === "increasing") {
+    if (pastReviews.length < 2) return false;
+    return pastReviews[0].weight?.trend === "increasing" && pastReviews[1].weight?.trend === "increasing";
+  }
+  if (goal === "build_muscle" && currentTrend === "decreasing") {
+    if (pastReviews.length < 2) return false;
+    return pastReviews[0].weight?.trend === "decreasing" && pastReviews[1].weight?.trend === "decreasing";
+  }
   return false;
 }
 
 function checkRepeatedVisionIssue(weakestEx, lowestAcc, pastReviews) {
   if (!weakestEx || lowestAcc >= METADATA.visionFormIssueThreshold) return false;
 
-  // Check previous review (which means >= 2 completed weeks of this issue)
   if (pastReviews.length > 0) {
     const prev = pastReviews[0];
     if (prev.vision.needsAttentionExercise === weakestEx && prev.vision.avgFormAccuracy !== null) {
-      // Also check if prev week met threshold rules for that exercise (simplification: if it was flagged as weakest, it was an issue)
       return true;
     }
   }
