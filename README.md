@@ -4,6 +4,12 @@
 
 ### Your Personalized AI Fitness Coach
 
+### 🚀 Live Demo
+
+**[🌐 Try FitTrack AI](https://fit-track-ai-sooty.vercel.app/)**
+
+> Create an account and experience the complete AI-powered fitness coaching lifecycle — from onboarding and personalized planning to workout tracking, weekly reviews, and adaptive next-week planning.
+
 **Your whole fitness journey. Finally connected.**
 
 [![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
