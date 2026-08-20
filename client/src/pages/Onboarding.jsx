@@ -159,6 +159,14 @@ export default function Onboarding() {
       await saveStep(step);
       // Then complete onboarding
       await api.post("/fitness-profile/complete");
+
+      // Auto-generate nutrition targets, workout plan, and goal target so the dashboard
+      // is fully populated when the user arrives. Run sequentially to avoid MongoDB VersionErrors
+      // since all three endpoints update the UserFitnessProfile planSetup status.
+      await api.post("/nutrition/recalculate");
+      await api.post("/plan/generate");
+      await api.post("/goal-target/generate");
+
       navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(
