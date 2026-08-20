@@ -2,7 +2,7 @@
 
 # 🏋️ FitTrack AI — Full Technical Documentation
 
-### Version 0.1.0 | Last Updated: August 2026
+### Version 0.2.0 | Last Updated: August 2026
 
 **Author: Anchit Gupta**
 
@@ -145,6 +145,7 @@ fittrack-ai/
 │   │   ├── WeightLog.js                 # Body weight measurements
 │   │   ├── Food.js                      # Reference food database
 │   │   ├── Exercise.js                  # Reference exercise database
+│   │   ├── GoalTarget.js               # Goal targets & estimated timelines
 │   │   ├── AIProposal.js               # AI-generated plan change proposals
 │   │   └── AIProposalEvent.js           # Audit trail for AI proposals
 │   │
@@ -154,7 +155,8 @@ fittrack-ai/
 │   │   ├── nutritionController.js       # Nutrition target operations
 │   │   ├── planController.js            # Workout plan CRUD & scheduling
 │   │   ├── coachController.js           # Daily coach dashboard aggregation
-│   │   ├── reviewController.js          # Weekly review generation
+│   │   ├── reviewController.js          # Weekly review generation & next-week lifecycle
+│   │   ├── goalTargetController.js      # Goal target CRUD & progress tracking
 │   │   ├── visionController.js          # Vision session save & stats
 │   │   ├── visionInsightEngine.js       # Vision performance analysis
 │   │   ├── aiCoachController.js         # AI explanations & proposals
@@ -169,6 +171,9 @@ fittrack-ai/
 │   │   ├── planContributionService.js   # Idempotent exercise completion
 │   │   ├── progressService.js           # Current weight & nutrition totals
 │   │   ├── reviewEngine.js             # Weekly review computation
+│   │   ├── goalTargetEngine.js          # Goal timeline & progress calculation
+│   │   ├── activeCalorieEngine.js       # MET-based active calorie target estimation
+│   │   ├── adaptationEngine.js          # Week-to-week progression & adaptation logic
 │   │   ├── safetyChecks.js              # Pre-generation safety validation
 │   │   ├── dateUtils.js                 # Timezone-aware date utilities
 │   │   ├── safeMath.js                  # NaN/Infinity-safe math helpers
@@ -186,6 +191,7 @@ fittrack-ai/
 │   │   ├── planRoutes.js                # /api/plan/*
 │   │   ├── coachRoutes.js               # /api/coach/*
 │   │   ├── reviewRoutes.js              # /api/review/*
+│   │   ├── goalTargetRoutes.js          # /api/goal-target/*
 │   │   ├── visionRoutes.js              # /api/vision/*
 │   │   ├── aiCoachRoutes.js             # /api/coach/ai/*
 │   │   ├── foodRoutes.js                # /api/food/*
@@ -461,9 +467,25 @@ setup.bat
    - **Step 3**: Set lifestyle & schedule (activity level, workout days)
    - **Step 4**: Health screening (conditions, pregnancy, injuries)
    - **Step 5**: Review & confirm
-3. Nutrition targets are automatically calculated
-4. Workout plan is automatically generated
-5. Daily Coach Dashboard becomes fully operational
+3. On onboarding completion, the following are generated **sequentially** (idempotent, avoids VersionErrors):
+   1. **Nutrition targets** — Mifflin-St Jeor BMR → TDEE → calorie & macro targets
+   2. **Goal target & timeline** — estimated journey duration, target date window
+   3. **Week 1 workout plan** — complete schedule with exercises, sets/reps, and active calorie targets
+4. User is redirected to Dashboard which immediately shows:
+   - Today's workout & exercises
+   - Nutrition target progress
+   - Active calorie target for training days
+   - Goal progress summary
+5. **No manual "Generate Plan" step required** — the Dashboard is fully operational on first visit
+
+### 5.6 Weekly Lifecycle
+
+```
+Onboarding → Goal/Target Timeline → Week 1 Plan + Nutrition + Active Calories
+    → Daily Tracking → Weekly Review → Adaptation → Next Week Plan → ...
+```
+
+Plans are generated **one active week at a time**, not one fixed plan for the entire journey. Each week includes workout schedule, exercises with sets/reps/rest, active calorie targets per training day (rest days have no target), and micro-progression based on the previous week's adherence data.
 
 ---
 
@@ -663,12 +685,64 @@ Concrete weekly schedule mapping plan days to calendar dates.
     title:               String,
     status:              String,   // enum: scheduled | partial | completed | missed | skipped
     completedExerciseIds: [String]
-  }]
+  }],
+
+  activeCalorieTargets: {
+    dailyTargets: [{
+      scheduledDateLocal: String,
+      dayLabel:            String,
+      isRestDay:           Boolean,
+      activeCalorieTarget: Number,   // null for rest days
+      estimatedDurationMin: Number
+    }],
+    weeklyTotal: Number              // Sum of training day targets only
+  }
 }
 // Unique Index: { userId: 1, planId: 1, weekStartDate: 1 }
 ```
 
-### 7.6 PlanContribution
+### 7.6 GoalTarget
+
+Persists estimated goal timelines and observed progress.
+
+```javascript
+{
+  userId:         ObjectId,
+  isActive:       Boolean,
+
+  // Goal Definition
+  goalType:       String,   // enum: lose | gain | maintain
+  fitnessGoal:    String,   // Original goal string (e.g. "lose_weight")
+
+  // Weight Targets
+  startWeightKg:  Number,
+  targetWeightKg: Number,   // null for maintenance goals
+  weightDiffKg:   Number,
+
+  // Initial Estimates
+  ratePerWeekKg:          Number,   // Conservative: 0.35 kg/wk lose, 0.2 kg/wk gain
+  estimatedWeeks:         Number,
+  estimatedTargetDate:    String,   // "YYYY-MM-DD"
+  startDate:              String,
+  hasTimeline:            Boolean,  // false for maintenance goals
+
+  // Dynamic Progress (updated weekly)
+  currentWeightKg:        Number,
+  observedRatePerWeek:    Number,
+  updatedEstimatedWeeks:  Number,
+  updatedTargetDate:      String,
+  progressPct:            Number,
+  goalAchieved:           Boolean,
+  lastRecalculatedAt:     Date,
+
+  status: String   // enum: active | achieved | paused | superseded
+}
+// Unique Index: { userId: 1 } WHERE isActive = true
+```
+
+> **Note**: All timeline values are **estimates**. UI must never present them as guaranteed dates.
+
+### 7.7 PlanContribution
 
 Authoritative record of completed exercise volume.
 
@@ -693,7 +767,7 @@ Authoritative record of completed exercise volume.
 // Query Index: { userId: 1, scheduledDateLocal: 1, plannedExerciseId: 1 }
 ```
 
-### 7.7 PlanProgress (Derived)
+### 7.8 PlanProgress (Derived)
 
 Recomputed idempotently from PlanContribution records.
 
@@ -715,7 +789,7 @@ Recomputed idempotently from PlanContribution records.
 // Unique Index: { userId: 1, scheduledDateLocal: 1, plannedExerciseId: 1 }
 ```
 
-### 7.8 WeeklyReview
+### 7.9 WeeklyReview
 
 ```javascript
 {
@@ -752,6 +826,30 @@ Recomputed idempotently from PlanContribution records.
     dataAvailable: Boolean, sufficientForRecommendation: Boolean
   },
 
+  activeCalories: {
+    weeklyPlannedTarget: Number,
+    weeklyActualBurned:  Number,
+    adherencePct:        Number,
+    trainingDaysLogged:  Number,
+    dailyBreakdown: [{
+      date: String, isRestDay: Boolean,
+      planned: Number, actual: Number, adherencePct: Number
+    }],
+    dataAvailable: Boolean
+  },
+
+  goalProgress: {
+    goalType:      String,
+    startWeightKg: Number,
+    targetWeightKg: Number,
+    currentWeightKg: Number,
+    progressPct:   Number,
+    remainingKg:   Number,
+    estimatedWeeksRemaining: Number,
+    hasTimeline:   Boolean,
+    dataAvailable: Boolean
+  },
+
   recommendation: {
     type: String,    // enum: insufficient_data | repeat_week | reduce_workout_days |
                      //       focus_protein | improve_nutrition_consistency |
@@ -771,7 +869,7 @@ Recomputed idempotently from PlanContribution records.
 // Unique Index: { userId: 1, planId: 1, weekStart: 1 }
 ```
 
-### 7.9 VisionSession
+### 7.10 VisionSession
 
 ```javascript
 {
@@ -792,7 +890,7 @@ Recomputed idempotently from PlanContribution records.
 // Idempotency Index: { userId: 1, sessionRequestId: 1 } (unique, sparse)
 ```
 
-### 7.10 ActivityLog
+### 7.11 ActivityLog
 
 ```javascript
 {
@@ -811,7 +909,7 @@ Recomputed idempotently from PlanContribution records.
 // Sparse Unique: { userId: 1, visionSessionId: 1 } (prevents duplicate bridge entries)
 ```
 
-### 7.11 FoodLog
+### 7.12 FoodLog
 
 ```javascript
 {
@@ -829,7 +927,7 @@ Recomputed idempotently from PlanContribution records.
 }
 ```
 
-### 7.12 WeightLog
+### 7.13 WeightLog
 
 ```javascript
 {
@@ -839,7 +937,7 @@ Recomputed idempotently from PlanContribution records.
 }
 ```
 
-### 7.13 Food (Reference Data)
+### 7.14 Food (Reference Data)
 
 ```javascript
 {
@@ -851,7 +949,7 @@ Recomputed idempotently from PlanContribution records.
 }
 ```
 
-### 7.14 Exercise (Reference Data)
+### 7.15 Exercise (Reference Data)
 
 ```javascript
 {
@@ -861,7 +959,7 @@ Recomputed idempotently from PlanContribution records.
 }
 ```
 
-### 7.15 AIProposal
+### 7.16 AIProposal
 
 ```javascript
 {
@@ -913,7 +1011,7 @@ Recomputed idempotently from PlanContribution records.
 // Active Lock: { activeGenerationKey: 1 } WHERE activeGenerationKey is string
 ```
 
-### 7.16 AIProposalEvent (Audit Trail)
+### 7.17 AIProposalEvent (Audit Trail)
 
 ```javascript
 {
@@ -1027,6 +1125,11 @@ Computes deterministic weekly performance reviews covering:
 - **Workout completion**: Planned vs. completed days, execution score
 - **Weight trends**: Weekly average comparison, trend classification
 - **Vision performance**: Session count, form accuracy, strongest/weakest exercise
+- **Active calorie adherence**: Planned vs. actual active calories per training day
+- **Goal progress**: Current weight vs. target, progress percentage, updated timeline
+
+#### Week Detection
+The review engine detects completed weeks based on `WorkoutPlanWeek.scheduledDays` — specifically, the review becomes available once the user's local date has passed the **last scheduled workout day** of the week (not a fixed Monday–Sunday boundary).
 
 #### Recommendation Types
 | Type | When Triggered |
@@ -1040,7 +1143,66 @@ Computes deterministic weekly performance reviews covering:
 | `focus_form` | Vision form accuracy below threshold |
 | `keep_plan` | Everything is going well — keep going |
 
-### 8.5 Safety Checks (`services/safetyChecks.js`)
+### 8.5 Goal Target Engine (`services/goalTargetEngine.js`)
+
+Pure, deterministic functions for calculating goal targets and timelines.
+
+| Function | Purpose |
+|---|---|
+| `classifyGoalType(fitnessGoal, currentKg, targetKg)` | Classify as `lose` / `gain` / `maintain` |
+| `calculateGoalTarget({ currentWeightKg, targetWeightKg, ... })` | Full initial timeline calculation |
+| `recalculateGoalProgress({ goalTarget, currentWeightKg })` | Update progress with observed data |
+
+#### Target Progress Rates (kg/week)
+| Goal | Min | Max | Default |
+|---|---|---|---|
+| Lose | 0.25 | 0.5 | 0.35 |
+| Gain | 0.15 | 0.3 | 0.2 |
+| Maintain | 0 | 0 | 0 |
+
+### 8.6 Active Calorie Engine (`services/activeCalorieEngine.js`)
+
+Calculates daily active calorie targets from planned exercises using MET values.
+
+**Formula**: `MET × weightKg × durationMinutes × 0.0175`
+
+| Function | Purpose |
+|---|---|
+| `estimateExerciseDuration(exercise)` | Estimate exercise duration from sets × reps |
+| `calculateDayActiveCalorieTarget({ exercises, weightKg })` | Single training day target |
+| `calculateWeekActiveCalorieTargets({ scheduledDays, planDays, weightKg })` | Entire week's targets |
+
+#### Key Rules
+- Training days: MET-based calorie target calculated from planned exercises
+- Rest days: **No active calorie target** (displayed as "Rest Day")
+- Weekly total = sum of training day targets only
+- Duration estimated as `(sets × reps × secondsPerRep) + ((sets - 1) × restSeconds)`
+- Isometric holds (wall sit, plank) use 1 second per rep instead of 3
+
+### 8.7 Adaptation Engine (`services/adaptationEngine.js`)
+
+Deterministic week-to-week progression and adaptation logic.
+
+| Function | Purpose |
+|---|---|
+| `analyzeAndAdapt({ review, recentReviews, goalTarget, currentPlan })` | Generate next-week adaptation recommendations |
+| `applyWorkoutProgression(currentPlan, adaptation)` | Apply progression modifiers to plan exercises |
+
+#### Progression Types
+| Type | When Applied |
+|---|---|
+| `maintain` | Adherence too poor to progress — fix consistency first |
+| `progress` | Good adherence → micro-progression (+1 rep or +1 set) |
+| `deload` | Moderate adherence → reduce volume for recovery |
+| `adjust` | Sufficient data + good adherence → modify targets |
+
+#### Adaptation Rules
+- Never auto-change nutrition targets based on weight trend alone
+- Requires multi-signal analysis: weight trend + nutrition adherence + workout adherence + sufficient data
+- If adherence is poor, prioritize improving adherence before adjusting targets
+- Minimum 2 weeks of good data before making target adjustments
+
+### 8.8 Safety Checks (`services/safetyChecks.js`)
 
 Pre-generation safety validation rules:
 
@@ -1053,7 +1215,7 @@ Pre-generation safety validation rules:
 | Calorie floor | Female < 1200 kcal, Male < 1500 kcal | **Adjust** to floor |
 | Max deficit | > 25% of TDEE | **Adjust** to safe level |
 
-### 8.6 Date Utilities (`services/dateUtils.js`)
+### 8.9 Date Utilities (`services/dateUtils.js`)
 
 Timezone-aware date manipulation using `Intl.DateTimeFormat`.
 
@@ -1065,7 +1227,7 @@ Timezone-aware date manipulation using `Intl.DateTimeFormat`.
 | `getDayRange(localDateStr)` | UTC day boundaries for MongoDB queries |
 | `startOfDay(date)` / `endOfDay(date)` | Day boundaries |
 
-### 8.7 Safe Math (`services/safeMath.js`)
+### 8.10 Safe Math (`services/safeMath.js`)
 
 Guards against NaN, Infinity, null, and zero division everywhere.
 
@@ -1076,7 +1238,7 @@ Guards against NaN, Infinity, null, and zero division everywhere.
 | `safeAvg(arr)` | Average with empty/invalid array guard |
 | `safeClamp(value, min, max)` | Clamping with null guard |
 
-### 8.8 Unit Conversion (`services/unitConversion.js`)
+### 8.11 Unit Conversion (`services/unitConversion.js`)
 
 | Function | Purpose |
 |---|---|
@@ -1084,7 +1246,7 @@ Guards against NaN, Infinity, null, and zero division everywhere.
 | `feetInchesToCm(feet, inches)` / `cmToFeetInches(cm)` | Height conversion |
 | `inchesToCm(inches)` / `cmToInches(cm)` | Length conversion |
 
-### 8.9 AI Provider (`services/aiProvider.js`)
+### 8.12 AI Provider (`services/aiProvider.js`)
 
 Abstracted text generation service:
 - Wraps Google Generative AI (@google/generative-ai)
@@ -1094,7 +1256,7 @@ Abstracted text generation service:
 - Returns structured responses with metadata (latency, token usage)
 - Every call has a deterministic template-based fallback
 
-### 8.10 Progress Service (`services/progressService.js`)
+### 8.13 Progress Service (`services/progressService.js`)
 
 | Function | Purpose |
 |---|---|
@@ -1175,6 +1337,15 @@ Returns a single payload containing: today's plan, nutrition progress, workout c
 |---|---|---|---|
 | `GET` | `/latest` | ✅ | Get or lazily generate latest review |
 | `GET` | `/history` | ✅ | Get all past reviews |
+| `POST` | `/generate-next-week` | ✅ | Generate next week's plan with adaptations |
+
+### 9.6a Goal Target (`/api/goal-target`)
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/active` | ✅ | Get active goal target & timeline |
+| `POST` | `/generate` | ✅ | Generate or regenerate goal target |
+| `GET` | `/progress` | ✅ | Get goal progress with dynamic recalculation |
 
 ### 9.7 Food Tracking (`/api/food`)
 
