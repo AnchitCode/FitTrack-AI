@@ -17,6 +17,7 @@ const planRoutes = require("./routes/planRoutes");
 const coachRoutes = require("./routes/coachRoutes");
 const reviewRoutes = require("./routes/reviewRoutes");
 const aiCoachRoutes = require("./routes/aiCoachRoutes");
+const goalTargetRoutes = require("./routes/goalTargetRoutes");
 
 // When launched from repo root (nodemon server/server.js), CWD is the root.
 // Explicitly load server/.env so MONGO_URI/JWT_SECRET are available.
@@ -56,6 +57,7 @@ app.use("/api/plan", planRoutes);
 app.use("/api/coach", coachRoutes);
 app.use("/api/review", reviewRoutes);
 app.use("/api/coach/ai", aiCoachRoutes);
+app.use("/api/goal-target", goalTargetRoutes);
 
 app.use((err, req, res, next) => {
   // eslint-disable-next-line no-console
