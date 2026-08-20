@@ -10,6 +10,8 @@ export default function WeeklyReview() {
   const [error, setError] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [aiStatus, setAiStatus] = useState({ enabled: false, access: "coming_soon", providerAvailable: true });
+  const [generatingNext, setGeneratingNext] = useState(false);
+  const [generateError, setGenerateError] = useState(null);
 
   const [explaining, setExplaining] = useState(false);
   const [explanationData, setExplanationData] = useState(null);
@@ -24,7 +26,14 @@ export default function WeeklyReview() {
         ]);
 
         if (reviewRes.status === "fulfilled") {
-          setReview(reviewRes.value.data);
+          const data = reviewRes.value.data;
+          // The API returns either a review document directly, or 
+          // { review: null, status: "insufficient_data" } when no completed week exists.
+          if (data?.status === "insufficient_data" || data?.review === null) {
+            setError("no_data");
+          } else {
+            setReview(data);
+          }
         } else if (reviewRes.reason?.response?.status === 404) {
           setError("no_data");
         } else {
@@ -56,6 +65,20 @@ export default function WeeklyReview() {
       setExplainError(err.response?.data?.message || "Failed to generate explanation.");
     } finally {
       setExplaining(false);
+    }
+  };
+
+  const handleGenerateNextWeek = async () => {
+    if (!review?._id) return;
+    setGeneratingNext(true);
+    setGenerateError(null);
+    try {
+      await api.post("/review/generate-next-week", { reviewId: review._id });
+      // Redirect to the dashboard or weekly plan to see the new week
+      window.location.href = "/my-plan";
+    } catch (err) {
+      setGenerateError(err.response?.data?.message || "Failed to generate next week's plan.");
+      setGeneratingNext(false);
     }
   };
 
@@ -120,11 +143,19 @@ export default function WeeklyReview() {
        
                      <div className="flex flex-wrap gap-4">
                        <button
+                         onClick={handleGenerateNextWeek}
+                         disabled={generatingNext}
+                         className="bg-[#FF8A2A] text-[#151312] font-semibold px-6 py-3 rounded-xl hover:bg-[#FF8A2A]/90 transition-colors text-sm flex items-center gap-2"
+                       >
+                         {generatingNext ? "Generating..." : "Generate Next Week"}
+                       </button>
+
+                       <button
                          onClick={handleExplain}
                          disabled={explaining}
                          className="bg-[#2A2623] text-white border border-white/10 font-semibold px-6 py-3 rounded-xl hover:bg-[#332E2A] transition-colors disabled:opacity-50 text-sm flex items-center gap-2"
                        >
-                         ✨ {explaining ? "Explaining..." : "Explain Review with AI"}
+                         ✨ {explaining ? "Explaining..." : "Explain Review"}
                        </button>
        
                        <button
@@ -134,6 +165,12 @@ export default function WeeklyReview() {
                          🚀 Ask AI Coach for Adjustments
                        </button>
                      </div>
+                     
+                     {generateError && (
+                       <div className="bg-red-900/10 text-red-400 p-4 rounded-xl border border-red-900/20 text-sm">
+                         {generateError}
+                       </div>
+                     )}
        
                      {explainError && (
                        <div className="bg-red-900/10 text-red-400 p-4 rounded-xl border border-red-900/20 text-sm">
@@ -194,6 +231,13 @@ export default function WeeklyReview() {
                      </p>
                      <div className="flex flex-wrap gap-4 pl-16 pt-2">
                        <button
+                         onClick={handleGenerateNextWeek}
+                         disabled={generatingNext}
+                         className="bg-[#FF8A2A] text-[#151312] font-semibold px-6 py-3 rounded-xl hover:bg-[#FF8A2A]/90 transition-colors text-sm flex items-center gap-2"
+                       >
+                         {generatingNext ? "Generating..." : "Generate Next Week"}
+                       </button>
+                       <button
                          disabled
                          className="px-6 py-3 text-sm font-semibold rounded-xl bg-[#2A2623]/50 text-white/30 border border-white/5 cursor-not-allowed flex items-center gap-2"
                        >
@@ -206,6 +250,11 @@ export default function WeeklyReview() {
                          🚀 Ask AI Coach for Adjustments (Coming Soon)
                        </button>
                      </div>
+                     {generateError && (
+                       <div className="ml-16 bg-red-900/10 text-red-400 p-4 rounded-xl border border-red-900/20 text-sm">
+                         {generateError}
+                       </div>
+                     )}
                    </div>
                  )}
               </div>

@@ -9,7 +9,7 @@ function parseLocalDate(dateStr) {
 export default function WeeklyReviewCard({ review, aiCoachSlot }) {
   if (!review) return null;
 
-  const { nutrition, workouts, weight, vision, recommendation } = review;
+  const { nutrition, workouts, weight, vision, activeCalories, goalProgress, recommendation } = review;
   const startDate = parseLocalDate(review.weekStart);
   const endDate = parseLocalDate(review.weekEnd);
 
@@ -180,6 +180,68 @@ export default function WeeklyReviewCard({ review, aiCoachSlot }) {
                   <div className="text-[#A39D99] text-[10px] uppercase font-bold tracking-wider mb-1">Needs Focus</div>
                   <div className="text-white font-semibold capitalize truncate">{vision.needsAttentionExercise?.replace(/_/g, " ") || "-"}</div>
                 </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Active Calories */}
+        <div className="bg-[#1D1A18] rounded-[20px] p-6 sm:p-8 border border-white/5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all">
+          <div className="flex items-center space-x-3 mb-6">
+            <div className="w-10 h-10 rounded-full flex items-center justify-center bg-[#2A2623] border border-white/5 shadow-inner">
+               🔥
+            </div>
+            <h3 className="text-lg font-bold text-white tracking-tight">Active Calories</h3>
+          </div>
+          {!activeCalories?.dataAvailable ? (
+            <p className="text-[#A39D99] italic text-sm">No activity logged this week.</p>
+          ) : (
+            <div className="space-y-5">
+              <div className="flex justify-between items-end border-b border-white/5 pb-4">
+                <span className="text-[#A39D99] text-sm font-medium">Adherence</span>
+                <span className="text-3xl font-black text-white tracking-tight">
+                  {activeCalories.adherencePct}%
+                </span>
+              </div>
+              <div className="flex justify-between items-end">
+                <span className="text-[#A39D99] text-sm font-medium">Weekly Burned</span>
+                <span className="text-xl font-bold text-white">{activeCalories.actualWeeklyBurned} kcal</span>
+              </div>
+              <div className="mt-4 pt-4 border-t border-white/5 text-sm flex justify-between items-center">
+                <span className="text-[#A39D99] font-medium">Weekly Target</span>
+                <span className="text-white font-semibold bg-white/5 px-3 py-1 rounded-lg border border-white/5">{activeCalories.plannedWeeklyTarget} kcal</span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Goal Progress */}
+        <div className="bg-[#1D1A18] rounded-[20px] p-6 sm:p-8 border border-white/5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all">
+          <div className="flex items-center space-x-3 mb-6">
+            <div className="w-10 h-10 rounded-full flex items-center justify-center bg-[#2A2623] border border-white/5 shadow-inner">
+               🎯
+            </div>
+            <h3 className="text-lg font-bold text-white tracking-tight">Goal Progress</h3>
+          </div>
+          {!goalProgress?.dataAvailable ? (
+            <p className="text-[#A39D99] italic text-sm">No goal timeline available.</p>
+          ) : (
+            <div className="space-y-5">
+              <div className="flex justify-between items-end border-b border-white/5 pb-4">
+                <span className="text-[#A39D99] text-sm font-medium">Est. Remaining</span>
+                <span className="text-3xl font-black text-white tracking-tight">
+                  {goalProgress.estimatedWeeksRemaining != null ? `~${goalProgress.estimatedWeeksRemaining}w` : 'N/A'}
+                </span>
+              </div>
+              <div className="flex justify-between items-end">
+                <span className="text-[#A39D99] text-sm font-medium">Status</span>
+                <span className="text-sm font-bold text-white uppercase tracking-wider bg-white/5 px-3 py-1 rounded-lg border border-white/5">
+                  {goalProgress.progressStatus.replace(/_/g, " ")}
+                </span>
+              </div>
+              <div className="mt-4 pt-4 border-t border-white/5 text-sm flex justify-between items-center">
+                <span className="text-[#A39D99] font-medium">Current Target</span>
+                <span className="text-white font-semibold">{goalProgress.targetWeightKg} kg</span>
               </div>
             </div>
           )}

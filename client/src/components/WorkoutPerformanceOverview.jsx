@@ -2,7 +2,7 @@ import React from 'react';
 import ProgressRing from './ProgressRing';
 import { IconWorkout } from './Icons';
 
-export default function WorkoutPerformanceOverview({ sessions = 0, calories = 0, goal = 5 }) {
+export default function WorkoutPerformanceOverview({ sessions = 0, calories = 0, activeCalorieTarget = null, isRestDay = false, goal = 5 }) {
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -26,10 +26,13 @@ export default function WorkoutPerformanceOverview({ sessions = 0, calories = 0,
                 <div className="absolute top-0 right-0 w-32 h-32 bg-ft-gold/10 rounded-full blur-3xl -z-10 group-hover:bg-ft-gold/20 transition-colors duration-500" />
                 <div className="flex items-start justify-between">
                     <div>
-                       <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-2">Calories Burned Today</div>
+                       <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-faint mb-2">Active Calories Today</div>
                        <div className="flex items-baseline gap-2">
-                           <span className="text-4xl font-display font-bold text-ft-text tracking-tight">{calories}</span>
-                           <span className="text-sm font-semibold text-ft-gold">kcal</span>
+                           <span className="text-4xl font-display font-bold text-ft-text tracking-tight">{isRestDay ? "😴" : calories}</span>
+                           {!isRestDay && <span className="text-sm font-semibold text-ft-gold">kcal</span>}
+                       </div>
+                       <div className="mt-1 text-xs font-medium text-ft-muted">
+                           {isRestDay ? "Rest Day · No active calorie target" : `of ~${activeCalorieTarget || 0} kcal target`}
                        </div>
                     </div>
                     <div className="w-12 h-12 rounded-2xl bg-ft-gold/10 border border-ft-gold/20 flex items-center justify-center text-ft-gold">
