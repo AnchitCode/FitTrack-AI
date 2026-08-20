@@ -63,10 +63,12 @@ export function TodayWorkoutCard({ workout, isRestDay }) {
       <div className="flex items-center justify-between mt-auto relative z-10">
         <div className="flex items-center gap-3 font-mono text-[11px] text-ft-faint">
           <span>{exCount} exercises</span>
-          <span className="w-1 h-1 rounded-full bg-ft-line" />
-          <span>~45 min</span>
-          <span className="w-1 h-1 rounded-full bg-ft-line" />
-          <span>250 kcal est.</span>
+          {workout.activeCalorieTarget != null && (
+            <>
+              <span className="w-1 h-1 rounded-full bg-ft-line" />
+              <span>~{workout.activeCalorieTarget} kcal est.</span>
+            </>
+          )}
         </div>
         
         <div className="flex items-center gap-1.5 bg-ft-surface-2/80 px-2.5 py-1 rounded-full">
@@ -106,7 +108,9 @@ export function WeekDayCard({ day, isSelected, onClick }) {
       </div>
       
       <div className="font-display text-[15px] font-bold text-ft-text mb-1 truncate">{day.title}</div>
-      <div className="font-mono text-[10px] text-ft-faint mb-4">{isRest ? "Recovery" : `${exCount} exercises`}</div>
+      <div className="font-mono text-[10px] text-ft-faint mb-4">
+        {isRest ? "Rest Day" : `${exCount} exercises${day.activeCalorieTarget != null ? ` · ~${day.activeCalorieTarget} kcal` : ''}`}
+      </div>
       
       <div className="flex items-center gap-1.5 mt-auto">
         <div className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />
@@ -199,9 +203,9 @@ export function DayAccordion({ day, isExpanded, onToggle, planMetadata }) {
 
         <div className="flex items-center gap-6">
           <div className="hidden sm:flex items-center gap-2 font-mono text-[11px] text-ft-faint">
-            <span>~45 min</span>
-            <span className="w-1 h-1 rounded-full bg-ft-line" />
-            <span>250 kcal est.</span>
+            {day.activeCalorieTarget != null && (
+              <span>~{day.activeCalorieTarget} kcal est.</span>
+            )}
           </div>
 
           <div className="flex items-center gap-3">

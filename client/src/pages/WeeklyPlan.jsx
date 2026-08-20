@@ -14,16 +14,23 @@ export default function WeeklyPlan() {
   const [todayScheduled, setTodayScheduled] = useState(null);
   const [generating, setGenerating] = useState(false);
   const [selectedDayId, setSelectedDayId] = useState("");
+  const [goalTarget, setGoalTarget] = useState(null);
 
   async function loadWeek() {
     setLoading(true);
     setError("");
     try {
-      const { data } = await api.get("/plan/week");
+      const [weekRes, goalRes] = await Promise.all([
+        api.get("/plan/week"),
+        api.get("/goal-target/active").catch(() => ({ data: { goalTarget: null } })),
+      ]);
+
+      const { data } = weekRes;
       setWeek(data.week);
       setPlan(data.plan);
       setTodayDateLocal(data.todayDateLocal);
       setTodayScheduled(data.todayScheduled);
+      setGoalTarget(goalRes.data?.goalTarget);
       
       // Default select today if it exists, otherwise first day
       if (data.todayDateLocal && data.week?.scheduledDays?.some(d => d.scheduledDateLocal === data.todayDateLocal)) {
@@ -82,14 +89,11 @@ export default function WeeklyPlan() {
               <EmptyState
                 icon="workout"
                 title="No workout plan active"
-                description="Generate a personalized weekly program based on your fitness profile, goals, and schedule."
+                description="Complete the onboarding process to generate your personalized weekly program."
                 action={
                   <div className="flex flex-col items-center gap-4 mt-2">
-                    <Button variant="primary" loading={generating} onClick={handleGenerate} className="px-8">
-                      Generate My Plan
-                    </Button>
                     <Link to="/fitness-profile" className="text-sm font-medium text-ft-ember hover:text-ft-orange transition-colors">
-                      Update your fitness profile first →
+                      Complete your fitness profile →
                     </Link>
                   </div>
                 }
@@ -112,7 +116,7 @@ export default function WeeklyPlan() {
   return (
     <div className="max-w-[1400px] mx-auto pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4">
         <PageHeader
           title="Weekly Plan"
           subtitle={`${TEMPLATE_LABELS[plan.templateId] || plan.templateId} · Week ${week.planWeekNumber}`}
@@ -123,6 +127,24 @@ export default function WeeklyPlan() {
            {generating ? "Regenerating..." : "Regenerate"}
         </Button>
       </div>
+
+      {goalTarget && goalTarget.hasTimeline && (
+        <div className="mb-8 p-3 rounded-lg bg-purple-500/10 border border-purple-500/20 flex flex-wrap gap-4 items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            </div>
+            <div>
+              <div className="text-xs font-bold text-purple-400 uppercase tracking-wider">Goal Progress</div>
+              <div className="text-sm font-medium text-ft-surface-50">{goalTarget.currentWeightKg || goalTarget.startWeightKg} kg → {goalTarget.targetWeightKg} kg</div>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-xs font-bold text-ft-muted uppercase tracking-wider">Estimated Timeline</div>
+            <div className="text-sm font-medium text-ft-surface-50">~{goalTarget.updatedEstimatedWeeks != null ? goalTarget.updatedEstimatedWeeks : goalTarget.estimatedWeeks} weeks remaining</div>
+          </div>
+        </div>
+      )}
 
       {error && (
         <div className="rounded-xl border border-ft-red/20 bg-ft-red/10 px-4 py-3 text-sm font-medium text-ft-red mb-6">{error}</div>
