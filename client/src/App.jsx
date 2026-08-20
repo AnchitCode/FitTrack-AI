@@ -145,7 +145,7 @@ export default function App() {
 
       {/* Phase 3D: Weekly Plan */}
       <Route
-        path="/plan"
+        path="/my-plan"
         element={
           <RequireAuth>
             <AppShell>

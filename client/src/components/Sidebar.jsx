@@ -8,7 +8,7 @@ import {
 
 const nav = [
   { to: "/dashboard", label: "Dashboard", Icon: IconDashboard },
-  { to: "/plan", label: "My Plan", Icon: IconCalendar },
+  { to: "/my-plan", label: "My Plan", Icon: IconCalendar },
   { to: "/vision", label: "AI Trainer", Icon: IconVision },
   { to: "/activity", label: "Workout Log", Icon: IconWorkout },
   { to: "/food", label: "Food Tracker", Icon: IconFood },
