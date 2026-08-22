@@ -8,6 +8,8 @@
 
 **[🌐 Try FitTrack AI](https://fit-track-ai-sooty.vercel.app/)**
 
+> ℹ️ **Note:** The backend is hosted on Render's free tier and may take a few seconds to wake up after a period of inactivity.
+
 > Create an account and experience the complete AI-powered fitness coaching lifecycle — from onboarding and personalized planning to workout tracking, weekly reviews, and adaptive next-week planning.
 
 **Your whole fitness journey. Finally connected.**
